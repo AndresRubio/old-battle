@@ -998,8 +998,8 @@ is: his own champion-rank entry with one magic item, in the Characters allowance
   shield +1; light armour +2 or heavy armour +3. With Gors and Ungors he *"debe estar armado y
   equipado exactamente igual que el resto del regimiento"*. Their kits fit inside that list at the
   same prices (Ungors: *"Lanza +1 punto, Escudo +1 punto"*). He needs a unit of Gors, Ungors or
-  Beastman-host hounds in the army, and
-  only one per such unit. The Warrior-host hounds (`ch-hounds`) get their own keeper (OLD-76).
+  Beastman-host hounds in the army, one champion per such unit. The Warrior-host hounds
+  (`ch-hounds`) keep their own Chaos Warrior keeper (OLD-76).
 - `ch-bestigor-champion`, 65 points (p.109), with the Bestigors' halberd and heavy armour and a
   shield at +1. He is 0-1, as the Bestigors are, and needs them in the army.
 
