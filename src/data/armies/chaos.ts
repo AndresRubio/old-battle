@@ -69,6 +69,13 @@ const OFFICER_DESC_ES = 'Está al mando de la unidad y actúa como su Paladín (
 const KIT_DESC = ' Armed and equipped exactly like his unit, at the same cost.'
 const KIT_DESC_ES = ' Va armado y equipado exactamente igual que su unidad, por el mismo coste.'
 
+// Chariot crew kit is priced "por tripulante" (Reino del Caos pp.104, 109), and
+// every Chaos chariot has two crewmen (`baseCrew: 2`). The book writes the rate
+// out for some items only ("Alabarda (+2 puntos)") but lists them in the same
+// sentence as the per-crewman ones, so all crew kit is per crewman.
+const perCrewman = (o: EquipmentOption): EquipmentOption => ({ ...o, perCrewman: true })
+const CHAOS_CHARIOT_CREW_OPTIONS: EquipmentOption[] = [TWO_HAND_2, HALBERD_2, FLAIL_1, SHIELD_1].map(perCrewman)
+
 // --- Character mounts (Reino del Caos pp.100-102; mount profiles from the
 //     bestiary pp.74-90 / 114-117). In 5th ed a character's mount cost is added
 //     to the model and the pair counts under the Characters % allowance.
@@ -80,8 +87,10 @@ const KIT_DESC_ES = ' Va armado y equipado exactamente igual que su unidad, por 
 //     here — field the standalone monster entry instead.) ---
 // Reino del Caos printed p.76 and p.103: "Corcel del Caos 20 4 0 4 4 1 4 1 5" (OLD-73).
 const CHAOS_STEED_STATS: StatLine = { M: 8, WS: 4, BS: 0, S: 4, T: 4, W: 1, I: 4, A: 1, Ld: 5 }
-const JUGGERNAUT_STATS: StatLine = { M: 7, WS: 5, BS: 0, S: 5, T: 5, W: 3, I: 1, A: 3, Ld: 5 }
-const DISC_STATS: StatLine = { M: 9, WS: 0, BS: 0, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 5 }
+// OLD-77 — printed p.83 (and the same row on pp.113-114): "Juggernaut 18 3 0 5 5 3 2 2 10".
+const JUGGERNAUT_STATS: StatLine = { M: 7, WS: 3, BS: 0, S: 5, T: 5, W: 3, I: 2, A: 2, Ld: 10 }
+// OLD-77 — printed p.87: "Disco Volador 30 3 0 3 3 1 3 1 10".
+const DISC_STATS: StatLine = { M: 12, WS: 3, BS: 0, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 10 }
 // Corcel de Slaanesh (p.117): M30→12", WS3 S4 T5 W1 I6 A1 Ld10.
 const STEED_OF_SLAANESH_STATS: StatLine = { M: 12, WS: 3, BS: 0, S: 4, T: 5, W: 1, I: 6, A: 1, Ld: 10 }
 // OLD-43 — Bestia de Nurgle, Reino del Caos printed p.85 = PDF 87 (the "p.115"
@@ -111,27 +120,34 @@ const CHAOS_STEED_MOUNT: MountOption = {
   points: 4, statLine: CHAOS_STEED_STATS,
   options: [{ id: 'mount-chaos-steed-barding', name: 'Barding', pointsPerModel: 4 }],
 }
-const JUGGERNAUT_MOUNT: MountOption = {
+// The daemonic mounts themselves, at the price every list prints for them. The
+// Daemonic Battle Standard Bearer (p.113) rides them as they are; a mortal
+// character rides them only with the matching Mark (`gatedByMark`, below).
+const JUGGERNAUT: MountOption = {
   id: 'mount-juggernaut', name: 'Juggernaut of Khorne', nameEs: 'Devastador de Khorne',
-  points: 70, statLine: JUGGERNAUT_STATS, requiresOption: 'mark-khorne',
-  specialRules: ['Daemonic mount of Khorne (requires the Mark of Khorne)', 'Impact hits'],
+  points: 70, statLine: JUGGERNAUT_STATS, specialRules: ['Impact hits'],
 }
-const DISC_OF_TZEENTCH_MOUNT: MountOption = {
+const DISC_OF_TZEENTCH: MountOption = {
   id: 'mount-disc', name: 'Disc of Tzeentch', nameEs: 'Disco de Tzeentch',
-  points: 15, statLine: DISC_STATS, requiresOption: 'mark-tzeentch',
-  specialRules: ['Daemonic mount of Tzeentch (requires the Mark of Tzeentch)', 'Flying'],
+  points: 15, statLine: DISC_STATS, specialRules: ['Flying'],
 }
-const STEED_OF_SLAANESH_MOUNT: MountOption = {
+const STEED_OF_SLAANESH: MountOption = {
   id: 'mount-steed-of-slaanesh', name: 'Steed of Slaanesh', nameEs: 'Corcel de Slaanesh',
-  points: 15, statLine: STEED_OF_SLAANESH_STATS, requiresOption: 'mark-slaanesh',
-  specialRules: ['Daemonic mount of Slaanesh (requires the Mark of Slaanesh)'],
+  points: 15, statLine: STEED_OF_SLAANESH_STATS,
 }
-const BEAST_OF_NURGLE_MOUNT: MountOption = {
+const BEAST_OF_NURGLE: MountOption = {
   id: 'mount-beast-of-nurgle', name: 'Beast of Nurgle', nameEs: 'Bestia de Nurgle',
   points: 75, statLine: BEAST_OF_NURGLE_STATS, statNotes: BEAST_OF_NURGLE_NOTES,
-  requiresOption: 'mark-nurgle',
-  specialRules: ['Daemonic mount of Nurgle (requires the Mark of Nurgle)'],
 }
+const gatedByMark = (mount: MountOption, markId: string, god: string): MountOption => ({
+  ...mount,
+  requiresOption: markId,
+  specialRules: [`Daemonic mount of ${god} (requires the Mark of ${god})`, ...(mount.specialRules ?? [])],
+})
+const JUGGERNAUT_MOUNT = gatedByMark(JUGGERNAUT, 'mark-khorne', 'Khorne')
+const DISC_OF_TZEENTCH_MOUNT = gatedByMark(DISC_OF_TZEENTCH, 'mark-tzeentch', 'Tzeentch')
+const STEED_OF_SLAANESH_MOUNT = gatedByMark(STEED_OF_SLAANESH, 'mark-slaanesh', 'Slaanesh')
+const BEAST_OF_NURGLE_MOUNT = gatedByMark(BEAST_OF_NURGLE, 'mark-nurgle', 'Nurgle')
 
 /** Mounts a generic Chaos lord/hero/champion (and the BSB) may ride: the Chaos
  *  Steed plus every daemonic mount (each gated to its Mark via requiresOption). */
@@ -342,7 +358,8 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'lord',
     canBeGeneral: true,
-    options: [ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, SHIELD_1, LIGHT_ARMOUR_2],
+    // p.106: "Escudo (+1), Armadura Ligera (+2) o Armadura Pesada (+3)".
+    options: [ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
     specialRules: ['Beast'],
   },
   {
@@ -355,7 +372,8 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'hero',
     canBeGeneral: true,
-    options: [ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, SHIELD_1, LIGHT_ARMOUR_2],
+    // p.106: "Escudo (+1), Armadura Ligera (+2) o Armadura Pesada (+3)".
+    options: [ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
     specialRules: ['Beast'],
   },
   {
@@ -383,7 +401,8 @@ const units: UnitProfile[] = [
     canBeBSB: true,
     isBSB: true,
     max: 1,
-    options: [SHIELD_1, LIGHT_ARMOUR_2],
+    // p.107: same armour list as the Beastman warlords, heavy armour included.
+    options: [SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
     specialRules: ['0-1 Army Battle Standard', 'Beast', 'May carry one magic standard'],
   },
 
@@ -993,7 +1012,8 @@ const units: UnitProfile[] = [
       { name: '2 Chaos Warriors (crew)', nameEs: '2 Guerreros del Caos (tripulación)', statLine: statline() },
       { name: '2 Chaos Steeds', nameEs: '2 Corceles del Caos', statLine: CHAOS_STEED_STATS },
     ],
-    options: [SCYTHED_WHEELS, TWO_HAND_2, HALBERD_2, FLAIL_1, SHIELD_1, CHAOS_ARMOUR_7],
+    baseCrew: 2,
+    options: [SCYTHED_WHEELS, ...CHAOS_CHARIOT_CREW_OPTIONS, perCrewman(CHAOS_ARMOUR_7)],
     specialRules: [
       'Chariot (T7 W3) — drawn by 2 Chaos Steeds, crew of 2 Chaos Warriors',
       'Crew: heavy armour & hand weapon',
@@ -1015,10 +1035,13 @@ const units: UnitProfile[] = [
       { name: '2 Chaos Marauders (crew)', nameEs: '2 Bárbaros del Caos (tripulación)', statLine: statline({ WS: 4, BS: 3, S: 4, T: 3, I: 4, A: 2, Ld: 7 }) },
       { name: '2 War Horses', nameEs: '2 Caballos de Guerra', statLine: { M: 8, WS: 3, BS: 0, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 5 } },
     ],
-    options: [SCYTHED_WHEELS],
+    // p.104: the crew options are shared by both chariots; light armour is for a
+    // Marauder crew only, Chaos armour for a Chaos Warrior crew only.
+    baseCrew: 2,
+    options: [SCYTHED_WHEELS, ...CHAOS_CHARIOT_CREW_OPTIONS, perCrewman(LIGHT_ARMOUR_2)],
     specialRules: [
       'Chariot (T7 W3) — drawn by 2 War Horses, crew of 2 Chaos Marauders',
-      'Crew: hand weapon & light armour',
+      'Crew: hand weapon',
       'May carry a magic standard',
     ],
   },
@@ -1035,7 +1058,8 @@ const units: UnitProfile[] = [
       // OLD-73 - printed p.78 and p.109: "Tuskgor 18 3 0 4 4 2 2 1 3".
       { name: '2 Tuskgors', nameEs: '2 Tuskgors', statLine: { M: 7, WS: 3, BS: 0, S: 4, T: 4, W: 2, I: 2, A: 1, Ld: 3 }, specialRules: ['4+ armour save'] },
     ],
-    options: [SCYTHED_WHEELS, TWO_HAND_2, HALBERD_2, LIGHT_ARMOUR_2, SHIELD_1],
+    baseCrew: 2,
+    options: [SCYTHED_WHEELS, ...[TWO_HAND_2, HALBERD_2, LIGHT_ARMOUR_2, SHIELD_1].map(perCrewman)],
     specialRules: [
       'Chariot (T7 W3) — drawn by 2 Tuskgors, crew of 2 Gor Beastmen',
       'Tuskgors: 4+ armour save',
@@ -1151,29 +1175,66 @@ const units: UnitProfile[] = [
   },
 
   // ----- Daemonic Legion BSB (0-1 per Daemon lord host) -----
-  {
-    // p.113: Desangrador Paladín 110 pts (Khorne), Portador de Plaga Paladín 120 pts (Nurgle),
-    // Horror Rosa Paladín 125 pts (Tzeentch), Diablilla Paladín 125 pts (Slaanesh).
-    // Using a single entry representing the cheapest (Bloodletter Champion, 110 pts).
-    id: 'ch-daemon-bsb',
-    name: 'Daemonic Battle Standard Bearer',
-    nameEs: 'Portaestandarte de Batalla Demoníaco',
+  // OLD-77 — printed p.113 = PDF 115 gives one row per god, each at its own price,
+  // and a mount for three of them. One entry per god; a unitGroupCaps entry keeps
+  // the army to one of the four. The Khorne entry keeps the old `ch-daemon-bsb` id
+  // so rosters saved before the split still load.
+  ...([
+    {
+      id: 'ch-daemon-bsb', god: 'Khorne', points: 110,
+      name: 'Daemonic Battle Standard Bearer (Bloodletter)', nameEs: 'Portaestandarte de Batalla Demoníaco (Desangrador)',
+      stats: { WS: 6, BS: 6, S: 5, T: 3, W: 1, I: 7, A: 3, Ld: 10 }, save: true,
+      mounts: [JUGGERNAUT],
+    },
+    {
+      id: 'ch-daemon-bsb-nurgle', god: 'Nurgle', points: 120,
+      name: 'Daemonic Battle Standard Bearer (Plaguebearer)', nameEs: 'Portaestandarte de Batalla Demoníaco (Portador de Plaga)',
+      stats: { WS: 6, BS: 6, S: 5, T: 3, W: 1, I: 7, A: 3, Ld: 10 }, save: true,
+      mounts: [BEAST_OF_NURGLE],
+    },
+    {
+      id: 'ch-daemon-bsb-tzeentch', god: 'Tzeentch', points: 125,
+      name: 'Daemonic Battle Standard Bearer (Pink Horror)', nameEs: 'Portaestandarte de Batalla Demoníaco (Horror Rosa)',
+      stats: { WS: 6, BS: 6, S: 5, T: 3, W: 1, I: 7, A: 3, Ld: 10 }, save: false,
+      mounts: [],
+    },
+    {
+      id: 'ch-daemon-bsb-slaanesh', god: 'Slaanesh', points: 125,
+      name: 'Daemonic Battle Standard Bearer (Daemonette)', nameEs: 'Portaestandarte de Batalla Demoníaco (Diablilla)',
+      stats: { WS: 7, BS: 6, S: 5, T: 3, W: 1, I: 7, A: 4, Ld: 10 }, save: true,
+      // p.113 prints the Steed at +15 here, and +25 for the Daemonette regiment (p.117).
+      // Each entry keeps the price its own row prints.
+      mounts: [STEED_OF_SLAANESH],
+    },
+  ] as const).map((b): UnitProfile => ({
+    id: b.id,
+    name: b.name,
+    nameEs: b.nameEs,
     role: 'character',
-    pointsPerModel: 110,
-    statLine: statline({ M: 4, WS: 6, BS: 6, S: 5, T: 3, W: 1, I: 7, A: 3, Ld: 10 }),
+    pointsPerModel: b.points,
+    statLine: statline({ M: 4, ...b.stats }),
     isCharacter: true,
     characterRank: 'hero',
     canBeBSB: true,
     isBSB: true,
+    // p.113: its only permitted item is its god's War Standard (p.60 limits
+    // those standards to it). They are not in the item data yet, so nothing is
+    // allowed. When they are added, this becomes
+    // `magicItemSlots: 1` with `allowedMagicItems: [<its god's standard>]`.
+    magicItemSlots: 0,
+    allowedMagicItems: [],
     max: 1,
+    ...(b.mounts.length ? { mounts: [...b.mounts] } : {}),
     specialRules: [
       '0-1 per Daemon lord host',
-      'Daemonic (4+ aura save)',
+      `Daemon of ${b.god}`,
+      b.save ? 'Daemonic (4+ aura save)' : 'No daemonic aura save',
       'Must be in a unit of same daemon type',
+      ...(b.mounts.length ? ['Must ride its god\'s steed if its unit does'] : []),
       'May carry the war standard of its god',
       'Cannot hold magic items (Daemonic champions cannot hold magic items)',
     ],
-  },
+  })),
 
   // ----- Daemon units -----
   {
@@ -1198,8 +1259,10 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 4, WS: 5, BS: 5, S: 4, T: 3, W: 1, I: 6, A: 2, Ld: 10 }),
     mount: { name: 'Juggernaut of Khorne', nameEs: 'Devastador de Khorne', statLine: JUGGERNAUT_STATS, specialRules: ['Impact hits'] },
     minSize: 1,
-    // p.114: "La Compañía Infernal puede incluir un Portaestandarte y/o un Músico por un
-    // coste de 110 puntos cada uno" (not double the 90-point model).
+    // p.114: "Una unidad del ejército puede estar montada sobre Juggernauts" (0-1),
+    // and its standard bearer and musician cost "110 puntos cada uno", not double
+    // the 90-point model.
+    max: 1,
     commandGroup: { points: 110 },
     specialRules: [
       'Daemon of Khorne',
@@ -1208,6 +1271,7 @@ const units: UnitProfile[] = [
       'Hellblade (D3 wounds)',
       'Mounted on Juggernauts (M7, S5, T5, Impact hits)',
       'No minimum unit size',
+      '0-1 unit',
       'May carry a magic standard',
     ],
   },
@@ -1239,6 +1303,31 @@ const units: UnitProfile[] = [
       'Causes fear',
       'Plague Sword (slays mortals on 4+)',
       'Cloud of Flies (-1 to hit them)',
+      'May carry a magic standard',
+    ],
+  },
+  {
+    // OLD-77 — p.115: "Una unidad del ejército puede estar montada sobre Bestias de
+    // Nurgle (+75 puntos por miniatura)", the Plague Riders: 30 + 75 = 105 per model,
+    // no minimum size, standard bearer and musician "135 puntos" each.
+    id: 'ch-plague-riders',
+    name: 'Plague Riders of Nurgle',
+    nameEs: 'Jinetes de Plaga de Nurgle',
+    role: 'regiment',
+    pointsPerModel: 105,
+    statLine: statline({ M: 4, WS: 5, BS: 5, S: 4, T: 3, W: 1, I: 6, A: 2, Ld: 10 }),
+    mount: { name: 'Beast of Nurgle', nameEs: 'Bestia de Nurgle', statLine: BEAST_OF_NURGLE_STATS, statNotes: BEAST_OF_NURGLE_NOTES },
+    minSize: 1,
+    max: 1,
+    commandGroup: { points: 135 },
+    specialRules: [
+      'Daemon of Nurgle',
+      'Daemonic (4+ aura save)',
+      'Causes fear',
+      'Plague Sword (slays mortals on 4+)',
+      'Mounted on Beasts of Nurgle',
+      'No minimum unit size',
+      '0-1 unit',
       'May carry a magic standard',
     ],
   },
@@ -1331,15 +1420,39 @@ const units: UnitProfile[] = [
     pointsPerModel: 35,
     statLine: statline({ M: 4, WS: 6, BS: 5, S: 4, T: 3, W: 1, I: 6, A: 3, Ld: 10 }),
     minSize: 5,
-    options: [{ id: 'steed-of-slaanesh', name: 'Steeds of Slaanesh', pointsPerModel: 25 }],
-    // p.117: "por un coste de 70 puntos cada una, o de 95 puntos si la Diablilla está montada".
-    commandGroup: { points: 70, plusOptionId: 'steed-of-slaanesh' },
+    // p.117: "70 puntos cada una". The mounted ones (95) are `ch-mounted-daemonettes`.
+    commandGroup: { points: 70 },
     specialRules: [
       'Daemon of Slaanesh',
       'Daemonic (4+ aura save)',
       'Causes fear',
       'Unit casts as a wizard (level by unit size: 1-5=L1, 6-10=L2, 11-15=L3, 16+=L4)',
-      'May be mounted on Steeds of Slaanesh (M12, +25 pts/model)',
+      'May carry a magic standard',
+    ],
+  },
+  {
+    // OLD-77 — p.117: one unit may ride Steeds of Slaanesh (+25 per model, so 60),
+    // with no minimum size. Its own entry because the mounted standard bearer and
+    // musician cost "95 puntos", a price that does not follow from the model's.
+    id: 'ch-mounted-daemonettes',
+    lores: ['slaanesh'],
+    name: 'Mounted Daemonettes of Slaanesh',
+    nameEs: 'Diablillas montadas de Slaanesh',
+    role: 'regiment',
+    pointsPerModel: 60,
+    statLine: statline({ M: 4, WS: 6, BS: 5, S: 4, T: 3, W: 1, I: 6, A: 3, Ld: 10 }),
+    mount: { name: 'Steed of Slaanesh', nameEs: 'Corcel de Slaanesh', statLine: STEED_OF_SLAANESH_STATS },
+    minSize: 1,
+    max: 1,
+    commandGroup: { points: 95 },
+    specialRules: [
+      'Daemon of Slaanesh',
+      'Daemonic (4+ aura save)',
+      'Causes fear',
+      'Unit casts as a wizard (level by unit size: 1-5=L1, 6-10=L2, 11-15=L3, 16+=L4)',
+      'Mounted on Steeds of Slaanesh',
+      'No minimum unit size',
+      '0-1 unit',
       'May carry a magic standard',
     ],
   },
@@ -1509,13 +1622,13 @@ const units: UnitProfile[] = [
     specialRules: ['Large target', 'Causes terror', 'Flying', 'Breath weapon'],
   },
   {
-    // p.120: Gran Dragón M15→6", WS7, BS0, S7, T8, W8, I7, A8, Ld8. 600 pts.
+    // p.120: Gran Dragón M15→6", WS7, BS0, S7, T7, W8, I7, A8, Ld8. 600 pts (T fixed, OLD-77).
     id: 'ch-great-dragon',
     name: 'Great Dragon',
     nameEs: 'Gran Dragón',
     role: 'monster',
     pointsPerModel: 600,
-    statLine: statline({ M: 6, WS: 7, BS: 0, S: 7, T: 8, W: 8, I: 7, A: 8, Ld: 8 }),
+    statLine: statline({ M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 7, A: 8, Ld: 8 }),
     specialRules: ['Large target', 'Causes terror', 'Flying', 'Breath weapon'],
   },
   {
@@ -1539,13 +1652,13 @@ const units: UnitProfile[] = [
     specialRules: ['Large target', 'Causes fear', 'Flying'],
   },
   {
-    // p.120: Hipogrifo M20→8", WS5, BS0, S5, T5, W6, I5, A3, Ld8. 145 pts.
+    // p.120: Hipogrifo M20→8", WS5, BS0, S6, T5, W5, I6, A3, Ld8. 145 pts (S/W/I fixed, OLD-77).
     id: 'ch-hippogriff',
     name: 'Hippogriff',
     nameEs: 'Hipogrifo',
     role: 'monster',
     pointsPerModel: 145,
-    statLine: statline({ M: 8, WS: 5, BS: 0, S: 5, T: 5, W: 6, I: 5, A: 3, Ld: 8 }),
+    statLine: statline({ M: 8, WS: 5, BS: 0, S: 6, T: 5, W: 5, I: 6, A: 3, Ld: 8 }),
     specialRules: ['Large target', 'Causes fear', 'Flying'],
   },
   {
@@ -1559,23 +1672,23 @@ const units: UnitProfile[] = [
     specialRules: ['Causes terror', 'Regeneration', 'Multiple heads'],
   },
   {
-    // p.120: Mantícora M15→6", WS6, BS0, S7, T7, W5, I5, A4, Ld8. 200 pts.
+    // p.120: Mantícora M15→6", WS6, BS0, S7, T7, W5, I4, A4, Ld8. 200 pts (I fixed, OLD-77).
     id: 'ch-manticore',
     name: 'Manticore',
     nameEs: 'Mantícora',
     role: 'monster',
     pointsPerModel: 200,
-    statLine: statline({ M: 6, WS: 6, BS: 0, S: 7, T: 7, W: 5, I: 5, A: 4, Ld: 8 }),
+    statLine: statline({ M: 6, WS: 6, BS: 0, S: 7, T: 7, W: 5, I: 4, A: 4, Ld: 8 }),
     specialRules: ['Large target', 'Causes terror', 'Flying'],
   },
   {
-    // p.120: Serpiente Alada M15→6", WS3, BS0, S4, T2, W3, I4, A3, Ld5. 180 pts.
+    // p.120: Serpiente Alada M15→6", WS5, BS0, S5, T6, W4, I4, A3, Ld5. 180 pts (WS/S/T/W fixed, OLD-77).
     id: 'ch-winged-serpent',
     name: 'Winged Serpent',
     nameEs: 'Serpiente Alada',
     role: 'monster',
     pointsPerModel: 180,
-    statLine: statline({ M: 6, WS: 3, BS: 0, S: 4, T: 2, W: 3, I: 4, A: 3, Ld: 5 }),
+    statLine: statline({ M: 6, WS: 5, BS: 0, S: 5, T: 6, W: 4, I: 4, A: 3, Ld: 5 }),
     specialRules: ['Flying', 'Causes fear'],
   },
 ]
@@ -1604,10 +1717,12 @@ const DAEMON_DEPS = [
   { unitId: 'ch-flamers', g: TZEENTCH, labelEn: 'Flamers of Tzeentch', labelEs: 'Incineradores de Tzeentch' },
   { unitId: 'ch-great-unclean-one', g: NURGLE, labelEn: 'Great Unclean One', labelEs: 'Gran Inmundicia de Nurgle' },
   { unitId: 'ch-plaguebearers', g: NURGLE, labelEn: 'Plaguebearers of Nurgle', labelEs: 'Portadores de Plaga de Nurgle' },
+  { unitId: 'ch-plague-riders', g: NURGLE, labelEn: 'Plague Riders of Nurgle', labelEs: 'Jinetes de Plaga de Nurgle' },
   { unitId: 'ch-nurglings', g: NURGLE, labelEn: 'Nurglings', labelEs: 'Nurgletes' },
   { unitId: 'ch-beasts-of-nurgle', g: NURGLE, labelEn: 'Beasts of Nurgle', labelEs: 'Bestias de Nurgle' },
   { unitId: 'ch-keeper-of-secrets', g: SLAANESH, labelEn: 'Keeper of Secrets', labelEs: 'Guardián de los Secretos de Slaanesh' },
   { unitId: 'ch-daemonettes', g: SLAANESH, labelEn: 'Daemonettes of Slaanesh', labelEs: 'Diablillas de Slaanesh' },
+  { unitId: 'ch-mounted-daemonettes', g: SLAANESH, labelEn: 'Mounted Daemonettes of Slaanesh', labelEs: 'Diablillas montadas de Slaanesh' },
   { unitId: 'ch-fiends-of-slaanesh', g: SLAANESH, labelEn: 'Fiends of Slaanesh', labelEs: 'Diablos de Slaanesh' },
 ]
 
@@ -1622,6 +1737,11 @@ export const CHAOS: Army = {
     // Paladines del Caos p.17: ONE regiment of his host may be the Swords of Chaos.
     unitGroupCaps: [
       { ids: ['ch-swords-of-chaos-warriors', 'ch-swords-of-chaos-knights'], max: 1, labelEn: 'Swords of Chaos', labelEs: 'Espadas del Caos' },
+      // Reino del Caos p.113: "0-1 Portaestandarte de Batalla Demoníaco", whichever god.
+      {
+        ids: ['ch-daemon-bsb', 'ch-daemon-bsb-nurgle', 'ch-daemon-bsb-tzeentch', 'ch-daemon-bsb-slaanesh'],
+        max: 1, labelEn: 'Daemonic Battle Standard Bearer', labelEs: 'Portaestandarte de Batalla Demoníaco',
+      },
     ],
     dependencies: [
       ...DAEMON_DEPS.map((d) => ({

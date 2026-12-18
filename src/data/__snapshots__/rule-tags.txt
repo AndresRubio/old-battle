@@ -110,7 +110,6 @@ spear	Crew armed with hand weapons, spears, short bows, poisoned javelins, poiso
 light-armour	Crew carry hand weapons and wear light armour	[halflings]
 light-armour	Crew of 2 (hand weapon & light armour)	[high-elves]
 light-armour	Crew: 2 Aurigas with light armour, sword & bow	[high-elves]
-light-armour	Crew: hand weapon & light armour	[chaos]
 heavy-armour	Crew: heavy armour & hand weapon	[chaos]
 animosity	Crewed by Snotlings (immune to Animosity)	[orcs-and-goblins]
 crossbow	Crossbow & hand weapon	[empire]
