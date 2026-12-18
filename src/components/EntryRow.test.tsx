@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import type { ReactElement } from 'react'
 import { EntryRow } from './EntryRow'
 import { getArmy } from '../data/armies'
+import { getLore } from '../data/lores'
 import { setLang } from '../i18n/lang'
 import { entryActions } from '../state/rosterOps'
 import type { Army, Roster, RosterEntry, UnitProfile } from '../data/types'
@@ -1034,5 +1035,38 @@ describe('EntryRow bodyguard dependency and free options (OLD-73)', () => {
     const texts = Array.from(container.querySelectorAll('.opt-checks label')).map((l) => l.textContent?.trim())
     expect(texts).toContain('Free Thing')
     expect(texts).toContain('Paid Thing (+1/model)')
+  })
+})
+
+describe('EntryRow lore info icon', () => {
+  const chaos = getArmy('chaos')!
+  const chaosProps = { actions: entryActions(() => {}, chaos, 'e1'), canMoveUp: false, canMoveDown: false }
+  const loreInfo = (name: string) =>
+    container.querySelector(`button[aria-label="${name}"]`) as HTMLButtonElement | null
+
+  it('opens every spell of a lore from its ⓘ, before any lore is chosen', () => {
+    setLang('en')
+    render(<EntryRow entry={entry('ch-sorcerer', { size: 1 })} army={chaos} {...chaosProps} />)
+    expand()
+    // No lore picked yet, so no inline spell list.
+    expect(container.querySelector('.spell-list')).toBeNull()
+    act(() => loreInfo('Spells of Magic of Tzeentch')!.click())
+    const dialog = document.querySelector('.modal') as HTMLElement
+    expect(dialog.querySelector('h3')?.textContent).toBe('Magic of Tzeentch')
+    const tzeentch = getLore('tzeentch')!
+    const names = Array.from(dialog.querySelectorAll('.lore-spell-name')).map((el) => el.textContent)
+    expect(names).toEqual(tzeentch.spells.map((s) => s.name))
+    expect(dialog.textContent).toContain(tzeentch.spells[0].description)
+  })
+
+  it('labels the icon and lists the spells in Spanish', () => {
+    setLang('es')
+    render(<EntryRow entry={entry('ch-sorcerer', { size: 1 })} army={chaos} {...chaosProps} />)
+    expand()
+    act(() => loreInfo('Hechizos de Magia de Tzeentch')!.click())
+    const dialog = document.querySelector('.modal') as HTMLElement
+    expect(dialog.querySelector('h3')?.textContent).toBe('Magia de Tzeentch')
+    const first = getLore('tzeentch')!.spells[0]
+    expect(dialog.querySelector('.lore-spell-name')?.textContent).toBe(first.nameEs ?? first.name)
   })
 })
