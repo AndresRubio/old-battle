@@ -986,6 +986,25 @@ The book does not say whether the officer's Chaos armour refunds the light armou
 the unit. The owner decided it goes on top, as printed, with no refund (recorded on OLD-76). The Chaos Ogres' Paladín, Jefe and Caudillo (same
 p.105) are a separate issue: they depend on unit size and carry a magic item.
 
+#### Beastman Champion for Gors, Ungors, Bestigors and Chaos Hounds (OLD-80, 2026-12-19)
+Source: `source/1998 Reino del Caos.pdf`, offset +2. Transcription of **printed pp.108-110 = PDF
+110-112**, with the p.110 row read on the scan. The two Beastman hound packs promised *"a Beastman
+keeper"* nobody could buy, and Gors, Ungors and Bestigors had no officer either. All four pages print
+the same row, *"Paladín Hombre Bestia 10 5 4 4 4 2 4 2 7"*, and say he *"puede poseer un objeto
+mágico"*. Unlike the OLD-76 officers he is a character, so he is modelled the way the Chaos Champion
+is: his own champion-rank entry with one magic item, in the Characters allowance.
+- `ch-beast-champion`, 60 points (p.108 Gors, p.108 Ungors, p.110 Mastines). His options are p.110's
+  keeper kit: additional hand weapon +1, two-handed weapon +2, halberd +2, spear +1 or flail +1;
+  shield +1; light armour +2 or heavy armour +3. With Gors and Ungors he *"debe estar armado y
+  equipado exactamente igual que el resto del regimiento"*. Their kits fit inside that list at the
+  same prices (Ungors: *"Lanza +1 punto, Escudo +1 punto"*). He needs a unit of Gors, Ungors or
+  Beastman hounds in the army.
+- `ch-bestigor-champion`, 65 points (p.109), with the Bestigors' halberd and heavy armour and a
+  shield at +1. He is 0-1, as the Bestigors are, and needs them in the army.
+
+The owner chose this full Paladín over a hound-only keeper (recorded on OLD-80). The Minotaur
+Paladín, Héroe and Comandante on p.110 are OLD-81.
+
 #### Chaos armour is a third alternative to light and heavy armour (2026-10-09)
 Source: `source/1998 Reino del Caos.pdf`, offset +2, **printed p.100 = PDF 102**, vision-verified.
 The PALADINES DEL CAOS entry (Paladín, Héroe and Comandante) reads *"Puede equiparse con Escudo

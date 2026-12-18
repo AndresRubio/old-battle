@@ -2600,7 +2600,7 @@ describe('a model wears one body armour — light, heavy or Chaos (Reglamento p.
       // equipment list, which offers light armour and heavy armour.
       'cd-battle-standard', 'cd-bull-centaur-commander', 'cd-bull-centaur-hero',
       'cd-general', 'cd-hero', 'cd-hobgoblin-hero', 'cd-sorcerer',
-      'ch-battle-standard', 'ch-champion', 'ch-hero', 'ch-lord', 'ch-ogres',
+      'ch-battle-standard', 'ch-beast-champion', 'ch-champion', 'ch-hero', 'ch-lord', 'ch-ogres',
       'no-norse-dwarfs',
       'ud-skeleton-warriors',
       'vc-skeletons', 'vc-vampire-bsb', 'vc-vampire-count', 'vc-vampire-lord',
@@ -3808,5 +3808,74 @@ describe('OLD-76: Chaos Marauders, Marauder Horsemen and Chaos Hounds may take a
     ])
     // 5 × 12 = 60, keeper 24 + halberd 2 + shield 1 + Chaos armour 7.
     expect(pts('ch-hounds', 5, ['officer', 'officer-halberd', 'officer-shield', 'officer-chaos-armour'])).toBe(94)
+  })
+})
+
+// OLD-80, Reino del Caos printed pp.108-110 (PDF 110-112). Gors, Ungors, Bestigors and Chaos
+// Hounds "pueden estar al mando de un Paladín Hombre Bestia", who "puede poseer un objeto mágico":
+// a champion-rank character, like the Chaos Champion. Row on all four pages, read on the p.110
+// scan: "Paladín Hombre Bestia 10 5 4 4 4 2 4 2 7", 60 points (65 with the Bestigors, p.109).
+describe('OLD-80: the Beastman Champion leads Gors, Ungors, Bestigors and Chaos Hounds', () => {
+  const chaos = getArmy('chaos')!
+  const unit = (id: string) => chaos.units.find((u) => u.id === id)!
+  const entry = (unitId: string, optionIds: string[] = [], size = 1): RosterEntry => ({
+    id: `e-${unitId}-${size}`, unitId, size, optionIds, magicItemIds: [],
+  })
+  const requires = (entries: RosterEntry[]) => {
+    const roster: Roster = { id: 'r', name: 'r', armyId: 'chaos', pointsLimit: 0, entries }
+    // Only the champions' own findings: Khazrak's hounds raise one of their own.
+    return validateRoster(roster, chaos, 'en').filter((v) => v.rule === 'unit-requires' && /Champion/.test(v.message))
+  }
+  const BEAST_CHAMPION = { M: 4, WS: 5, BS: 4, S: 4, T: 4, W: 2, I: 4, A: 2, Ld: 7 }
+
+  it.each([
+    ['ch-beast-champion', 60],
+    ['ch-bestigor-champion', 65],
+  ])('%s: a champion-rank character with one magic item, at %d points', (id, points) => {
+    const u = unit(id)
+    expect(u.role).toBe('character')
+    expect(u.isCharacter).toBe(true)
+    expect(u.characterRank).toBe('champion')
+    expect(u.canBeGeneral).toBeFalsy()
+    expect(u.pointsPerModel).toBe(points)
+    expect(u.statLine).toEqual(BEAST_CHAMPION)
+    expect(magicItemAllowance(entry(id), u)).toBe(1)
+    expect(pointsByRole([entry(id)], chaos).character).toBe(points)
+  })
+
+  it("as a hound keeper he buys p.110's kit: one extra weapon, a shield, light or heavy armour", () => {
+    // "arma de mano adicional (+1 punto), Arma a Dos Manos (+2 puntos), Alabarda (+2 puntos),
+    // Lanza (+1 punto), o Flagelo (+1 punto) ... Escudo (+1 punto), y Armadura Ligera (+2
+    // puntos) o Armadura Pesada (+3 puntos)". Gors (p.108) and Ungors (p.108, "Lanza +1 punto,
+    // Escudo +1 punto") take a subset of it, to match their unit.
+    const price = Object.fromEntries((unit('ch-beast-champion').options ?? []).map((o) => [o.id, o.pointsPerModel]))
+    expect(price).toEqual({
+      'add-hand-weapon': 1, 'two-hand': 2, halberd: 2, spear: 1, flail: 1,
+      shield: 1, 'light-armour': 2, 'heavy-armour': 3,
+    })
+    expect(entryPoints(entry('ch-beast-champion', ['halberd', 'shield', 'heavy-armour']), chaos)).toBe(66)
+  })
+
+  it('the Bestigor Champion comes with halberd and heavy armour and may add a shield (p.109)', () => {
+    const u = unit('ch-bestigor-champion')
+    expect((u.options ?? []).map((o) => [o.id, o.pointsPerModel])).toEqual([['shield', 1]])
+    expect(entryPoints(entry('ch-bestigor-champion', ['shield']), chaos)).toBe(66)
+    expect(u.max).toBe(1)
+  })
+
+  it('each needs a unit he may lead', () => {
+    expect(requires([entry('ch-beast-champion')]).length).toBe(1)
+    expect(requires([entry('ch-bestigor-champion')]).length).toBe(1)
+    for (const led of ['ch-gors', 'ch-ungors', 'ch-beast-hounds', 'ch-khazrak-hounds']) {
+      expect(requires([entry('ch-beast-champion'), entry(led, [], 5)]), led).toEqual([])
+    }
+    expect(requires([entry('ch-bestigor-champion'), entry('ch-gors', [], 5)]).length).toBe(1)
+    expect(requires([entry('ch-bestigor-champion'), entry('ch-bestigors', [], 5)])).toEqual([])
+  })
+
+  it('the Beastman hound packs no longer promise a keeper they cannot buy', () => {
+    for (const id of ['ch-beast-hounds', 'ch-khazrak-hounds']) {
+      expect(unit(id).specialRules?.join(' '), id).not.toMatch(/keeper/i)
+    }
   })
 })
