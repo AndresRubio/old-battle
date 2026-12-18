@@ -1718,4 +1718,15 @@ describe('OLD-71 — a character who must ride a mount (mount-required)', () => 
     expect(imrik('mount-dragon')).toEqual([])
     expect(imrik('mount-emperor-dragon')).toEqual([])
   })
+
+  it('Egrimm on foot is flagged, on Baudros he is not (Paladines del Caos p.32)', () => {
+    const chaos = getArmy('chaos')!
+    const egrimm = (mountId?: string) =>
+      validateRoster(
+        { id: 'r', name: 't', armyId: 'chaos', pointsLimit: 0, entries: [entry({ unitId: 'ch-egrimm', isGeneral: true, mountId })] },
+        chaos,
+      ).filter((v) => v.rule === 'mount-required')
+    expect(egrimm()).toHaveLength(1)
+    expect(egrimm('mount-baudros')).toEqual([])
+  })
 })

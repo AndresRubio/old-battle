@@ -893,7 +893,7 @@ export const RULE_PHRASE_ES: Record<string, string> = {
   'May ride a monster or a Screaming Bell': 'Puede montar un monstruo o una Campana Aulladora',
   'May ride an Elven Steed (+3 pts), a monster, or a Tiranoc Chariot (+84 pts), replacing one of its Aurigas': 'Puede montar un Corcel Élfico (+3 pts), un monstruo, o un Auriga de Tiranoc (+84 pts), sustituyendo a uno de sus Aurigas',
   'May ride an Elven Steed (+3), a War Hawk (+20), a monster, or a War Chariot as third crew (+76)': 'Puede montar un Corcel Élfico (+3), un Halcón de Guerra (+20), un monstruo, o un Carro de Guerra como tercer miembro de la dotación (+76)',
-  'May ride the two-headed Chaos Dragon Baudros (+625 pts; M15→6", WS6 S7 T7 W7 I6 A8, breath weapon; deduct from 25% allies)': 'Puede montar el Dragón del Caos bicéfalo Baudros (+625 pts; M15→6", HA6 F7 R7 H7 I6 A8, arma de aliento; se descuenta del 25% de aliados)',
+  'Always rides the two-headed Chaos Dragon Baudros (+625 pts; M15→6", WS6 S7 T7 W7 I6 A8, breath weapon; deduct from 25% allies)': 'Siempre monta el Dragón del Caos bicéfalo Baudros (+625 pts; M15→6", HA6 F7 R7 H7 I6 A8, arma de aliento; se descuenta del 25% de aliados)',
   'May skirmish (fast cavalry)': 'Puede hostigar (caballería ligera)',
   'May skirmish if armed with bows': 'Puede actuar como hostigadores si va armado con arcos',
   'May take Scythed Wheels (+20), extra steeds (+6 each) or barding on steeds (+4 each)': 'Puede llevar Ruedas con Guadañas (+20), corceles adicionales (+6 cada uno) o barda en los corceles (+4 cada uno)',

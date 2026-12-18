@@ -724,6 +724,16 @@ describe('a required mount in the listed price (OLD-71)', () => {
     expect(exportRosterText(r, he)).toContain('+ Dragon (+450 pts)')
   })
 
+  // Paladines del Caos p.32: "Egrimm monta sobre el Dragón Baudros".
+  it('lists Egrimm at 521 + Baudros 625 = 1146 and adds him on the dragon', () => {
+    const chaos = getArmy('chaos')!
+    const egrimm = chaos.units.find((u) => u.id === 'ch-egrimm')!
+    expect(listedUnitPoints(egrimm, chaos)).toBe(1146)
+    const r = addEntry(createRoster('chaos', 'R', 3000, 'r1'), egrimm, 'e1')
+    expect(r.entries[0].mountId).toBe('mount-baudros')
+    expect(entryPoints(r.entries[0], chaos)).toBe(1146)
+  })
+
   it('leaves a character with an optional mount listed on foot', () => {
     const prince = he.units.find((u) => u.id === 'he-general')!
     expect(listedUnitPoints(prince, he)).toBe(prince.pointsPerModel)
