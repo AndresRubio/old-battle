@@ -421,7 +421,7 @@ export const wizardLevelLabel = (optionId: string, lang: Lang): string =>
   `${lang === 'es' ? 'Nivel' : 'Level'} ${wizardLevelOf(optionId) ?? ''}`
 
 /** Resolve an option's localized description (e.g. Marks of Chaos). */
-export const optionDesc = (
+const optionDesc = (
   opt: { description?: string; descEs?: string },
   lang: Lang,
 ): string | undefined => (lang === 'es' ? opt.descEs ?? opt.description : opt.description)
