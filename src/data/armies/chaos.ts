@@ -1217,6 +1217,12 @@ const units: UnitProfile[] = [
     characterRank: 'hero',
     canBeBSB: true,
     isBSB: true,
+    // p.113: its only permitted item is its god's War Standard (p.60 limits
+    // those standards to it). They are not in the item data yet, so nothing is
+    // allowed. When they are added, this becomes
+    // `magicItemSlots: 1` with `allowedMagicItems: [<its god's standard>]`.
+    magicItemSlots: 0,
+    allowedMagicItems: [],
     max: 1,
     ...(b.mounts.length ? { mounts: [...b.mounts] } : {}),
     specialRules: [

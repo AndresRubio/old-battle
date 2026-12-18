@@ -264,4 +264,17 @@ describe('OLD-77 Chaos prices', () => {
   ])('%s prints the p.120 row', (id, stats) => {
     expect(unitOf('chaos', id).statLine).toEqual(stats)
   })
+
+  // p.113 allows only its god's War Standard, and those standards are not in the
+  // item data yet, so any item it takes is over its allowance.
+  it.each(['ch-daemon-bsb', 'ch-daemon-bsb-nurgle', 'ch-daemon-bsb-tzeentch', 'ch-daemon-bsb-slaanesh'])(
+    '%s may carry no magic items',
+    (id) => {
+      expect(unitOf('chaos', id).magicItemSlots).toBe(0)
+      expect(unitOf('chaos', id).allowedMagicItems).toEqual([])
+      const rules = findings([entry('ch-lord'), entry(id, { magicItemIds: ['mi-banner-of-war'] })])
+      expect(rules).toContain('magic-items-count')
+      expect(rules).toContain('magic-items-not-allowed')
+    },
+  )
 })
