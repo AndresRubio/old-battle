@@ -1729,6 +1729,8 @@ The unused generic `BSB_UPGRADE` (+25, id `bsb`) left `src/data/unitOptions.ts`:
 
 **Characters who must be the General (OLD-73, 2026-10-28).** Paladines del Caos p.44: "Si se incluye a Gorthor siempre será el General." Norsca PDF 34: "If you decide to do this, Keorl Thunderhand is the general of your army and therefore replaces the general described in the main army list." Both now carry `mustBeGeneral`, as Archaon does (owner decision; Keorl's wording is softer than Gorthor's "siempre"). Manfred von Carstein stays optional: Vampire Counts p.73 "aunque no es obligatorio", Undead p.88 "pero no es obligatorio".
 
+**Egrimm always rides Baudros (2026-12-18).** Paladines del Caos p.32 titles the entry "Egrimm van Horstmann — 521 Puntos + Dragón del Caos Baudros — 625 Puntos" and says "Egrimm monta sobre el Dragón Baudros". The page offers no other mount and no on-foot choice; p.13 says a special character's kit is fixed by his page. Egrimm now carries `mountRequired`, as Imrik does: he is added on Baudros at 521 + 625 = 1146, he cannot be put on foot, and a roster saved with him on foot raises the `mount-required` warning. The app used to treat the dragon as optional because the page prices it apart; the owner ruled that he always rides it. Baudros's 625 still has to come out of the 25% allies allowance, which the app shows as rule text only.
+
 #### High Elves: special characters' extra costs (OLD-63, 2026-10-26)
 **Altos Elfos (1997, ES) printed pp.81-94.** Each character's page prints the headline in its title
 and a price beside every item, and never says whether the headline holds the items. The owner

@@ -533,7 +533,8 @@ const units: UnitProfile[] = [
   },
   {
     // Paladines del Caos p.32: Egrimm M10→4" on foot. 521 pts. Level 4 wizard.
-    // May ride the two-headed Chaos Dragon Baudros (M15→6") for +625.
+    // "Egrimm monta sobre el Dragón Baudros" (M15→6", +625): he always rides
+    // it, so the mount is required (owner decision, 2026-12-18).
     id: 'ch-egrimm',
     name: 'Egrimm van Horstmann',
     nameEs: 'Egrimm van Horstmann',
@@ -549,6 +550,7 @@ const units: UnitProfile[] = [
     lores: ['tzeentch', 'battle', 'dark'],
     canBeGeneral: true,
     max: 1,
+    mountRequired: true,
     mounts: [
       {
         id: 'mount-baudros', name: 'Baudros, the Two-Headed Chaos Dragon',
@@ -564,7 +566,7 @@ const units: UnitProfile[] = [
       'Great Wizard (Level 4) — 4 spells from Tzeentch, Battle Magic or Dark Magic',
       'Mark of Tzeentch — re-roll one dice each battle, ±1',
       'Chaos armour → 4+ save',
-      'May ride the two-headed Chaos Dragon Baudros (+625 pts; M15→6", WS6 S7 T7 W7 I6 A8, breath weapon; deduct from 25% allies)',
+      'Always rides the two-headed Chaos Dragon Baudros (+625 pts; M15→6", WS6 S7 T7 W7 I6 A8, breath weapon; deduct from 25% allies)',
       'Strong-Minded — takes Ld tests on 3D6, keep the two lowest',
       'Fixed magic items: Chaos Runesword (45), Chaos Familiar (50), Skull of Katam (35), Cunning of Tzeentch reward (20)',
     ],
