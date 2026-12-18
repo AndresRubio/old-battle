@@ -167,3 +167,101 @@ describe('Gorfang Rotgut (OLD-73)', () => {
     expect(g.characterRank).toBe('hero')
   })
 })
+
+// OLD-77: Chaos prices checked against Reino del Caos pp.100-120. Base costs were
+// right; the command groups, chariot crew kit and daemonic standard bearers were
+// not, and a few options and one unit were missing.
+describe('OLD-77 Chaos prices', () => {
+  const chaos = getArmy('chaos')!
+  const entry = (unitId: string, extra: Partial<RosterEntry> = {}): RosterEntry => ({
+    id: `e-${unitId}`, unitId, size: 1, optionIds: [], magicItemIds: [], ...extra,
+  })
+  const pts = (e: RosterEntry) => entryPoints(e, chaos)
+  const findings = (entries: RosterEntry[]) => {
+    const roster: Roster = { id: 'r', name: 'r', armyId: 'chaos', pointsLimit: 0, entries }
+    return validateRoster(roster, chaos, 'en').map((v) => v.rule)
+  }
+
+  // p.103: "por el mismo valor en puntos que un guerrero normal, no debe invertirse
+  // ningún punto adicional".
+  it('Chaos Warriors and Knights pay one equipped model for a standard or a musician', () => {
+    expect(pts(entry('ch-warriors', { size: 10, optionIds: ['standard', 'musician'] }))).toBe(12 * 24)
+    expect(pts(entry('ch-warriors', { size: 10, optionIds: ['chaos-armour', 'shield', 'standard'] }))).toBe(11 * 32)
+    expect(pts(entry('ch-knights', { size: 5, optionIds: ['standard', 'musician'] }))).toBe(7 * 66)
+  })
+
+  it('Marauders still pay double (p.104)', () => {
+    expect(pts(entry('ch-marauders', { size: 10, optionIds: ['standard'] }))).toBe(12 * 12)
+  })
+
+  // p.114, p.115, p.117: the daemonic cavalry print their command prices outright.
+  it.each([
+    ['ch-bloodletters-juggernaut', 90, 110],
+    ['ch-plague-riders', 105, 135],
+    ['ch-mounted-daemonettes', 60, 95],
+  ])('%s: %d a model, standard and musician %d each, one unit only', (id, ppm, command) => {
+    expect(pts(entry(id, { size: 3 }))).toBe(3 * ppm)
+    expect(pts(entry(id, { size: 3, optionIds: ['standard', 'musician'] }))).toBe(3 * ppm + 2 * command)
+    expect(unitOf('chaos', id).max).toBe(1)
+    expect(unitOf('chaos', id).minSize).toBe(1)
+  })
+
+  it('foot daemons keep the doubled command (40, 60, 70, 70)', () => {
+    for (const [id, cost] of [['ch-bloodletters', 40], ['ch-plaguebearers', 60], ['ch-pink-horrors', 70], ['ch-daemonettes', 70]] as const) {
+      expect(pts(entry(id, { size: 5, optionIds: ['standard'] })) - pts(entry(id, { size: 5 })), id).toBe(cost)
+    }
+    expect(unitOf('chaos', 'ch-daemonettes').options?.some((o) => o.id === 'steed-of-slaanesh')).toBe(false)
+  })
+
+  // pp.104, 109: crew kit "+2 puntos por tripulante", two crewmen per chariot.
+  it('chariot crew kit is charged for both crewmen', () => {
+    expect(pts(entry('ch-chariot', { optionIds: ['two-hand', 'shield', 'chaos-armour'] }))).toBe(122 + 2 * (2 + 1 + 7))
+    expect(pts(entry('ch-chariot', { optionIds: ['scythed-wheels'] }))).toBe(142)
+    expect(pts(entry('ch-beast-chariot', { optionIds: ['halberd', 'light-armour'] }))).toBe(88 + 2 * (2 + 2))
+    expect(pts(entry('ch-marauder-chariot', { optionIds: ['flail', 'light-armour', 'shield'] }))).toBe(80 + 2 * (1 + 2 + 1))
+  })
+
+  // p.113: one row and one price per god, and the mounts of their regiments.
+  it.each([
+    ['ch-daemon-bsb', 110, 'mount-juggernaut', 70],
+    ['ch-daemon-bsb-nurgle', 120, 'mount-beast-of-nurgle', 75],
+    ['ch-daemon-bsb-tzeentch', 125, undefined, 0],
+    ['ch-daemon-bsb-slaanesh', 125, 'mount-steed-of-slaanesh', 15],
+  ])('%s costs %d, mount %s +%d', (id, cost, mountId, mountCost) => {
+    expect(pts(entry(id))).toBe(cost)
+    const u = unitOf('chaos', id)
+    expect(u.mounts?.map((m) => m.id)).toEqual(mountId ? [mountId] : undefined)
+    if (mountId) {
+      expect(u.mounts![0].requiresOption).toBeUndefined()
+      expect(pts(entry(id, { mountId }))).toBe(cost + mountCost)
+    }
+  })
+
+  it('the army takes one Daemonic Battle Standard Bearer, whichever god', () => {
+    expect(findings([entry('ch-daemon-bsb'), entry('ch-daemon-bsb-slaanesh')])).toContain('unit-group-max')
+  })
+
+  // pp.106-107: "Escudo (+1), Armadura Ligera (+2) o Armadura Pesada (+3)".
+  it.each(['ch-beastlord', 'ch-beast-chieftain', 'ch-beast-battle-standard'])('%s may buy heavy armour (+3)', (id) => {
+    const heavy = unitOf('chaos', id).options?.find((o) => o.id === 'heavy-armour')
+    expect(heavy?.pointsPerModel).toBe(3)
+    expect(heavy?.exclusiveGroup).toBe('armour')
+  })
+
+  // p.83 "Juggernaut 18 3 0 5 5 3 2 2 10"; p.87 "Disco Volador 30 3 0 3 3 1 3 1 10".
+  it('the Juggernaut and the Disc print the bestiary rows', () => {
+    for (const m of mountsWithId('chaos', 'mount-juggernaut')) expect(m.statLine).toEqual(line(7, 3, 0, 5, 5, 3, 2, 2, 10))
+    expect(unitOf('chaos', 'ch-bloodletters-juggernaut').mount!.statLine).toEqual(line(7, 3, 0, 5, 5, 3, 2, 2, 10))
+    for (const m of mountsWithId('chaos', 'mount-disc')) expect(m.statLine).toEqual(line(12, 3, 0, 3, 3, 1, 3, 1, 10))
+  })
+
+  // p.120, the Grey Infernal monster table.
+  it.each([
+    ['ch-hippogriff', line(8, 5, 0, 6, 5, 5, 6, 3, 8)],
+    ['ch-manticore', line(6, 6, 0, 7, 7, 5, 4, 4, 8)],
+    ['ch-winged-serpent', line(6, 5, 0, 5, 6, 4, 4, 3, 5)],
+    ['ch-great-dragon', line(6, 7, 0, 7, 7, 8, 7, 8, 8)],
+  ])('%s prints the p.120 row', (id, stats) => {
+    expect(unitOf('chaos', id).statLine).toEqual(stats)
+  })
+})

@@ -2259,6 +2259,12 @@ describe('OLD-43 — units and mounts print the book\'s own token', () => {
       army: 'skaven', unit: 'sk-doomwheel', profile: 'Warpstone Generator',
       column: 'W', token: 'Special', page: 'Skaven printed p.31 and p.67',
     },
+    // OLD-77 — the Plague Riders ride the same Beast of Nurgle row as the mount above:
+    //   "Bestia de Nurgle  8  3  0  3  5  3  3  1D6  6"
+    {
+      army: 'chaos', unit: 'ch-plague-riders', profile: 'Beast of Nurgle',
+      column: 'A', token: '1D6', page: 'Reino del Caos printed p.85 and p.115',
+    },
   ]
 
   /** The statNotes / statLine pair a row addresses: the unit's, or its mount's. */
@@ -2600,7 +2606,10 @@ describe('a model wears one body armour — light, heavy or Chaos (Reglamento p.
       // equipment list, which offers light armour and heavy armour.
       'cd-battle-standard', 'cd-bull-centaur-commander', 'cd-bull-centaur-hero',
       'cd-general', 'cd-hero', 'cd-hobgoblin-hero', 'cd-sorcerer',
-      'ch-battle-standard', 'ch-champion', 'ch-hero', 'ch-lord', 'ch-ogres',
+      'ch-battle-standard',
+      // OLD-77 — the Beastman characters' p.106-107 list: light or heavy armour.
+      'ch-beast-battle-standard', 'ch-beast-chieftain', 'ch-beastlord',
+      'ch-champion', 'ch-hero', 'ch-lord', 'ch-ogres',
       'no-norse-dwarfs',
       'ud-skeleton-warriors',
       'vc-skeletons', 'vc-vampire-bsb', 'vc-vampire-count', 'vc-vampire-lord',
@@ -3710,14 +3719,16 @@ describe('Reino del Caos: standard bearer and musician prices match the army lis
   })
 
   // pp.114-117: the daemon lists print a fixed price. Mounted, it is the price on foot plus
-  // the mount once: Compañía Infernal 110 (40 + 70), mounted Daemonettes 95 (70 + 25).
+  // the mount once: Compañía Infernal 110 (40 + 70), Plague Riders 135 (60 + 75), mounted
+  // Daemonettes 95 (70 + 25). The mounted units are entries of their own (OLD-77).
   it.each([
     ['ch-bloodletters', [], 40],
     ['ch-bloodletters-juggernaut', [], 110],
     ['ch-plaguebearers', [], 60],
     ['ch-pink-horrors', [], 70],
     ['ch-daemonettes', [], 70],
-    ['ch-daemonettes', ['steed-of-slaanesh'], 95],
+    ['ch-plague-riders', [], 135],
+    ['ch-mounted-daemonettes', [], 95],
   ])('%s %j: the printed price (%d)', (id, optionIds, cost) => {
     expect(commandCost(id, optionIds)).toBe(cost)
   })
