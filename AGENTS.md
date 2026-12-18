@@ -51,7 +51,11 @@ the heart of the app and is fully unit-tested; keep it pure (no React, no DOM, n
     equipped** rank-and-file model, so the cost moves with the kit the entry buys and can only be
     read via `unitOptionCost`, never off `pointsPerModel`; chariots get no command group, their cost
     is expressly not doubled; no unit-champion option exists, champions are separate character
-    entries; do NOT hand-add command options per unit)
+    entries; do NOT hand-add command options per unit: a regiment whose army list prints
+    another price declares it as `commandGroup`, e.g. Chaos Warriors at one model, and
+    `commandOptions` in `unitOptions.ts` builds the options from it; a monster the book makes
+    form units carries `formsUnits` and gets a size and a command group too, so ask
+    `hasUnitSize(unit)` in `unitSize.ts`, never `role === 'regiment'`, whether an entry has a size)
     `withMagicStandards` (flags regiments/chariots whose special rules allow a magic standard),
     and `withMagicItems` (each army's pool = `COMMON_MAGIC_ITEMS` + `ARMY_MAGIC_ITEMS[army.id]`).
     Use `getArmy(id)` / `ARMY_OPTIONS`. **New armies must be imported and added to the `ARMIES`

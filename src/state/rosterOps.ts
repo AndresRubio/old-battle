@@ -1,5 +1,6 @@
 import type { Army, Roster, RosterEntry, UnitProfile } from '../data/types'
 import { STANDARD_BEARER_ID, isWizardLevelId } from '../data/unitOptions'
+import { hasUnitSize } from '../data/unitSize'
 import { clampOptionCount, defaultMount, findMagicItem, findUnit, isFixedMagicItem } from '../rules/points'
 import { isMagicItemAllowed } from '../rules/magicItems'
 
@@ -42,10 +43,7 @@ export function setPointsLimit(roster: Roster, limit: number): Roster {
 
 /** Sensible default size when first adding a unit (its minimum, or 1 for single models). */
 export function defaultSize(unit: UnitProfile): number {
-  if (unit.role === 'character' || unit.role === 'warmachine' || unit.role === 'monster' || unit.role === 'chariot') {
-    return 1
-  }
-  return unit.minSize ?? 1
+  return hasUnitSize(unit) ? (unit.minSize ?? 1) : 1
 }
 
 /**

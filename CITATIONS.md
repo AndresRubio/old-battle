@@ -108,6 +108,43 @@ points from the current selection. Reading `pointsPerModel` off such an option y
 (Halflings and Norse had no official 5th-ed army book, so their entries follow the Hungry Horde and
 Norsca supplements rather than a *Warhammer Armies* volume.)
 
+### Command group: army lists that print their own price (2026-12-18)
+The double-a-model rule above is the default. An army list that prints another price wins, and
+the regiment declares it as `commandGroup`. *Reino del Caos* does this for five regiments:
+
+| Regiment | Book text | Each, before | Each, now |
+|---|---|---|---|
+| Chaos Warriors, Chaos Knights (`ch-warriors`, `ch-knights`) | printed **p.103** = PDF 105: *"por el mismo valor en puntos que un guerrero normal, no debe invertirse ningún punto adicional"* | 2 × equipped model (48 / 132) | 1 × equipped model (24 / 66; 31 / 80 with Chaos armour) |
+| Swords of Chaos (`ch-swords-of-chaos-warriors`, `-knights`) | Paladines del Caos printed p.17 makes them Warriors or Knights at +2 / +4 a model, so p.103 applies | 52 / 140 | 26 / 70 |
+| Compañía Infernal de Khorne (`ch-bloodletters-juggernaut`) | printed **p.114**: *"por un coste de 110 puntos cada uno"* | 180 | 110 |
+| Mounted Daemonettes (`ch-daemonettes` with Steeds) | printed **p.117**: *"70 puntos cada una, o de 95 puntos si la Diablilla está montada"* | 120 | 95 (70 on foot, unchanged) |
+
+The daemon prices follow one pattern: mounted, the price on foot plus the mount once (Bloodletters
+40 + Juggernaut 70 = 110, Daemonettes 70 + Steed 25 = 95, and the Plague Riders 60 + 75 = 135,
+which the app does not offer yet). Bloodletters (40), Plaguebearers (60) and Pink Horrors (70) on
+foot already matched double their model. The Marauders, Marauder Horsemen, Ogres, Gors, Ungors,
+Bestigors and Minotaurs print *"por el doble"* and stay on the default.
+
+### Monsters that form units: Chaos Trolls and Dragon Ogres (2026-12-18)
+*Reino del Caos* printed **p.118** (PDF 120): *"Los monstruos que forman regimientos son las Arpías,
+los Trolls del Caos, los Ogros Dragón, los Enjambres y los Engendros del Caos."* Trolls (p.118) and
+Dragon Ogres (p.119) need not form units of 5, and each page gives *"Cualquier unidad puede incluir
+un portaestandarte y/o un músico por el doble del valor en puntos"* of one model. p.119 adds for
+Dragon Ogres *"Cualquier unidad puede portar un estandarte mágico"*.
+
+Both entries were single models with no size. They now carry `formsUnits`: the entry has a size,
+per-model equipment and the default command group (double an equipped model), and still counts
+toward Monsters, standing in for the Grey Infernal share. Dragon Ogres may carry a magic standard.
+3 Trolls with great weapons and a standard bearer cost 3 × 67 + 134 = 335; a saved single-model
+entry keeps its old price.
+
+Not done: the pages' grouping rule (1-5 models must form one unit, 6-10 one or two, and so on) is
+not checked, and the Dragon Ogre page makes great weapons and an extra hand weapon alternatives
+("o"), which the options do not enforce. Harpies and Swarms are on the same list as regiments
+(`role: 'regiment'`), so they count toward Regiments, not Monsters; Chaos Spawn are still single
+models. Other armies' multi-base monsters (Swarms, Beasts of Nurgle, Flamers, Fiends) were left
+as they are until their own pages are checked.
+
 ## Army data (representative — see note)
 **Important honesty note:** exact 5th-edition army-book points values are **not freely available**
 in machine-readable form. The 4th/5th-edition *Warhammer Armies* books remain under copyright;

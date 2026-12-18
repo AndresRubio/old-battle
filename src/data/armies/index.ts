@@ -1,5 +1,6 @@
 import type { Army } from '../types'
-import { COMMAND_OPTIONS } from '../unitOptions'
+import { commandOptions } from '../unitOptions'
+import { hasUnitSize } from '../unitSize'
 import { assertArmyIntegrity } from './integrity'
 import { COMMON_MAGIC_ITEMS, ARMY_MAGIC_ITEMS } from '../magicItems'
 import { EMPIRE } from './empire'
@@ -20,22 +21,25 @@ import { HALFLINGS } from './halflings'
 import { NORSE } from './norse'
 
 /**
- * Give every multi-model regiment a command group (standard bearer + musician)
+ * Give every multi-model unit (`hasUnitSize`: regiments, and monsters that form
+ * units) a command group (standard bearer + musician)
  * unless it already defines those options. Done once here rather than repeated
  * across ~70 unit definitions. There is no unit-champion option in 4th/5th ed —
  * champions are separate paladin/hero/commander character entries.
  *
- * The options carry no fixed price: each command model costs double an EQUIPPED
- * rank-and-file model, so `unitOptionCost` derives it from the entry's own
- * selection. Chariots get no command group — see COMMAND_OPTIONS.
+ * By default each command model costs double an EQUIPPED rank-and-file model,
+ * so `unitOptionCost` derives it from the entry's own selection. A regiment
+ * whose army list prints another price declares it as `commandGroup`, and
+ * `commandOptions` prices the same two options by that rule instead. Chariots
+ * get no command group — see COMMAND_OPTIONS.
  */
 function withCommandGroups(army: Army): Army {
   return {
     ...army,
     units: army.units.map((u) => {
-      if (u.role !== 'regiment' || u.noCommand) return u
+      if (!hasUnitSize(u) || u.noCommand) return u
       const existing = new Set((u.options ?? []).map((o) => o.id))
-      const extra = COMMAND_OPTIONS.filter((o) => !existing.has(o.id))
+      const extra = commandOptions(u.commandGroup).filter((o) => !existing.has(o.id))
       return extra.length ? { ...u, options: [...(u.options ?? []), ...extra] } : u
     }),
   }
@@ -72,8 +76,8 @@ function withMagicStandards(army: Army): Army {
       // Regiments carry it on a standard-bearer model; chariots carry it on the
       // chariot itself ("Algunos carruajes de guerra también pueden portar un
       // estandarte mágico" — Magia p.42), so `noCommand` only bars a regiment.
-      const carrier = u.role === 'regiment' || u.role === 'chariot'
-      if (u.magicStandard || !carrier || (u.role === 'regiment' && u.noCommand)) return u
+      const carrier = hasUnitSize(u) || u.role === 'chariot'
+      if (u.magicStandard || !carrier || (hasUnitSize(u) && u.noCommand)) return u
       const allowed = u.specialRules?.some((r) => /magic standard/i.test(r)) ?? false
       return allowed ? { ...u, magicStandard: true } : u
     }),

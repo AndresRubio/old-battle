@@ -492,3 +492,13 @@ describe("exportRosterText Niblit's item (OLD-72)", () => {
     expect(text).toContain('  Niblit (Magic Items):')
   })
 })
+
+describe('exportRosterText: monsters that form units (Reino del Caos p.118)', () => {
+  it('prints the unit size of a Chaos Troll unit, as for a regiment', () => {
+    const roster: Roster = {
+      id: 'r', name: 'n', armyId: 'chaos', pointsLimit: 2000,
+      entries: [{ id: '1', unitId: 'ch-chaos-trolls', size: 3, optionIds: [], magicItemIds: [] }],
+    }
+    expect(exportRosterText(roster, getArmy('chaos')!)).toContain('3x Chaos Trolls')
+  })
+})

@@ -18,6 +18,7 @@ import {
 import type { EntryActions } from '../state/rosterOps'
 import { useLang, t, type Lang, unitName, profileName, fixedExtraName, companionName, CATEGORY_LABEL, CATEGORY_ORDER, STAT_LABEL, ruleText, optionText, optionInfo, magicItemName, magicItemDesc, loreName, spellName, spellDesc, wizardLevelLabel } from '../i18n/lang'
 import { STANDARD_BEARER_ID } from '../data/unitOptions'
+import { hasUnitSize } from '../data/unitSize'
 import { findRule, type RuleDef } from '../data/rules'
 import { RuleDialog } from './RuleDialog'
 import { InfoDialog } from './InfoDialog'
@@ -109,7 +110,7 @@ export function EntryRow({ entry, army, actions, canMoveUp, canMoveDown }: Props
     )
   }
 
-  const isRegiment = unit.role === 'regiment'
+  const sized = hasUnitSize(unit)
   const pts = entryPoints(entry, army)
   // Some options (e.g. O&G shaman wizard levels) replace the whole statLine.
   const statLine = effectiveStatLine(unit, entry.optionIds)
@@ -266,7 +267,7 @@ export function EntryRow({ entry, army, actions, canMoveUp, canMoveDown }: Props
           <span className="entry-name">
             {entry.isGeneral && <span className="general-star" title={t('general', lang)}>★</span>}
             {entry.isBSB && <span className="general-star" title={t('battleStandard', lang)}>⚑</span>}
-            {isRegiment ? `${entry.size}× ` : ''}
+            {sized ? `${entry.size}× ` : ''}
             {unitName(unit, lang)}
           </span>
         </button>
@@ -381,7 +382,7 @@ export function EntryRow({ entry, army, actions, canMoveUp, canMoveDown }: Props
             </div>
           )}
 
-          {isRegiment && (
+          {sized && (
             <div className="size-stepper">
               <span>{t('models', lang)}</span>
               <button className="btn btn-sm" onClick={() => actions.changeSize(Math.max(1, entry.size - 1))}>
@@ -507,7 +508,7 @@ export function EntryRow({ entry, army, actions, canMoveUp, canMoveDown }: Props
                       {/* A free option shows no price (OLD-73): "(+0)" says nothing. */}
                       {(() => {
                         const cost = unitOptionCost(unit, o, entry.optionIds, entry.optionCounts)
-                        return cost === 0 ? '' : ` (${signedPoints(cost)}${isRegiment && !o.flat && !o.perCrewman ? t('perModel', lang) : ''})`
+                        return cost === 0 ? '' : ` (${signedPoints(cost)}${sized && !o.flat && !o.perCrewman ? t('perModel', lang) : ''})`
                       })()}
                       {optionInfo(o, lang) && (
                         <button

@@ -1036,3 +1036,18 @@ describe('EntryRow bodyguard dependency and free options (OLD-73)', () => {
     expect(texts).toContain('Paid Thing (+1/model)')
   })
 })
+
+describe('EntryRow monsters that form units (Reino del Caos p.118)', () => {
+  it('shows the size stepper for a Chaos Troll unit, and none for a lone Dragon', () => {
+    const chaos = getArmy('chaos')!
+    const chaosProps = { ...props, actions: entryActions(() => {}, chaos, 'e1') }
+    render(<EntryRow entry={entry('ch-chaos-trolls', { size: 3 })} army={chaos} {...chaosProps} />)
+    expand()
+    expect(container.querySelector('.size-stepper')).not.toBeNull()
+    act(() => root.unmount())
+    container.remove()
+    render(<EntryRow entry={entry('ch-dragon', { size: 1 })} army={chaos} {...chaosProps} />)
+    expand()
+    expect(container.querySelector('.size-stepper')).toBeNull()
+  })
+})
