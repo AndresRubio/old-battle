@@ -1,5 +1,6 @@
 import type { Army, StatLine, StatNotes } from '../types'
 import { MOVEMENT_CM } from '../movement'
+import { hasUnitSize } from '../unitSize'
 
 /** The nine characteristic columns, in the canonical M/WS/BS/S/T/W/I/A/Ld order. */
 const STAT_KEYS: Array<keyof StatLine> = ['M', 'WS', 'BS', 'S', 'T', 'W', 'I', 'A', 'Ld']
@@ -75,6 +76,16 @@ export function assertArmyIntegrity(army: Army): Army {
 
     // OLD-73: a free BSB banner only means something on a character who can be the BSB.
     if (u.bsbBannerFree && !u.canBeBSB) fail(`${u.id}: bsbBannerFree needs canBeBSB`)
+
+    // Only a monster can be made to form units: a regiment already does, and
+    // every other role is a single model.
+    if (u.formsUnits && u.role !== 'monster') fail(`${u.id}: formsUnits on a ${u.role}`)
+
+    // A command-group price is only turned into options on a unit that has one.
+    if (u.commandGroup) {
+      if (u.noCommand) fail(`${u.id}: commandGroup on a unit with noCommand`)
+      if (!hasUnitSize(u)) fail(`${u.id}: commandGroup on a ${u.role} that forms no units`)
+    }
 
     // Every characteristic column a unit or a mount claims to have must be
     // either a number or a book token — see `unaccountedStats`.

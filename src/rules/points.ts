@@ -1,4 +1,5 @@
 import type { Army, EquipmentOption, FixedMagicItem, MagicItem, MountOption, RosterEntry, StatLine, UnitProfile, UnitRole } from '../data/types'
+import { hasUnitSize } from '../data/unitSize'
 
 export function findUnit(army: Army, unitId: string): UnitProfile | undefined {
   return army.units.find((u) => u.id === unitId)
@@ -321,12 +322,12 @@ export function listedUnitPoints(unit: UnitProfile, army: Army): number {
 export function entryPoints(entry: RosterEntry, army: Army): number {
   const unit = findUnit(army, entry.unitId)
   if (!unit) return 0
-  // Only a regiment has a size. Every other role is a single model: the editor
-  // renders the size stepper behind the same `role === 'regiment'` test, and
-  // defaultSize() hands character / war machine / monster / chariot a 1. A
-  // hand-edited or corrupted stored roster can still carry any number, and
-  // without this guard the whole equipped cost silently scaled with it.
-  const models = unit.role === 'regiment' ? entry.size : 1
+  // Only a unit with a size (`hasUnitSize`) has more than one model: the editor
+  // renders the size stepper behind the same test, and defaultSize() hands
+  // every other entry a 1. A hand-edited or corrupted stored roster can still
+  // carry any number, and without this guard the whole equipped cost silently
+  // scaled with it.
+  const models = hasUnitSize(unit) ? entry.size : 1
   const modelPoints = equippedModelCost(unit, entry.optionIds) * models
   const flatPoints = flatOptionPoints(unit, entry.optionIds, entry.optionCounts)
   const magicPoints = carriedMagicItems(entry, unit, army).reduce((sum, c) => sum + c.points, 0)

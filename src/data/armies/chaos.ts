@@ -724,6 +724,9 @@ const units: UnitProfile[] = [
     statLine: statline(),
     minSize: 5,
     options: [CHAOS_ARMOUR_7, TWO_HAND_2, HALBERD_2, ADD_HAND_WEAPON_1, SHIELD_1],
+    // p.103: standard bearer and musician "por el mismo valor en puntos que un guerrero
+    // normal, no debe invertirse ningún punto adicional".
+    commandGroup: { timesModelCost: 1 },
     specialRules: ['Heavy armour & hand weapon (5+ save)', 'May carry a magic standard', 'May take a Mark of Chaos'],
   },
   {
@@ -738,6 +741,7 @@ const units: UnitProfile[] = [
     mount: { name: 'Barded Chaos Steed', nameEs: 'Corcel del Caos con Barda', statLine: CHAOS_STEED_STATS },
     minSize: 5,
     options: [CHAOS_ARMOUR_14],
+    commandGroup: { timesModelCost: 1 }, // p.103, as Chaos Warriors
     specialRules: [
       'Heavy armour, shield, cavalry lance & sword (2+ save)',
       'Barded Chaos Steed (Corcel del Caos, M8)',
@@ -749,7 +753,7 @@ const units: UnitProfile[] = [
   // Warriors or Chaos Knights of his host may be the Swords of Chaos, "+2 puntos por
   // miniatura si es un Guerrero del Caos, y +4 puntos por miniatura si es un Caballero
   // del Caos". A variant of each regiment at the higher price, so the surcharge lands in
-  // Regiments and the command group doubles it; one of the two (unitGroupCaps), only
+  // Regiments and the command group (one model, p.103) carries it; one of the two (unitGroupCaps), only
   // with Archaon (dependencies).
   {
     id: 'ch-swords-of-chaos-warriors',
@@ -760,6 +764,7 @@ const units: UnitProfile[] = [
     statLine: statline(),
     minSize: 5,
     options: [CHAOS_ARMOUR_7, TWO_HAND_2, HALBERD_2, ADD_HAND_WEAPON_1, SHIELD_1],
+    commandGroup: { timesModelCost: 1 }, // p.103, as Chaos Warriors
     specialRules: [
       'Heavy armour & hand weapon (5+ save)',
       'May carry a magic standard',
@@ -777,6 +782,7 @@ const units: UnitProfile[] = [
     mount: { name: 'Barded Chaos Steed', nameEs: 'Corcel del Caos con Barda', statLine: CHAOS_STEED_STATS },
     minSize: 5,
     options: [CHAOS_ARMOUR_14],
+    commandGroup: { timesModelCost: 1 }, // p.103, as Chaos Warriors
     specialRules: [
       'Heavy armour, shield, cavalry lance & sword (2+ save)',
       'Barded Chaos Steed (Corcel del Caos, M8)',
@@ -1192,6 +1198,9 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 4, WS: 5, BS: 5, S: 4, T: 3, W: 1, I: 6, A: 2, Ld: 10 }),
     mount: { name: 'Juggernaut of Khorne', nameEs: 'Devastador de Khorne', statLine: JUGGERNAUT_STATS, specialRules: ['Impact hits'] },
     minSize: 1,
+    // p.114: "La Compañía Infernal puede incluir un Portaestandarte y/o un Músico por un
+    // coste de 110 puntos cada uno" (not double the 90-point model).
+    commandGroup: { points: 110 },
     specialRules: [
       'Daemon of Khorne',
       'Daemonic (4+ aura save)',
@@ -1323,6 +1332,8 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 4, WS: 6, BS: 5, S: 4, T: 3, W: 1, I: 6, A: 3, Ld: 10 }),
     minSize: 5,
     options: [{ id: 'steed-of-slaanesh', name: 'Steeds of Slaanesh', pointsPerModel: 25 }],
+    // p.117: "por un coste de 70 puntos cada una, o de 95 puntos si la Diablilla está montada".
+    commandGroup: { points: 70, plusOptionId: 'steed-of-slaanesh' },
     specialRules: [
       'Daemon of Slaanesh',
       'Daemonic (4+ aura save)',
@@ -1402,6 +1413,10 @@ const units: UnitProfile[] = [
     role: 'monster',
     pointsPerModel: 65,
     statLine: statline({ M: 6, WS: 3, BS: 1, S: 5, T: 4, W: 3, I: 1, A: 4, Ld: 7 }),
+    // p.118: a unit of any size (no minimum of 5), and "Cualquier unidad puede incluir un
+    // portaestandarte y/o un músico por el doble del valor en puntos de un Troll del Caos",
+    // armed like the unit. Still a Grey Infernal monster for composition.
+    formsUnits: true,
     minSize: 1,
     options: [TWO_HAND_2],
     specialRules: ['Causes fear', 'Stupidity', 'Regeneration', 'Vomit attack (S5, no armour save)'],
@@ -1415,12 +1430,17 @@ const units: UnitProfile[] = [
     role: 'monster',
     pointsPerModel: 87,
     statLine: statline({ M: 6, WS: 4, BS: 2, S: 5, T: 5, W: 4, I: 2, A: 3, Ld: 7 }),
+    // p.119: a unit of any size, a standard bearer and musician "por el doble del valor en
+    // puntos de un Ogro Dragón normal", and "Cualquier unidad puede portar un estandarte
+    // mágico". Still a Grey Infernal monster for composition.
+    formsUnits: true,
     minSize: 1,
     options: [TWO_HAND_2, ADD_HAND_WEAPON_1, LIGHT_ARMOUR_2],
     specialRules: [
       'Causes fear',
       'Scaly skin (5+ save)',
       'Immune to lightning — frenzy if struck by it',
+      'May carry a magic standard',
     ],
   },
   {

@@ -22,6 +22,7 @@ import {
   t,
 } from '../i18n/lang'
 import { isWizardLevelId } from '../data/unitOptions'
+import { hasUnitSize } from '../data/unitSize'
 import { companionMountProfile, partitionOptions, resolveStatNotes, shownProfiles, signedPoints, statCell } from './entryView'
 
 /**
@@ -39,7 +40,7 @@ function optionLabel(
   lang: Lang,
 ): string {
   const name = isWizardLevelId(option.id) ? wizardLevelLabel(option.id, lang) : optionText(option.name, lang)
-  const perModel = unit.role === 'regiment' && !option.flat && !option.perCrewman ? t('perModel', lang) : ''
+  const perModel = hasUnitSize(unit) && !option.flat && !option.perCrewman ? t('perModel', lang) : ''
   const cost = unitOptionCost(unit, option, optionIds, optionCounts)
   // A free option prints no price (OLD-73): "(+0 pts)" says nothing.
   return cost === 0 ? name : `${name} (${signedPoints(cost)} ${t('pts', lang)}${perModel})`
@@ -118,8 +119,7 @@ function unitDetailBlock(entry: RosterEntry, army: Army, lang: Lang): string[] {
   if (!unit) return []
   const lines: string[] = []
 
-  const isRegiment = unit.role === 'regiment'
-  const prefix = isRegiment ? `${entry.size}x ` : ''
+  const prefix = hasUnitSize(unit) ? `${entry.size}x ` : ''
   const star = entry.isGeneral ? `[${t('general', lang)}] ` : ''
   lines.push('')
   lines.push(`${star}${prefix}${unitName(unit, lang)} — ${entryPoints(entry, army)} ${t('pts', lang)}`)
@@ -228,8 +228,7 @@ export function exportRosterText(roster: Roster, army: Army, lang: Lang = 'en'):
     for (const e of entries) {
       const unit = findUnit(army, e.unitId)
       if (!unit) continue
-      const isRegiment = unit.role === 'regiment'
-      const prefix = isRegiment ? `${e.size}x ` : ''
+      const prefix = hasUnitSize(unit) ? `${e.size}x ` : ''
       const star = e.isGeneral ? `[${t('general', lang)}] ` : ''
       lines.push(`${star}${prefix}${unitName(unit, lang)} ............ ${entryPoints(e, army)} ${t('pts', lang)}`)
 

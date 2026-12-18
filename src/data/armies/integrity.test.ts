@@ -424,6 +424,37 @@ describe('fixed magic items and fixed extras', () => {
 
 // OLD-63 — counted options (an option bought N times, priced pointsPerModel × N
 // once per entry). Only a per-entry option on a non-regiment can be counted.
+describe('command-group pricing', () => {
+  const withUnit = (u: UnitProfile) => army({ units: [u] })
+
+  it('accepts a regiment that prices its own command group', () => {
+    expect(assertArmyIntegrity(withUnit(unit({ id: 'r', commandGroup: { timesModelCost: 1 } })))).toBeTruthy()
+  })
+
+  it('throws when a unit with no command group prices one', () => {
+    expect(() => assertArmyIntegrity(withUnit(unit({ id: 'r', noCommand: true, commandGroup: { points: 40 } })))).toThrow(
+      /r: commandGroup on a unit with noCommand/,
+    )
+  })
+
+  it('accepts a monster that forms units pricing its own command group', () => {
+    expect(assertArmyIntegrity(withUnit(unit({ id: 'm', role: 'monster', formsUnits: true, commandGroup: { points: 40 } })))).toBeTruthy()
+  })
+
+  it('throws when formsUnits is set on anything but a monster', () => {
+    expect(() => assertArmyIntegrity(withUnit(unit({ id: 'r', formsUnits: true })))).toThrow(/r: formsUnits on a regiment/)
+    expect(() => assertArmyIntegrity(withUnit(unit({ id: 'c', role: 'character', isCharacter: true, formsUnits: true })))).toThrow(
+      /c: formsUnits on a character/,
+    )
+  })
+
+  it('throws when a non-regiment prices a command group', () => {
+    expect(() => assertArmyIntegrity(withUnit(unit({ id: 'm', role: 'monster', commandGroup: { points: 40 } })))).toThrow(
+      /m: commandGroup on a monster that forms no units/,
+    )
+  })
+})
+
 describe('counted options', () => {
   const hero = (opt: Partial<EquipmentOption>, over: Partial<UnitProfile> = {}) =>
     unit({

@@ -1,4 +1,4 @@
-import type { EquipmentOption } from './types'
+import type { CommandGroupPricing, EquipmentOption } from './types'
 
 /**
  * Option-identity conventions — owned HERE, nowhere else.
@@ -42,6 +42,10 @@ export const SPEARS: EquipmentOption = { id: 'spears', name: 'Spears', pointsPer
  * therefore declared with `timesModelCost` and priced from the entry's current
  * selection by `unitOptionCost` — `pointsPerModel` stays 0 and must not be read.
  *
+ * This is the default. A regiment whose army list prints another price (Chaos
+ * Warriors at one model, Reino del Caos p.103) declares it as `commandGroup`
+ * and gets the same ids from `commandOptions` below.
+ *
  * There is NO unit-champion option — champions are separate paladin / hero /
  * commander character entries bought from the Characters allowance. The
  * exception is a unit whose own page offers a non-character officer, declared
@@ -57,3 +61,20 @@ export const COMMAND_OPTIONS: EquipmentOption[] = [
   { id: STANDARD_BEARER_ID, name: 'Standard Bearer', pointsPerModel: 0, timesModelCost: 2, flat: true },
   { id: MUSICIAN_ID, name: 'Musician', pointsPerModel: 0, timesModelCost: 2, flat: true },
 ]
+
+/**
+ * The command-group options for a regiment: the default `COMMAND_OPTIONS`, or
+ * the same two ids priced by the regiment's own `commandGroup` rule. A printed
+ * price with a `plusOptionId` reuses `timesTrooperCost` at a multiplier of one:
+ * the price, plus that option's per-model points when the entry buys it.
+ */
+export function commandOptions(pricing: CommandGroupPricing | undefined): EquipmentOption[] {
+  if (!pricing) return COMMAND_OPTIONS
+  const price: Partial<EquipmentOption> =
+    'timesModelCost' in pricing
+      ? { pointsPerModel: 0, timesModelCost: pricing.timesModelCost }
+      : pricing.plusOptionId
+        ? { pointsPerModel: 0, timesTrooperCost: { multiplier: 1, points: pricing.points, withOptionId: pricing.plusOptionId } }
+        : { pointsPerModel: pricing.points }
+  return COMMAND_OPTIONS.map(({ id, name, flat }) => ({ id, name, flat, pointsPerModel: 0, ...price }))
+}

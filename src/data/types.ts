@@ -36,6 +36,17 @@ export type CharacterRank =
   | 'wizard3' // 3 items
   | 'wizard4' // 4 items
 
+/**
+ * A regiment's own price for each of its standard bearer and musician:
+ * - `{ timesModelCost }`: that many fully equipped rank-and-file models. Chaos
+ *   Warriors and Knights pay one, "el mismo valor en puntos que un guerrero
+ *   normal" (Reino del Caos p.103).
+ * - `{ points, plusOptionId? }`: a printed price, plus the price of that unit
+ *   option once when the entry buys it. Mounted Daemonettes pay 70 + their
+ *   Steed's 25 = 95 (Reino del Caos p.117).
+ */
+export type CommandGroupPricing = { timesModelCost: number } | { points: number; plusOptionId?: string }
+
 /** A per-model equipment choice (e.g. shield +1) or a character upgrade. */
 export interface EquipmentOption {
   id: string
@@ -117,7 +128,9 @@ export interface EquipmentOption {
    * shield). The trooper costs `points`, plus the price of `withOptionId` when
    * that option is bought at all (a toggle ticked, or a counted option with a
    * count above zero), so the cost follows the shield choice. Like
-   * `timesModelCost`, read it only through `unitOptionCost`.
+   * `timesModelCost`, read it only through `unitOptionCost`. `commandOptions`
+   * also builds one at a multiplier of one for a printed command-group price
+   * plus a mount (`CommandGroupPricing`).
    */
   timesTrooperCost?: { multiplier: number; points: number; withOptionId: string }
   /**
@@ -387,6 +400,21 @@ export interface UnitProfile {
   max?: number
   /** When true, the regiment may NOT take a command group (e.g. Harpies). */
   noCommand?: boolean
+  /**
+   * A monster that forms units of several models (Reino del Caos p.118: "Los
+   * monstruos que forman regimientos"): the entry has a size, per-model prices
+   * and a command group, and still counts toward Monsters. Read it through
+   * `hasUnitSize`. Monsters only (enforced by `assertArmyIntegrity`).
+   */
+  formsUnits?: boolean
+  /**
+   * How this unit's army list prices its standard bearer and musician, when
+   * it departs from the default of double an equipped rank-and-file model.
+   * `withCommandGroups` turns it into the two options; never hand-add them.
+   * Only on a unit with a size (`hasUnitSize`), and never with `noCommand`
+   * (enforced by `assertArmyIntegrity`).
+   */
+  commandGroup?: CommandGroupPricing
   /**
    * True when this regiment's standard bearer may carry a **magic standard** —
    * only units the army list allows may take one (Warhammer Magia p.42).

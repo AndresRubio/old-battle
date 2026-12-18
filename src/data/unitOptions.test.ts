@@ -6,6 +6,7 @@ import {
   wizardLevelOf,
   WIZARD_LEVELS,
   COMMAND_OPTIONS,
+  commandOptions,
 } from './unitOptions'
 
 describe('option-identity conventions', () => {
@@ -35,6 +36,37 @@ describe('option-identity conventions', () => {
       expect(o.pointsPerModel).toBe(0)
       expect(o.timesModelCost).toBe(2)
       expect(o.flat).toBe(true)
+    }
+  })
+})
+
+describe("commandOptions: a unit's own command-group pricing", () => {
+  const byId = (opts: ReturnType<typeof commandOptions>) => opts.map((o) => o.id)
+
+  it('without a pricing, is the default double-a-model command group', () => {
+    expect(commandOptions(undefined)).toBe(COMMAND_OPTIONS)
+  })
+
+  it('a model-cost multiple keeps the ids and prices off the equipped model', () => {
+    const opts = commandOptions({ timesModelCost: 1 })
+    expect(byId(opts)).toEqual([STANDARD_BEARER_ID, MUSICIAN_ID])
+    for (const o of opts) expect(o).toMatchObject({ pointsPerModel: 0, timesModelCost: 1, flat: true })
+  })
+
+  it('a printed price is a flat charge', () => {
+    for (const o of commandOptions({ points: 110 })) {
+      expect(o).toMatchObject({ pointsPerModel: 110, flat: true })
+      expect(o.timesModelCost).toBeUndefined()
+    }
+  })
+
+  it('a printed price plus a mount adds the mount option once, when bought', () => {
+    for (const o of commandOptions({ points: 70, plusOptionId: 'steed' })) {
+      expect(o).toMatchObject({
+        pointsPerModel: 0,
+        flat: true,
+        timesTrooperCost: { multiplier: 1, points: 70, withOptionId: 'steed' },
+      })
     }
   })
 })

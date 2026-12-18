@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { ARMIES, getArmy } from './index'
 import { validateRoster } from '../../rules/validate'
-import { entryPoints, pointsByRole, effectiveStatLine, carriedMagicItems } from '../../rules/points'
+import { entryPoints, pointsByRole, effectiveStatLine, carriedMagicItems, unitOptionCost } from '../../rules/points'
 import { findRule } from '../rules'
 import { summarize } from '../../rules/summary'
 import { MAGIC_ITEM_ALLOWANCE, magicItemAllowance, usedMagicItemSlots } from '../../rules/magicItems'
@@ -3535,8 +3535,8 @@ describe('special characters charge their unit and option costs (OLD-71)', () =>
     it('price per model, equipment and command group included, in Regiments', () => {
       const chaos = getArmy('chaos')!
       expect(entryPoints(entry('ch-swords-of-chaos-warriors', { size: 10 }), chaos)).toBe(260)
-      // (26 + Chaos armour 7) x 10 + a standard at double an equipped model (2 x 33).
-      expect(entryPoints(entry('ch-swords-of-chaos-warriors', { size: 10, optionIds: ['chaos-armour', 'standard'] }), chaos)).toBe(396)
+      // (26 + Chaos armour 7) x 10 + a standard at one equipped model (p.103: no extra points).
+      expect(entryPoints(entry('ch-swords-of-chaos-warriors', { size: 10, optionIds: ['chaos-armour', 'standard'] }), chaos)).toBe(363)
       expect(entryPoints(entry('ch-swords-of-chaos-knights', { size: 5 }), chaos)).toBe(350)
       const byRole = pointsByRole([entry('ch-archaon'), entry('ch-swords-of-chaos-knights', { size: 5 })], chaos)
       expect(byRole.regiment).toBe(350)
@@ -3666,6 +3666,94 @@ describe('special characters bound by their page (OLD-71)', () => {
     expect(imrik.mounts!.map((m) => [m.id, m.points])).toEqual([
       ['mount-dragon', 450], ['mount-great-dragon', 600], ['mount-emperor-dragon', 750],
     ])
+  })
+})
+
+// Reino del Caos prints its own command-group prices for several regiments, which
+// the default (double an equipped rank-and-file model) would get wrong.
+describe('Reino del Caos: standard bearer and musician prices match the army list', () => {
+  const chaos = getArmy('chaos')!
+  const commandCost = (unitId: string, optionIds: string[] = []) => {
+    const unit = chaos.units.find((u) => u.id === unitId)!
+    const each = ['standard', 'musician'].map((id) => unitOptionCost(unit, unit.options!.find((o) => o.id === id)!, optionIds))
+    expect(each[0], `${unitId}: bearer and musician cost the same`).toBe(each[1])
+    return each[0]
+  }
+
+  // p.103: Warriors and Knights pay "el mismo valor en puntos que un guerrero normal, no debe
+  // invertirse ningún punto adicional". Archaon's Swords of Chaos (Paladines p.17) are the same
+  // regiments at +2 / +4 a model.
+  it.each([
+    ['ch-warriors', [], 24],
+    ['ch-warriors', ['chaos-armour', 'shield'], 32],
+    ['ch-knights', [], 66],
+    ['ch-knights', ['chaos-armour'], 80],
+    ['ch-swords-of-chaos-warriors', ['chaos-armour'], 33],
+    ['ch-swords-of-chaos-knights', [], 70],
+  ])('%s %j: one equipped model, nothing extra (%d)', (id, optionIds, cost) => {
+    expect(commandCost(id, optionIds)).toBe(cost)
+  })
+
+  // pp.104-110: the Marauder, Ogre and Beastman lists price them "por el doble".
+  it.each([
+    ['ch-marauders', ['light-armour', 'shield'], 30],
+    // The OLD-76 officer is bought per entry, so he leaves the model price alone.
+    ['ch-marauders', ['light-armour', 'shield', 'officer', 'officer-chaos-armour'], 30],
+    ['ch-marauder-horsemen', ['flail'], 66],
+    ['ch-ogres', ['heavy-armour'], 86],
+    ['ch-gors', ['shield'], 22],
+    ['ch-ungors', ['spear'], 10],
+    ['ch-bestigors', [], 36],
+    ['ch-minotaurs', ['two-hand'], 88],
+  ])('%s %j: double an equipped model (%d)', (id, optionIds, cost) => {
+    expect(commandCost(id, optionIds)).toBe(cost)
+  })
+
+  // pp.114-117: the daemon lists print a fixed price. Mounted, it is the price on foot plus
+  // the mount once: Compañía Infernal 110 (40 + 70), mounted Daemonettes 95 (70 + 25).
+  it.each([
+    ['ch-bloodletters', [], 40],
+    ['ch-bloodletters-juggernaut', [], 110],
+    ['ch-plaguebearers', [], 60],
+    ['ch-pink-horrors', [], 70],
+    ['ch-daemonettes', [], 70],
+    ['ch-daemonettes', ['steed-of-slaanesh'], 95],
+  ])('%s %j: the printed price (%d)', (id, optionIds, cost) => {
+    expect(commandCost(id, optionIds)).toBe(cost)
+  })
+})
+
+// Reino del Caos p.118: "Los monstruos que forman regimientos son las Arpías, los Trolls del Caos,
+// los Ogros Dragón, los Enjambres y los Engendros del Caos". Trolls (p.118) and Dragon Ogres
+// (p.119) form units of any size, take a standard bearer and musician "por el doble del valor en
+// puntos" of one model, and stay in the Monsters allowance.
+describe('Reino del Caos pp.118-119: Chaos Trolls and Dragon Ogres form units', () => {
+  const chaos = getArmy('chaos')!
+  const entry = (unitId: string, size: number, optionIds: string[] = []): RosterEntry => ({
+    id: `e-${unitId}`, unitId, size, optionIds, magicItemIds: [],
+  })
+
+  it.each([
+    ['ch-chaos-trolls', ['two-hand'], 67],
+    ['ch-dragon-ogres', ['light-armour', 'add-hand-weapon'], 90],
+  ])('%s: a unit of 3 with %j and a standard bearer costs 3 + 2 equipped models (%d each)', (id, optionIds, model) => {
+    const e = entry(id, 3, [...optionIds, 'standard'])
+    expect(entryPoints(e, chaos)).toBe(5 * model)
+    expect(pointsByRole([e], chaos).monster).toBe(5 * model)
+    expect(pointsByRole([e], chaos).regiment).toBe(0)
+  })
+
+  it('both offer a musician too, and an old single-model entry keeps its price', () => {
+    for (const id of ['ch-chaos-trolls', 'ch-dragon-ogres']) {
+      const unit = chaos.units.find((u) => u.id === id)!
+      expect((unit.options ?? []).map((o) => o.id)).toEqual(expect.arrayContaining(['standard', 'musician']))
+      expect(entryPoints(entry(id, 1), chaos)).toBe(unit.pointsPerModel)
+    }
+  })
+
+  it('Dragon Ogres may carry a magic standard (p.119), Trolls may not (p.118)', () => {
+    expect(chaos.units.find((u) => u.id === 'ch-dragon-ogres')!.magicStandard).toBe(true)
+    expect(chaos.units.find((u) => u.id === 'ch-chaos-trolls')!.magicStandard).toBeUndefined()
   })
 })
 
