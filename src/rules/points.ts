@@ -47,7 +47,7 @@ export function optionPointsPerModel(unit: UnitProfile, optionIds: string[]): nu
  * current selection — base points plus the per-model equipment bought. For a
  * chariot this is the whole equipped chariot. The basis for `timesModelCost`.
  */
-export function equippedModelCost(unit: UnitProfile, optionIds: string[]): number {
+function equippedModelCost(unit: UnitProfile, optionIds: string[]): number {
   return unit.pointsPerModel + optionPointsPerModel(unit, optionIds)
 }
 
