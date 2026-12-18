@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Army, EquipmentOption, MagicItem, RosterEntry, StatLine, StatNotes } from '../data/types'
-import { MAGIC_LORES, getLore, type Spell } from '../data/lores'
+import { MAGIC_LORES, getLore, type MagicLore, type Spell } from '../data/lores'
 import { carriedMagicItems, companionCarriedItems, countedOptionCount, effectiveStatLine, entryPoints, findUnit, mountOptionCost, unitOptionCost, unmetRequirement } from '../rules/points'
 import { isMagicItemAllowed, magicItemAllowance, usedMagicItemSlots } from '../rules/magicItems'
 import {
@@ -22,6 +22,7 @@ import { hasUnitSize } from '../data/unitSize'
 import { findRule, type RuleDef } from '../data/rules'
 import { RuleDialog } from './RuleDialog'
 import { InfoDialog } from './InfoDialog'
+import { LoreDialog } from './LoreDialog'
 import { MountSelector } from './MountSelector'
 
 /** One M/WS/BS/S/T/W/I/A/Ld row, optionally labelled (mount / chariot profile).
@@ -84,6 +85,7 @@ export function EntryRow({ entry, army, actions, canMoveUp, canMoveDown }: Props
   const [activeItem, setActiveItem] = useState<MagicItem | null>(null)
   const [activeOption, setActiveOption] = useState<EquipmentOption | null>(null)
   const [activeSpell, setActiveSpell] = useState<{ spell: Spell; loreName: string } | null>(null)
+  const [activeLore, setActiveLore] = useState<MagicLore | null>(null)
   const [itemQuery, setItemQuery] = useState('')
   const [maxPts, setMaxPts] = useState('')
   // Niblit's picker (OLD-72) narrows on its own, apart from the unit's.
@@ -448,16 +450,28 @@ export function EntryRow({ entry, army, actions, canMoveUp, canMoveDown }: Props
                 {loreIds.map((id) => {
                   const lore = MAGIC_LORES[id]
                   if (!lore) return null
+                  const spellsLabel = `${t('spells', lang)} ${lang === 'es' ? 'de' : 'of'} ${loreName(lore, lang)}`
                   return (
-                    <label key={id}>
-                      <input
-                        type="radio"
-                        name={`${entry.id}-lore`}
-                        checked={entry.loreId === id}
-                        onChange={() => actions.selectLore(id)}
-                      />
-                      {loreName(lore, lang)}
-                    </label>
+                    <span key={id} className="lore-choice">
+                      <label>
+                        <input
+                          type="radio"
+                          name={`${entry.id}-lore`}
+                          checked={entry.loreId === id}
+                          onChange={() => actions.selectLore(id)}
+                        />
+                        {loreName(lore, lang)}
+                      </label>
+                      <button
+                        type="button"
+                        className="mi-info"
+                        onClick={() => setActiveLore(lore)}
+                        title={spellsLabel}
+                        aria-label={spellsLabel}
+                      >
+                        ⓘ
+                      </button>
+                    </span>
                   )
                 })}
               </div>
@@ -791,6 +805,7 @@ export function EntryRow({ entry, army, actions, canMoveUp, canMoveDown }: Props
           onClose={() => setActiveOption(null)}
         />
       )}
+      {activeLore && <LoreDialog lore={activeLore} lang={lang} onClose={() => setActiveLore(null)} />}
       {activeSpell && (
         <InfoDialog
           kicker={activeSpell.loreName}

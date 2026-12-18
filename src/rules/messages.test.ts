@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { ruleMessage } from './messages'
 import type { MagicItem, UnitProfile } from '../data/types'
+import { ARMIES } from '../data/armies'
 
 const unit: UnitProfile = {
   id: 'emp-general',
@@ -53,6 +54,24 @@ describe('ruleMessage', () => {
     expect(ruleMessage('options-exclusive-group', { unit, group: 'other-grp', count: 2 }, 'en')).toContain(
       'other-grp',
     )
+  })
+
+  // OLD-76: the Chaos Hounds keeper's weapon group showed its raw id in the live app.
+  it('every exclusive group the army data uses has a label in both languages', () => {
+    const groups = new Set<string>()
+    for (const army of ARMIES) {
+      for (const u of army.units) {
+        for (const o of u.options ?? []) if (o.exclusiveGroup) groups.add(o.exclusiveGroup)
+        for (const m of u.mounts ?? []) for (const o of m.options ?? []) if (o.exclusiveGroup) groups.add(o.exclusiveGroup)
+      }
+    }
+    for (const group of groups) {
+      for (const lang of ['en', 'es'] as const) {
+        // Without a label the raw id stands where the label goes: "only <id> (", "portar <id> (", "ser <id> (".
+        const msg = ruleMessage('options-exclusive-group', { unit, group, count: 2 }, lang)
+        expect(msg, `${group} (${lang})`).not.toMatch(new RegExp(`(only|portar|be|ser) ${group} \\(`))
+      }
+    }
   })
 
   // OLD-69: a character whose page names the only items he may carry.

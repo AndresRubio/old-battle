@@ -962,6 +962,30 @@ units and fails if a new unit offers both without the group. Crew and rider armo
 (`crew-light-armour` / `rider-light-armour` on the Norse war mammoth) belong to different models
 and stay independent.
 
+#### Unit officers for Marauders, Marauder Horsemen and Chaos Hounds (OLD-76, 2026-12-18)
+Source: `source/1998 Reino del Caos.pdf`, offset +2, read at 160 dpi on **printed p.103 = PDF 105**
+(Mastines), **printed p.104 = PDF 106** (Bárbaros) and **printed p.105 = PDF 107** (Jinetes
+Bárbaros). A user could not give their Marauders a champion. The book lets a Chaos Warrior or Knight
+lead each of these units. He *"actúa exactamente como Paladín de la unidad"* and may issue and accept
+challenges, but *"no se trata de un personaje"* and *"no puede poseer objetos mágicos"*. So he is a
+per-entry option of the regiment, outside the Characters allowance, with no magic-item slot.
+- Marauders (`ch-marauders`): *"Oficial Guerrero del Caos 10 6 6 4 4 1 6 2 9 ... 21 puntos"*. He
+  *"debe estar armado y equipado exactamente igual que su unidad (por el mismo coste)"*, so he costs
+  21 plus the per-model kit the unit buys (new `EquipmentOption.withUnitKit`). Chaos armour +10 on
+  top, as printed.
+- Marauder Horsemen (`ch-marauder-horsemen`): *"Oficial Caballero del Caos 10 6 6 4 4 1 6 2 9 ...
+  50 puntos"*, *"incluido el coste de su Corcel del Caos y su Armadura Ligera"*. Same kit rule;
+  Chaos armour +16. His *"Corcel del Caos 20 4 0 4 4 1 4 1 5"* row is the one `CHAOS_STEED_STATS`
+  already holds.
+- Chaos Hounds (`ch-hounds`): *"Oficial Guerrero del Caos 10 6 6 4 4 1 6 2 9 ... 24 puntos"*, the
+  "cuidador", with heavy armour and a hand weapon. Chaos armour instead of heavy +7; two-handed
+  weapon +2, halberd +2 or additional hand weapon +1 (one of the three); shield +1. The hounds carry
+  no kit, so his price does not follow theirs. Their tag no longer says "no champion".
+
+The book does not say whether the officer's Chaos armour refunds the light armour he pays for with
+the unit. The owner decided it goes on top, as printed, with no refund (recorded on OLD-76). The Chaos Ogres' Paladín, Jefe and Caudillo (same
+p.105) are a separate issue: they depend on unit size and carry a magic item.
+
 #### Chaos armour is a third alternative to light and heavy armour (2026-10-09)
 Source: `source/1998 Reino del Caos.pdf`, offset +2, **printed p.100 = PDF 102**, vision-verified.
 The PALADINES DEL CAOS entry (Paladín, Héroe and Comandante) reads *"Puede equiparse con Escudo
@@ -1765,6 +1789,8 @@ The unused generic `BSB_UPGRADE` (+25, id `bsb`) left `src/data/unitOptions.ts`:
 **Monster mounts (OLD-75, 2026-10-28).** Condes Vampiro p.62 (Nigromantes) and p.63 (0-1 Portaestandarte de Batalla) give the same choice as the Vampires: "Pesadilla (+2 puntos) o un Monstruo (consulta la lista de monstruos)". The p.67 list (Criaturas de la Noche) names no rider, and its rideable monsters are the Zombie Dragon (500), the Winged Nightmare (100) and the Manticore, "MANTÍCORA 200 puntos", "15 6 0 7 7 5 4 4 8" (15 cm = 6"). Owner decision: the four Necromancers, the Wight Battle Standard Bearer and the Vampires (Lord, Count, Neonate, Vampire Battle Standard Bearer) all choose a Nightmare or any of those three monsters. The Necromancers and the Wight bearer were limited to a Nightmare, and no one could ride the Manticore. The Wraith and the Wight Lord keep a Nightmare only, when leading Wight Cavalry (p.63). The Spanish tags now say "Pesadilla" and "Pesadilla Alada", as the book and the mount picker do, where they said "Corcel Pesadillesco".
 
 **Characters who must be the General (OLD-73, 2026-10-28).** Paladines del Caos p.44: "Si se incluye a Gorthor siempre será el General." Norsca PDF 34: "If you decide to do this, Keorl Thunderhand is the general of your army and therefore replaces the general described in the main army list." Both now carry `mustBeGeneral`, as Archaon does (owner decision; Keorl's wording is softer than Gorthor's "siempre"). Manfred von Carstein stays optional: Vampire Counts p.73 "aunque no es obligatorio", Undead p.88 "pero no es obligatorio".
+
+**Egrimm always rides Baudros (2026-12-18).** Paladines del Caos p.32 titles the entry "Egrimm van Horstmann — 521 Puntos + Dragón del Caos Baudros — 625 Puntos" and says "Egrimm monta sobre el Dragón Baudros". The page offers no other mount and no on-foot choice; p.13 says a special character's kit is fixed by his page. Egrimm now carries `mountRequired`, as Imrik does: he is added on Baudros at 521 + 625 = 1146, he cannot be put on foot, and a roster saved with him on foot raises the `mount-required` warning. The app used to treat the dragon as optional because the page prices it apart; the owner ruled that he always rides it. Baudros's 625 still has to come out of the 25% allies allowance, which the app shows as rule text only.
 
 #### High Elves: special characters' extra costs (OLD-63, 2026-10-26)
 **Altos Elfos (1997, ES) printed pp.81-94.** Each character's page prints the headline in its title

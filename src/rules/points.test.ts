@@ -724,8 +724,57 @@ describe('a required mount in the listed price (OLD-71)', () => {
     expect(exportRosterText(r, he)).toContain('+ Dragon (+450 pts)')
   })
 
+  // Paladines del Caos p.32: "Egrimm monta sobre el Dragón Baudros".
+  it('lists Egrimm at 521 + Baudros 625 = 1146 and adds him on the dragon', () => {
+    const chaos = getArmy('chaos')!
+    const egrimm = chaos.units.find((u) => u.id === 'ch-egrimm')!
+    expect(listedUnitPoints(egrimm, chaos)).toBe(1146)
+    const r = addEntry(createRoster('chaos', 'R', 3000, 'r1'), egrimm, 'e1')
+    expect(r.entries[0].mountId).toBe('mount-baudros')
+    expect(entryPoints(r.entries[0], chaos)).toBe(1146)
+  })
+
   it('leaves a character with an optional mount listed on foot', () => {
     const prince = he.units.find((u) => u.id === 'he-general')!
     expect(listedUnitPoints(prince, he)).toBe(prince.pointsPerModel)
+  })
+})
+
+describe('OLD-76: a unit officer carries the unit kit at the unit price', () => {
+  // Reino del Caos printed p.104: the Marauders' officer "debe estar armado y
+  // equipado exactamente igual que su unidad (por el mismo coste)", +21 points.
+  const unit: UnitProfile = {
+    id: 'u', name: 'Marauders', role: 'regiment', pointsPerModel: 12,
+    statLine: { M: 4, WS: 4, BS: 3, S: 4, T: 3, W: 1, I: 4, A: 2, Ld: 7 },
+    options: [
+      { id: 'two-hand', name: 'Two-handed weapons', pointsPerModel: 2 },
+      { id: 'light-armour', name: 'Light armour', pointsPerModel: 2 },
+      { id: 'standard', name: 'Standard Bearer', pointsPerModel: 0, timesModelCost: 2, flat: true },
+      { id: 'officer', name: 'Officer', pointsPerModel: 21, flat: true, withUnitKit: true },
+      { id: 'officer-chaos-armour', name: 'Officer chaos armour', pointsPerModel: 10, flat: true, requiresOptionId: 'officer' },
+    ],
+  }
+  const opt = (id: string) => unit.options!.find((o) => o.id === id)!
+
+  it('costs its own price with no kit bought', () => {
+    expect(unitOptionCost(unit, opt('officer'), ['officer'])).toBe(21)
+  })
+
+  it('adds the per-model kit the unit buys', () => {
+    expect(unitOptionCost(unit, opt('officer'), ['officer', 'two-hand', 'light-armour'])).toBe(25)
+  })
+
+  it('leaves out per-entry options: the standard and its own armour', () => {
+    const ids = ['officer', 'officer-chaos-armour', 'standard', 'two-hand']
+    expect(unitOptionCost(unit, opt('officer'), ids)).toBe(23)
+    // ...and the officer does not leak into the standard bearer's doubled price.
+    expect(unitOptionCost(unit, opt('standard'), ids)).toBe(28)
+  })
+
+  it('is charged once, whatever the unit size', () => {
+    const army: Army = { id: 'x', name: 'X', composition: STANDARD_5E_COMPOSITION, units: [unit], magicItems: [] }
+    const entry = mk({ unitId: 'u', size: 10, optionIds: ['two-hand', 'officer', 'officer-chaos-armour'] })
+    // 10 × 14 = 140, officer 21 + 2 = 23, its Chaos armour 10.
+    expect(entryPoints(entry, army)).toBe(173)
   })
 })

@@ -151,6 +151,8 @@ export function assertArmyIntegrity(army: Army): Army {
       // A negative price (Sturmjarl's card prices, -5) is charged once. Per model
       // or per count it would scale with the unit size or the count.
       if (o.pointsPerModel < 0 && !o.flat) fail(`${u.id}/${o.id}: negative option price on a non-flat option`)
+      // OLD-76: an officer is one model; per model his price would scale with the unit.
+      if (o.withUnitKit && !o.flat) fail(`${u.id}/${o.id}: withUnitKit needs flat`)
       if (o.maxCount !== undefined && !o.counted) fail(`${u.id}/${o.id}: maxCount without counted`)
       if (!o.counted) continue
       if (o.maxCount !== undefined && !(Number.isInteger(o.maxCount) && o.maxCount >= 0)) {
