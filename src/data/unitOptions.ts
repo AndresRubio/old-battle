@@ -29,7 +29,6 @@ export const WIZARD_LEVELS: EquipmentOption[] = [
 
 /** Per-model equipment upgrades (cost multiplied by unit size). */
 export const SHIELD: EquipmentOption = { id: 'shield', name: 'Shields', pointsPerModel: 1 }
-export const SPEARS: EquipmentOption = { id: 'spears', name: 'Spears', pointsPerModel: 1 }
 
 /**
  * Command group — flat per-unit upgrades available to most regiments.
