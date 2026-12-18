@@ -73,9 +73,6 @@ const ROLE_LABEL: Record<Lang, Record<UnitRole, string>> = {
   },
 }
 
-/** Display order for unit groups in the picker. */
-export const ROLE_ORDER: UnitRole[] = ['character', 'regiment', 'warmachine', 'monster', 'chariot']
-
 /**
  * Stat-column headers. The KEY (M/WS/BS/…) is always the StatLine property used
  * for lookup; the displayed label is localized (Spanish uses M/HA/HP/F/R/H/I/A/L).
