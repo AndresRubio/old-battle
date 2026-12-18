@@ -50,8 +50,9 @@ the heart of the app and is fully unit-tested; keep it pure (no React, no DOM, n
     (auto-adds a standard bearer + musician to multi-model regiments — each priced at 2× a **fully
     equipped** rank-and-file model, so the cost moves with the kit the entry buys and can only be
     read via `unitOptionCost`, never off `pointsPerModel`; chariots get no command group, their cost
-    is expressly not doubled; no unit-champion option exists, champions are separate character
-    entries; do NOT hand-add command options per unit)
+    is expressly not doubled; no generic unit-champion option exists, champions are separate character
+    entries, except where a book gives a unit its own non-character officer (the Chaos Marauders',
+    Horsemen's and Hounds' `officer`, OLD-76); do NOT hand-add command options per unit)
     `withMagicStandards` (flags regiments/chariots whose special rules allow a magic standard),
     and `withMagicItems` (each army's pool = `COMMON_MAGIC_ITEMS` + `ARMY_MAGIC_ITEMS[army.id]`).
     Use `getArmy(id)` / `ARMY_OPTIONS`. **New armies must be imported and added to the `ARMIES`

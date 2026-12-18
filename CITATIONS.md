@@ -925,6 +925,30 @@ units and fails if a new unit offers both without the group. Crew and rider armo
 (`crew-light-armour` / `rider-light-armour` on the Norse war mammoth) belong to different models
 and stay independent.
 
+#### Unit officers for Marauders, Marauder Horsemen and Chaos Hounds (OLD-76, 2026-12-18)
+Source: `source/1998 Reino del Caos.pdf`, offset +2, read at 160 dpi on **printed p.103 = PDF 105**
+(Mastines), **printed p.104 = PDF 106** (Bárbaros) and **printed p.105 = PDF 107** (Jinetes
+Bárbaros). A user could not give their Marauders a champion. The book lets a Chaos Warrior or Knight
+lead each of these units. He *"actúa exactamente como Paladín de la unidad"* and may issue and accept
+challenges, but *"no se trata de un personaje"* and *"no puede poseer objetos mágicos"*. So he is a
+per-entry option of the regiment, outside the Characters allowance, with no magic-item slot.
+- Marauders (`ch-marauders`): *"Oficial Guerrero del Caos 10 6 6 4 4 1 6 2 9 ... 21 puntos"*. He
+  *"debe estar armado y equipado exactamente igual que su unidad (por el mismo coste)"*, so he costs
+  21 plus the per-model kit the unit buys (new `EquipmentOption.withUnitKit`). Chaos armour +10 on
+  top, as printed.
+- Marauder Horsemen (`ch-marauder-horsemen`): *"Oficial Caballero del Caos 10 6 6 4 4 1 6 2 9 ...
+  50 puntos"*, *"incluido el coste de su Corcel del Caos y su Armadura Ligera"*. Same kit rule;
+  Chaos armour +16. His *"Corcel del Caos 20 4 0 4 4 1 4 1 5"* row is the one `CHAOS_STEED_STATS`
+  already holds.
+- Chaos Hounds (`ch-hounds`): *"Oficial Guerrero del Caos 10 6 6 4 4 1 6 2 9 ... 24 puntos"*, the
+  "cuidador", with heavy armour and a hand weapon. Chaos armour instead of heavy +7; two-handed
+  weapon +2, halberd +2 or additional hand weapon +1 (one of the three); shield +1. The hounds carry
+  no kit, so his price does not follow theirs. Their tag no longer says "no champion".
+
+The book does not say whether the officer's Chaos armour refunds the light armour he pays for with
+the unit. The owner decided it goes on top, as printed, with no refund (recorded on OLD-76). The Chaos Ogres' Paladín, Jefe and Caudillo (same
+p.105) are a separate issue: they depend on unit size and carry a magic item.
+
 #### Chaos armour is a third alternative to light and heavy armour (2026-10-09)
 Source: `source/1998 Reino del Caos.pdf`, offset +2, **printed p.100 = PDF 102**, vision-verified.
 The PALADINES DEL CAOS entry (Paladín, Héroe and Comandante) reads *"Puede equiparse con Escudo

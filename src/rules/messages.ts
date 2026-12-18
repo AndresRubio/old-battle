@@ -113,6 +113,9 @@ const EXCLUSIVE_GROUP_LABEL: Record<string, { scope: 'model' | 'unit'; en: strin
   // A model wears one body armour: light or heavy (Reglamento p.30), or Chaos
   // armour instead of either (Reino del Caos p.100).
   armour: { scope: 'model', en: 'one kind of armour', es: 'un tipo de armadura' },
+  // OLD-76: the Chaos Hounds keeper takes a two-handed weapon, a halberd "o" an
+  // additional hand weapon (Reino del Caos p.103).
+  'officer-weapon': { scope: 'model', en: "one of the officer's extra weapons", es: 'una de las armas extra del oficial' },
 }
 
 const MESSAGES: { [K in RuleId]: MessageBuilder<K> } = {

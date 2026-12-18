@@ -2,6 +2,7 @@ additional-hand-weapon	add-hand-weapon	Additional hand weapon
 additional-hand-weapon	beastmaster-extra-hw	Additional hand weapon for the Beastmaster
 additional-hand-weapon	extra-hand-weapon	Additional hand weapon
 additional-hand-weapon	extra-hand-weapon	Additional hand weapon (+1 Attack)
+additional-hand-weapon	officer-add-hand-weapon	Officer: additional hand weapon
 barding	barding	Barding (steeds)
 barding	barding	Barding for warhorse
 barding	mount-chaos-steed-barding	Barding
@@ -13,6 +14,8 @@ bow	bows	Bow
 bow	bows	Bows
 bow	crew-bows	Bows for the crew
 chaos-armour	chaos-armour	Chaos armour
+chaos-armour	officer-chaos-armour	Officer: Chaos armour
+chaos-armour	officer-chaos-armour	Officer: Chaos armour (replaces heavy armour)
 crossbow	crossbow	Crossbow
 crossbow	crossbow	Crossbow (instead of Bow)
 crossbow	crossbows	Crossbows
@@ -22,11 +25,13 @@ great-weapon	crew-double-handed	Double-handed weapons for the crew
 great-weapon	double-handed	Double-handed weapons
 great-weapon	great-weapon	Double-handed sword or axe
 great-weapon	great-weapon	Great weapon
+great-weapon	officer-two-hand	Officer: two-handed weapon
 great-weapon	two-hand	Two-handed weapon
 great-weapon	two-hand	Two-handed weapons
 halberd	halberd	Halberd
 halberd	halberd	Halberds
 halberd	halberd-char	Halberd
+halberd	officer-halberd	Officer: halberd
 heavy-armour	heavy-armour	Heavy armour
 heavy-armour	heavy-armour	Heavy armour (Ithilmar)
 heavy-armour	heavy-armour-char	Heavy armour
@@ -49,6 +54,7 @@ shield	bodyguard-shields	Bodyguard shields
 shield	crew-shields	Shields for the crew
 shield	mount-boar-chariot-shields	Shields for crew
 shield	mount-wolf-chariot-shields	Shields for crew
+shield	officer-shield	Officer: shield
 shield	og-goblin-chariot-shields	Shields for crew
 shield	og-orc-chariot-shields	Shields for crew
 shield	shield	Shield

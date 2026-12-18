@@ -2488,8 +2488,9 @@ describe('Reino del Caos printed p.105 — Marauder Horsemen and Chaos Ogres mat
   it('Marauder Horsemen buy only flails and shields — the book offers no cavalry lance', () => {
     // "Cualquier unidad de Jinetes Bárbaros puede equiparse con Flagelos (+2
     // puntos por miniatura). También pueden equiparse con Escudos (+2 …)."
+    // OLD-76: the officer and his Chaos armour (p.105) are per-entry, not unit kit.
     const opts = (unit('ch-marauder-horsemen').options ?? [])
-      .filter((o) => o.id !== 'standard' && o.id !== 'musician')
+      .filter((o) => o.id !== 'standard' && o.id !== 'musician' && !o.id.startsWith('officer'))
       .map((o) => [o.id, o.pointsPerModel])
     expect(opts).toEqual([['flail', 2], ['shield', 2]])
   })
@@ -3665,5 +3666,59 @@ describe('special characters bound by their page (OLD-71)', () => {
     expect(imrik.mounts!.map((m) => [m.id, m.points])).toEqual([
       ['mount-dragon', 450], ['mount-great-dragon', 600], ['mount-emperor-dragon', 750],
     ])
+  })
+})
+
+describe('OLD-76: Chaos Marauders, Marauder Horsemen and Chaos Hounds may take an officer', () => {
+  // Reino del Caos printed p.104 (Bárbaros), p.105 (Jinetes Bárbaros) and
+  // p.103 (Mastines), PDF 106 / 107 / 105, read at 160 dpi. Each officer is a
+  // Chaos Warrior or Knight who "actúa exactamente como Paladín de la unidad"
+  // but "no se trata de un personaje" and "no puede poseer objetos mágicos".
+  const chaos = getArmy('chaos')!
+  const unit = (id: string) => chaos.units.find((u) => u.id === id)!
+  const opt = (unitId: string, id: string) => (unit(unitId).options ?? []).find((o) => o.id === id)
+  const pts = (unitId: string, size: number, optionIds: string[]) =>
+    entryPoints({ id: 'e', unitId, size, optionIds, magicItemIds: [] }, chaos)
+  const WARRIOR = { M: 4, WS: 6, BS: 6, S: 4, T: 4, W: 1, I: 6, A: 2, Ld: 9 }
+
+  it('Marauders: a Chaos Warrior officer at +21 plus the unit kit, Chaos armour +10', () => {
+    expect(opt('ch-marauders', 'officer')).toMatchObject({ pointsPerModel: 21, flat: true, withUnitKit: true })
+    expect(opt('ch-marauders', 'officer-chaos-armour')).toMatchObject({ pointsPerModel: 10, flat: true, requiresOptionId: 'officer' })
+    expect(opt('ch-marauders', 'officer')!.profiles).toEqual([{ name: 'Chaos Warrior officer', nameEs: 'Oficial Guerrero del Caos', statLine: WARRIOR }])
+    // 10 × (12 + 2 + 2) = 160, officer 21 + 4 = 25, his Chaos armour 10.
+    expect(pts('ch-marauders', 10, ['two-hand', 'light-armour'])).toBe(160)
+    expect(pts('ch-marauders', 10, ['two-hand', 'light-armour', 'officer'])).toBe(185)
+    expect(pts('ch-marauders', 10, ['two-hand', 'light-armour', 'officer', 'officer-chaos-armour'])).toBe(195)
+  })
+
+  it('Marauder Horsemen: a Chaos Knight officer at +50 plus the unit kit, Chaos armour +16', () => {
+    expect(opt('ch-marauder-horsemen', 'officer')).toMatchObject({ pointsPerModel: 50, flat: true, withUnitKit: true })
+    expect(opt('ch-marauder-horsemen', 'officer-chaos-armour')).toMatchObject({ pointsPerModel: 16, flat: true, requiresOptionId: 'officer' })
+    // He rides a Chaos Steed: "Corcel del Caos 20 4 0 4 4 1 4 1 5".
+    expect(opt('ch-marauder-horsemen', 'officer')!.profiles).toEqual([
+      { name: 'Chaos Knight officer', nameEs: 'Oficial Caballero del Caos', statLine: WARRIOR },
+      { name: 'Chaos Steed', nameEs: 'Corcel del Caos', statLine: { M: 8, WS: 4, BS: 0, S: 4, T: 4, W: 1, I: 4, A: 1, Ld: 5 } },
+    ])
+    // 5 × (31 + 2) = 165, officer 50 + 2 = 52, his Chaos armour 16.
+    expect(pts('ch-marauder-horsemen', 5, ['flail', 'officer'])).toBe(217)
+    expect(pts('ch-marauder-horsemen', 5, ['flail', 'officer', 'officer-chaos-armour'])).toBe(233)
+  })
+
+  it('Chaos Hounds: a Chaos Warrior keeper at +24 with his own kit', () => {
+    expect(opt('ch-hounds', 'officer')).toMatchObject({ pointsPerModel: 24, flat: true })
+    expect(opt('ch-hounds', 'officer')!.withUnitKit).toBeUndefined()
+    expect(opt('ch-hounds', 'officer')!.profiles).toEqual([{ name: 'Chaos Warrior keeper', nameEs: 'Guerrero del Caos cuidador', statLine: WARRIOR }])
+    const kit = (unit('ch-hounds').options ?? [])
+      .filter((o) => o.id !== 'officer')
+      .map((o) => [o.id, o.pointsPerModel, o.flat, o.requiresOptionId, o.exclusiveGroup])
+    expect(kit).toEqual([
+      ['officer-chaos-armour', 7, true, 'officer', undefined],
+      ['officer-two-hand', 2, true, 'officer', 'officer-weapon'],
+      ['officer-halberd', 2, true, 'officer', 'officer-weapon'],
+      ['officer-add-hand-weapon', 1, true, 'officer', 'officer-weapon'],
+      ['officer-shield', 1, true, 'officer', undefined],
+    ])
+    // 5 × 12 = 60, keeper 24 + halberd 2 + shield 1 + Chaos armour 7.
+    expect(pts('ch-hounds', 5, ['officer', 'officer-halberd', 'officer-shield', 'officer-chaos-armour'])).toBe(94)
   })
 })

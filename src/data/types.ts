@@ -121,6 +121,16 @@ export interface EquipmentOption {
    */
   timesTrooperCost?: { multiplier: number; points: number; withOptionId: string }
   /**
+   * A unit officer who carries the unit's kit at the unit's price (OLD-76):
+   * the Marauders' Chaos Warrior "debe estar armado y equipado exactamente
+   * igual que su unidad (por el mismo coste)", +21 (Reino del Caos p.104). The
+   * cost is `pointsPerModel` plus the per-model equipment the entry has bought;
+   * per-entry options (the command group, the officer's own extras) are left
+   * out. One model, so the option must be `flat` (enforced by
+   * `assertArmyIntegrity`). Read it only through `unitOptionCost`.
+   */
+  withUnitKit?: boolean
+  /**
    * On any crewed host — a chariot `MountOption` or a chariot / war-machine
    * `UnitProfile` — the cost is `pointsPerModel` × the host's CURRENT crew count
    * (its `baseCrew` + one per selected `addsCrewman` option), e.g. chariot crew
