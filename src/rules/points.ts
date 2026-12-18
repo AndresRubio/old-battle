@@ -167,7 +167,7 @@ function mountCrewCount(mount: MountOption, optionIds: string[]): number {
  * `mountCrewCount`, so a chariot bought as its own entry and the same chariot
  * ridden as a character mount price identically for the same crew and kit.
  */
-export function unitCrewCount(unit: UnitProfile, optionIds: string[]): number {
+function unitCrewCount(unit: UnitProfile, optionIds: string[]): number {
   return crewCount(unit, optionIds)
 }
 
