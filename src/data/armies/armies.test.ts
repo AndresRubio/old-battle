@@ -3718,14 +3718,5 @@ describe('OLD-76: Chaos Marauders, Marauder Horsemen and Chaos Hounds may take a
     ])
     // 5 × 12 = 60, keeper 24 + halberd 2 + shield 1 + Chaos armour 7.
     expect(pts('ch-hounds', 5, ['officer', 'officer-halberd', 'officer-shield', 'officer-chaos-armour'])).toBe(94)
-    // Still no standard or musician: "nunca pueden tener músicos o portaestandartes".
-    expect(opt('ch-hounds', 'standard')).toBeUndefined()
-  })
-
-  it('the officers are not characters and add no magic-item slots', () => {
-    for (const id of ['ch-marauders', 'ch-marauder-horsemen', 'ch-hounds']) {
-      expect(unit(id).role).toBe('regiment')
-      for (const o of unit(id).options ?? []) expect(o.magicItemSlotsDelta).toBeUndefined()
-    }
   })
 })

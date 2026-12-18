@@ -946,7 +946,7 @@ per-entry option of the regiment, outside the Characters allowance, with no magi
   no kit, so his price does not follow theirs. Their tag no longer says "no champion".
 
 The book does not say whether the officer's Chaos armour refunds the light armour he pays for with
-the unit, so the app adds it on top, as printed. The Chaos Ogres' Paladín, Jefe and Caudillo (same
+the unit. The owner decided it goes on top, as printed, with no refund (recorded on OLD-76). The Chaos Ogres' Paladín, Jefe and Caudillo (same
 p.105) are a separate issue: they depend on unit size and carry a magic item.
 
 #### Chaos armour is a third alternative to light and heavy armour (2026-10-09)
