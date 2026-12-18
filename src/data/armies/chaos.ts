@@ -402,7 +402,7 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     options: [ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
-    specialRules: ['Beast', 'Leads a unit of Gors, Ungors or Chaos Hounds, equipped like his unit'],
+    specialRules: ['Beast', 'Leads a unit of Gors, Ungors or Beastman-host Chaos Hounds, equipped like his unit'],
   },
   // p.109: the Bestigors' Paladín costs 65 and carries their halberd and heavy armour. Only
   // one Bestigor unit may be fielded, so only one of him.
@@ -1652,6 +1652,14 @@ export const CHAOS: Army = {
   units,
   magicItems: COMMON_MAGIC_ITEMS,
   selectionRules: {
+    // OLD-80, pp.108-110: each of these units "puede estar al mando de un Paladín Hombre Bestia",
+    // so one Beastman Champion per unit he may lead.
+    ratioCaps: [
+      {
+        unitId: 'ch-beast-champion', perUnit: { ids: ['ch-gors', 'ch-ungors', 'ch-beast-hounds', 'ch-khazrak-hounds'] },
+        labelEn: 'Beastman Champion', labelEs: 'Paladín Hombre Bestia',
+      },
+    ],
     // Paladines del Caos p.17: ONE regiment of his host may be the Swords of Chaos.
     unitGroupCaps: [
       { ids: ['ch-swords-of-chaos-warriors', 'ch-swords-of-chaos-knights'], max: 1, labelEn: 'Swords of Chaos', labelEs: 'Espadas del Caos' },
@@ -1675,7 +1683,7 @@ export const CHAOS: Army = {
       {
         unitId: 'ch-beast-champion', requiresAnyOf: ['ch-gors', 'ch-ungors', 'ch-beast-hounds', 'ch-khazrak-hounds'],
         labelEn: 'Beastman Champion', labelEs: 'Paladín Hombre Bestia',
-        requiresLabelEn: 'Gors, Ungors or Chaos Hounds', requiresLabelEs: 'Gors, Ungors o Mastines del Caos',
+        requiresLabelEn: 'Gors, Ungors or Beastman-host Chaos Hounds', requiresLabelEs: 'Gors, Ungors o Mastines del Caos de los Hombres Bestia',
       },
       {
         unitId: 'ch-bestigor-champion', requiresAnyOf: ['ch-bestigors'],

@@ -214,7 +214,7 @@ export const RULE_PHRASE_ES: Record<string, string> = {
   'May ride a Nightmare, Winged Nightmare, Zombie Dragon or Manticore': 'Puede montar una Pesadilla, una Pesadilla Alada, un Dragón Zombi o una Mantícora',
   'Move 5D6cm (random each turn); S5 ball & chain; D6 wounds per model hit': 'Movimiento 5D6cm (aleatorio cada turno); bola con cadena de F5; D6 heridas por miniatura impactada',
   'No standard or musician (may be led by a Beastman Champion)': 'Sin estandarte ni músico (puede dirigirla un Paladín Hombre Bestia)',
-  'Leads a unit of Gors, Ungors or Chaos Hounds, equipped like his unit': 'Dirige una unidad de Gors, Ungors o Mastines del Caos, equipado como su unidad',
+  'Leads a unit of Gors, Ungors or Beastman-host Chaos Hounds, equipped like his unit': 'Dirige una unidad de Gors, Ungors o Mastines del Caos de los Hombres Bestia, equipado como su unidad',
   'Leads the Bestigors': 'Dirige a los Bestigors',
   'Rare breed of Cold One — causes fear; immune to stupidity while with its rider': 'Rara variedad de Lagarto Frío — causa miedo; inmune a la estupidez mientras esté con su jinete',
   'Requires a Witch Elf regiment': 'Requiere un regimiento de Brujas Elfas',

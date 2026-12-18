@@ -3869,8 +3869,20 @@ describe('OLD-80: the Beastman Champion leads Gors, Ungors, Bestigors and Chaos 
     for (const led of ['ch-gors', 'ch-ungors', 'ch-beast-hounds', 'ch-khazrak-hounds']) {
       expect(requires([entry('ch-beast-champion'), entry(led, [], 5)]), led).toEqual([])
     }
+    // The Warrior-host hounds have their own Chaos Warrior keeper (OLD-76), not this one.
+    expect(requires([entry('ch-beast-champion'), entry('ch-hounds', [], 5)]).length).toBe(1)
     expect(requires([entry('ch-bestigor-champion'), entry('ch-gors', [], 5)]).length).toBe(1)
     expect(requires([entry('ch-bestigor-champion'), entry('ch-bestigors', [], 5)])).toEqual([])
+  })
+
+  it('one Beastman Champion per unit he may lead', () => {
+    const roster = (n: number): Roster => ({
+      id: 'r', name: 'r', armyId: 'chaos', pointsLimit: 0,
+      entries: [entry('ch-gors', [], 5), ...Array.from({ length: n }, (_, i) => ({ ...entry('ch-beast-champion'), id: `c${i}` }))],
+    })
+    const capped = (n: number) => validateRoster(roster(n), chaos, 'en').filter((v) => v.rule === 'unit-ratio-max')
+    expect(capped(1)).toEqual([])
+    expect(capped(2).length).toBe(1)
   })
 
   it('the Beastman hound packs no longer promise a keeper they cannot buy', () => {

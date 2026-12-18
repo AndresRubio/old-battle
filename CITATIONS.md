@@ -989,7 +989,7 @@ p.105) are a separate issue: they depend on unit size and carry a magic item.
 #### Beastman Champion for Gors, Ungors, Bestigors and Chaos Hounds (OLD-80, 2026-12-19)
 Source: `source/1998 Reino del Caos.pdf`, offset +2. Transcription of **printed pp.108-110 = PDF
 110-112**, with the p.110 row read on the scan. The two Beastman hound packs promised *"a Beastman
-keeper"* nobody could buy, and Gors, Ungors and Bestigors had no officer either. All four pages print
+keeper"* nobody could buy, and Gors, Ungors and Bestigors had no officer either. All four entries print
 the same row, *"Paladín Hombre Bestia 10 5 4 4 4 2 4 2 7"*, and say he *"puede poseer un objeto
 mágico"*. Unlike the OLD-76 officers he is a character, so he is modelled the way the Chaos Champion
 is: his own champion-rank entry with one magic item, in the Characters allowance.
@@ -998,7 +998,8 @@ is: his own champion-rank entry with one magic item, in the Characters allowance
   shield +1; light armour +2 or heavy armour +3. With Gors and Ungors he *"debe estar armado y
   equipado exactamente igual que el resto del regimiento"*. Their kits fit inside that list at the
   same prices (Ungors: *"Lanza +1 punto, Escudo +1 punto"*). He needs a unit of Gors, Ungors or
-  Beastman hounds in the army.
+  Beastman-host hounds in the army, and
+  only one per such unit. The Warrior-host hounds (`ch-hounds`) get their own keeper (OLD-76).
 - `ch-bestigor-champion`, 65 points (p.109), with the Bestigors' halberd and heavy armour and a
   shield at +1. He is 0-1, as the Bestigors are, and needs them in the army.
 
