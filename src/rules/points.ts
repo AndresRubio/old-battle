@@ -158,7 +158,7 @@ export function mountPoints(unit: UnitProfile, mountId: string | undefined): num
  * The mount's current crew count: its base crew plus one per selected
  * `addsCrewman` option — the basis for `perCrewman` option costs.
  */
-export function mountCrewCount(mount: MountOption, optionIds: string[]): number {
+function mountCrewCount(mount: MountOption, optionIds: string[]): number {
   return crewCount(mount, optionIds)
 }
 
