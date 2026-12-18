@@ -405,6 +405,39 @@ const units: UnitProfile[] = [
     options: [SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
     specialRules: ['0-1 Army Battle Standard', 'Beast', 'May carry one magic standard'],
   },
+  // OLD-80: the Paladín Hombre Bestia, officer of the Beastman host (printed pp.108-110, row
+  // "10 5 4 4 4 2 4 2 7" read on the p.110 scan). He "puede poseer un objeto mágico", so he is a
+  // champion-rank character, like the Chaos Champion. 60 points with Gors, Ungors or Chaos Hounds;
+  // the options are p.110's hound-keeper kit, of which the Gor and Ungor kits are subsets (p.108:
+  // "armado y equipado exactamente igual que el resto del regimiento"; Ungors "Lanza +1 punto,
+  // Escudo +1 punto"). The selection rules below tie him to a unit he may lead.
+  {
+    id: 'ch-beast-champion',
+    name: 'Beastman Champion',
+    nameEs: 'Paladín Hombre Bestia',
+    role: 'character',
+    pointsPerModel: 60,
+    statLine: statline({ M: 4, WS: 5, BS: 4, S: 4, T: 4, W: 2, I: 4, A: 2, Ld: 7 }),
+    isCharacter: true,
+    characterRank: 'champion',
+    options: [ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
+    specialRules: ['Beast', 'Leads a unit of Gors, Ungors or Beastman-host Chaos Hounds, equipped like his unit'],
+  },
+  // p.109: the Bestigors' Paladín costs 65 and carries their halberd and heavy armour. Only
+  // one Bestigor unit may be fielded, so only one of him.
+  {
+    id: 'ch-bestigor-champion',
+    name: 'Bestigor Champion',
+    nameEs: 'Paladín Hombre Bestia de los Bestigors',
+    role: 'character',
+    pointsPerModel: 65,
+    statLine: statline({ M: 4, WS: 5, BS: 4, S: 4, T: 4, W: 2, I: 4, A: 2, Ld: 7 }),
+    isCharacter: true,
+    characterRank: 'champion',
+    max: 1,
+    options: [SHIELD_1],
+    specialRules: ['Beast', 'Leads the Bestigors', 'Halberd & heavy armour (5+ save)'],
+  },
 
   // ===================================================================
   // SPECIAL CHARACTERS (0-1 each — Paladines del Caos)
@@ -975,7 +1008,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 6, WS: 4, BS: 0, S: 4, T: 4, W: 1, I: 4, A: 2, Ld: 6 }),
     minSize: 5,
     noCommand: true,
-    specialRules: ['Run in packs', 'No champion, standard or musician (may have a Beastman keeper)'],
+    specialRules: ['Run in packs', 'No standard or musician (may be led by a Beastman Champion)'],
   },
   {
     // Paladines del Caos printed p.42 (OLD-71): Khazrak's host "ha de incluir como mínimo
@@ -992,7 +1025,7 @@ const units: UnitProfile[] = [
     noCommand: true,
     specialRules: [
       'Run in packs',
-      'No champion, standard or musician (may have a Beastman keeper)',
+      'No standard or musician (may be led by a Beastman Champion)',
       "0-1, only with Khazrak the One-Eye: his host's compulsory hound unit at 10 pts per model",
     ],
   },
@@ -1734,6 +1767,14 @@ export const CHAOS: Army = {
   units,
   magicItems: COMMON_MAGIC_ITEMS,
   selectionRules: {
+    // OLD-80, pp.108-110: each of these units "puede estar al mando de un Paladín Hombre Bestia",
+    // so one Beastman Champion per unit he may lead.
+    ratioCaps: [
+      {
+        unitId: 'ch-beast-champion', perUnit: { ids: ['ch-gors', 'ch-ungors', 'ch-beast-hounds', 'ch-khazrak-hounds'] },
+        labelEn: 'Beastman Champion', labelEs: 'Paladín Hombre Bestia',
+      },
+    ],
     // Paladines del Caos p.17: ONE regiment of his host may be the Swords of Chaos.
     unitGroupCaps: [
       { ids: ['ch-swords-of-chaos-warriors', 'ch-swords-of-chaos-knights'], max: 1, labelEn: 'Swords of Chaos', labelEs: 'Espadas del Caos' },
@@ -1758,6 +1799,16 @@ export const CHAOS: Army = {
       { unitId: 'ch-swords-of-chaos-knights', requiresAnyOf: ['ch-archaon'], labelEn: 'Swords of Chaos (Chaos Knights)', labelEs: 'Espadas del Caos (Caballeros del Caos)' },
       { unitId: 'ch-khazrak-hounds', requiresAnyOf: ['ch-khazrak'], labelEn: "Chaos Hounds (Khazrak's host)", labelEs: 'Mastines del Caos (hueste de Khazrak)' },
       { unitId: 'ch-khazrak', requiresAnyOf: ['ch-khazrak-hounds'], labelEn: 'Khazrak the One-Eye', labelEs: 'Khazrak el Tuerto' },
+      // OLD-80, Reino del Caos pp.108-110: the Beastman Champion is the officer of one of these units.
+      {
+        unitId: 'ch-beast-champion', requiresAnyOf: ['ch-gors', 'ch-ungors', 'ch-beast-hounds', 'ch-khazrak-hounds'],
+        labelEn: 'Beastman Champion', labelEs: 'Paladín Hombre Bestia',
+        requiresLabelEn: 'Gors, Ungors or Beastman-host Chaos Hounds', requiresLabelEs: 'Gors, Ungors o Mastines del Caos de los Hombres Bestia',
+      },
+      {
+        unitId: 'ch-bestigor-champion', requiresAnyOf: ['ch-bestigors'],
+        labelEn: 'Bestigor Champion', labelEs: 'Paladín Hombre Bestia de los Bestigors',
+      },
     ],
   },
 }
