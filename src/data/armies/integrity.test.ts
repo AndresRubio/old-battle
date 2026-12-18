@@ -562,6 +562,12 @@ describe('assertArmyIntegrity — page requirements and option profiles (OLD-71)
     expect(() => assertArmyIntegrity(withUnit(u))).toThrow(/im\/std: timesTrooperCost.withOptionId shields is not an option of the unit/)
   })
 
+  // OLD-76: a unit officer is one model, so his price is charged once per entry.
+  it('throws when withUnitKit is set on a per-model option', () => {
+    const u = lord({ options: [{ id: 'officer', name: 'Officer', pointsPerModel: 21, withUnitKit: true }] })
+    expect(() => assertArmyIntegrity(withUnit(u))).toThrow(/im\/officer: withUnitKit needs flat/)
+  })
+
   it('accepts a requirement on a sibling option', () => {
     const u = lord({
       options: [

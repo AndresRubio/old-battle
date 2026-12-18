@@ -56,7 +56,8 @@ export function equippedModelCost(unit: UnitProfile, optionIds: string[]): numbe
  * an option's price. A `timesModelCost` option (the command group) is priced as
  * that many equipped rank-and-file models and so moves with the unit's kit; a
  * `perCrewman` option (chariot crew shields/bows) is priced per crewman the
- * entry currently buys; everything else is its fixed `pointsPerModel`. Never
+ * entry currently buys; a `withUnitKit` officer (OLD-76) is his own price plus
+ * the per-model kit the unit buys; everything else is its fixed `pointsPerModel`. Never
  * read `pointsPerModel` off a unit option directly.
  */
 export function unitOptionCost(
@@ -71,6 +72,7 @@ export function unitOptionCost(
     const extra = unit.options?.find((o) => o.id === withOptionId)
     return multiplier * (points + (extra && isOptionBought(extra, optionIds, optionCounts) ? extra.pointsPerModel : 0))
   }
+  if (option.withUnitKit) return option.pointsPerModel + optionPointsPerModel(unit, optionIds)
   if (option.perCrewman) return option.pointsPerModel * unitCrewCount(unit, optionIds)
   return option.pointsPerModel
 }

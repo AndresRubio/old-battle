@@ -55,6 +55,20 @@ const SPEAR_HALF: EquipmentOption = { id: 'spear', name: 'Spear', pointsPerModel
 const CAV_LANCE_2: EquipmentOption = { id: 'cav-lance', name: 'Cavalry lance', pointsPerModel: 2, requiresMount: true }
 const SCYTHED_WHEELS: EquipmentOption = { id: 'scythed-wheels', name: 'Scythed wheels', pointsPerModel: 20, flat: true }
 
+// --- Unit officers (OLD-76). A Chaos Warrior or Knight may lead Marauders,
+//     Marauder Horsemen or Chaos Hounds. He "actúa exactamente como Paladín
+//     de la unidad" (Reglamento p.61) and may issue and accept challenges, but
+//     "no se trata de un personaje" and "no puede poseer objetos mágicos": a
+//     per-entry option of the regiment, outside the Characters allowance.
+//     Profiles from the army-list rows, read at 160 dpi: "Oficial Guerrero del
+//     Caos 10 6 6 4 4 1 6 2 9" (pp.103, 104), "Oficial Caballero del Caos 10 6
+//     6 4 4 1 6 2 9" and "Corcel del Caos 20 4 0 4 4 1 4 1 5" (p.105). ---
+const OFFICER_STATS: StatLine = { M: 4, WS: 6, BS: 6, S: 4, T: 4, W: 1, I: 6, A: 2, Ld: 9 }
+const OFFICER_DESC = 'Leads the unit and acts as its champion (Reglamento p.61): may issue and accept challenges. Not a character: may not carry magic items.'
+const OFFICER_DESC_ES = 'Está al mando de la unidad y actúa como su Paladín (Reglamento p.61): puede lanzar y aceptar desafíos. No es un personaje: no puede poseer objetos mágicos.'
+const KIT_DESC = ' Armed and equipped exactly like his unit, at the same cost.'
+const KIT_DESC_ES = ' Va armado y equipado exactamente igual que su unidad, por el mismo coste.'
+
 // --- Character mounts (Reino del Caos pp.100-102; mount profiles from the
 //     bestiary pp.74-90 / 114-117). In 5th ed a character's mount cost is added
 //     to the model and the pair counts under the Characters % allowance.
@@ -777,7 +791,19 @@ const units: UnitProfile[] = [
     pointsPerModel: 12,
     statLine: statline({ WS: 4, BS: 3, S: 4, T: 3, I: 4, A: 2, Ld: 7 }),
     minSize: 5,
-    options: [TWO_HAND_2, FLAIL_1, ADD_HAND_WEAPON_1, SHIELD_1, LIGHT_ARMOUR_2],
+    options: [
+      TWO_HAND_2, FLAIL_1, ADD_HAND_WEAPON_1, SHIELD_1, LIGHT_ARMOUR_2,
+      // Reino del Caos printed p.104: "al mando de un Guerrero del Caos por un
+      // coste de +21 puntos ... debe estar armado y equipado exactamente igual
+      // que su unidad (por el mismo coste), excepto que puede estar equipado
+      // con una Armadura del Caos por un coste de +10 puntos".
+      {
+        id: 'officer', name: 'Officer: Chaos Warrior', pointsPerModel: 21, flat: true, withUnitKit: true,
+        description: OFFICER_DESC + KIT_DESC, descEs: OFFICER_DESC_ES + KIT_DESC_ES,
+        profiles: [{ name: 'Chaos Warrior officer', nameEs: 'Oficial Guerrero del Caos', statLine: OFFICER_STATS }],
+      },
+      { id: 'officer-chaos-armour', name: 'Officer: Chaos armour', pointsPerModel: 10, flat: true, requiresOptionId: 'officer' },
+    ],
     specialRules: ['Hand weapon', 'May carry a magic standard'],
   },
   {
@@ -794,7 +820,24 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 4, WS: 4, BS: 3, S: 4, T: 3, I: 4, A: 2, Ld: 7 }),
     mount: { name: 'Warhorse', nameEs: 'Caballo de Guerra', statLine: { M: 8, WS: 3, BS: 0, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 5 } },
     minSize: 5,
-    options: [FLAIL_2, SHIELD_2],
+    options: [
+      FLAIL_2, SHIELD_2,
+      // Reino del Caos printed p.105: "al mando de un Caballero del Caos por un
+      // coste de +50 puntos, incluido el coste de su Corcel del Caos y su
+      // Armadura Ligera. Debe estar armado y equipado exactamente igual que su
+      // unidad, excepto que puede estar equipado con una Armadura del Caos por
+      // un coste de +16 puntos".
+      {
+        id: 'officer', name: 'Officer: Chaos Knight', pointsPerModel: 50, flat: true, withUnitKit: true,
+        description: OFFICER_DESC + KIT_DESC + ' Rides a Chaos Steed and wears light armour, both included.',
+        descEs: OFFICER_DESC_ES + KIT_DESC_ES + ' Monta un Corcel del Caos y lleva Armadura Ligera, ambos incluidos.',
+        profiles: [
+          { name: 'Chaos Knight officer', nameEs: 'Oficial Caballero del Caos', statLine: OFFICER_STATS },
+          { name: 'Chaos Steed', nameEs: 'Corcel del Caos', statLine: CHAOS_STEED_STATS },
+        ],
+      },
+      { id: 'officer-chaos-armour', name: 'Officer: Chaos armour', pointsPerModel: 16, flat: true, requiresOptionId: 'officer' },
+    ],
     specialRules: [
       'Light armour & hand weapon (5+ save)',
       'War Horse mount (Caballo de Guerra, M8)',
@@ -811,7 +854,26 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 6, WS: 4, BS: 0, S: 4, T: 4, W: 1, I: 4, A: 2, Ld: 6 }),
     minSize: 5,
     noCommand: true,
-    specialRules: ['Run in packs', 'No champion, standard or musician (may have a Chaos Warrior keeper, +24)'],
+    // Reino del Caos printed p.103: "un Guerrero del Caos que actúe de
+    // 'cuidador' por un coste de +24 puntos ... equipado con Armadura Pesada y
+    // Espada ... Puede sustituir su Armadura Pesada por una Armadura del Caos
+    // (+7 puntos), y puede equiparse con Arma a Dos Manos (+2 puntos), Alabarda
+    // (+2 puntos), o un arma de mano adicional (+1 punto). Puede equiparse con
+    // un Escudo (+1 punto)". The hounds carry nothing, so his kit is his own.
+    options: [
+      {
+        id: 'officer', name: 'Officer: Chaos Warrior keeper', pointsPerModel: 24, flat: true,
+        description: OFFICER_DESC + ' Heavy armour and hand weapon.',
+        descEs: OFFICER_DESC_ES + ' Armadura Pesada y Espada u otra arma de mano.',
+        profiles: [{ name: 'Chaos Warrior keeper', nameEs: 'Guerrero del Caos cuidador', statLine: OFFICER_STATS }],
+      },
+      { id: 'officer-chaos-armour', name: 'Officer: Chaos armour (replaces heavy armour)', pointsPerModel: 7, flat: true, requiresOptionId: 'officer' },
+      { id: 'officer-two-hand', name: 'Officer: two-handed weapon', pointsPerModel: 2, flat: true, requiresOptionId: 'officer', exclusiveGroup: 'officer-weapon' },
+      { id: 'officer-halberd', name: 'Officer: halberd', pointsPerModel: 2, flat: true, requiresOptionId: 'officer', exclusiveGroup: 'officer-weapon' },
+      { id: 'officer-add-hand-weapon', name: 'Officer: additional hand weapon', pointsPerModel: 1, flat: true, requiresOptionId: 'officer', exclusiveGroup: 'officer-weapon' },
+      { id: 'officer-shield', name: 'Officer: shield', pointsPerModel: 1, flat: true, requiresOptionId: 'officer' },
+    ],
+    specialRules: ['Run in packs', 'No standard or musician'],
   },
   {
     id: 'ch-ogres',

@@ -43,7 +43,9 @@ export const SPEARS: EquipmentOption = { id: 'spears', name: 'Spears', pointsPer
  * selection by `unitOptionCost` — `pointsPerModel` stays 0 and must not be read.
  *
  * There is NO unit-champion option — champions are separate paladin / hero /
- * commander character entries bought from the Characters allowance.
+ * commander character entries bought from the Characters allowance. The
+ * exception is a unit whose own page offers a non-character officer, declared
+ * on that unit (the Chaos Marauders', Horsemen's and Hounds' `officer`, OLD-76).
  *
  * A chariot gets NO command group: it carries its standard itself and its cost
  * is expressly not doubled — "el valor del estandarte deberá añadirse al del

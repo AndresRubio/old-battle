@@ -305,6 +305,16 @@ const OPTION_ES: Record<string, string> = {
   'Extra bodyguards': 'Guardaespaldas adicionales',
   // OLD-71: the Paymaster's retinue (Mercenarios p.28).
   'Money Lender': 'Prestamista',
+  // OLD-76: unit officers of Marauders, Marauder Horsemen and Chaos Hounds (Reino del Caos pp.103-105).
+  'Officer: Chaos Warrior': 'Oficial: Guerrero del Caos',
+  'Officer: Chaos Knight': 'Oficial: Caballero del Caos',
+  'Officer: Chaos Warrior keeper': 'Oficial: Guerrero del Caos cuidador',
+  'Officer: Chaos armour': 'Oficial: Armadura del Caos',
+  'Officer: Chaos armour (replaces heavy armour)': 'Oficial: Armadura del Caos (sustituye a la Pesada)',
+  'Officer: two-handed weapon': 'Oficial: arma a dos manos',
+  'Officer: halberd': 'Oficial: alabarda',
+  'Officer: additional hand weapon': 'Oficial: arma de mano adicional',
+  'Officer: shield': 'Oficial: escudo',
   'Bodyguard (5 models)': 'Guardia (5 miniaturas)',
   'Bodyguard shields': 'Escudos de la guardia',
   'Bodyguard standard bearer': 'Portaestandarte de la guardia',

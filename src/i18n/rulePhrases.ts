@@ -214,7 +214,6 @@ export const RULE_PHRASE_ES: Record<string, string> = {
   'May ride a Nightmare, Winged Nightmare, Zombie Dragon or Manticore': 'Puede montar una Pesadilla, una Pesadilla Alada, un Dragón Zombi o una Mantícora',
   'Move 5D6cm (random each turn); S5 ball & chain; D6 wounds per model hit': 'Movimiento 5D6cm (aleatorio cada turno); bola con cadena de F5; D6 heridas por miniatura impactada',
   'No champion, standard or musician (may have a Beastman keeper)': 'Sin campeón, estandarte ni músico (puede tener un guardián Hombre Bestia)',
-  'No champion, standard or musician (may have a Chaos Warrior keeper, +24)': 'Sin campeón, estandarte ni músico (puede tener un guardián Guerrero del Caos, +24)',
   'Rare breed of Cold One — causes fear; immune to stupidity while with its rider': 'Rara variedad de Lagarto Frío — causa miedo; inmune a la estupidez mientras esté con su jinete',
   'Requires a Witch Elf regiment': 'Requiere un regimiento de Brujas Elfas',
   'Rides a Nightmare': 'Monta una Pesadilla',
