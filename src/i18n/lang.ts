@@ -56,7 +56,7 @@ export const fixedExtraName = (x: FixedExtra, lang: Lang): string =>
   lang === 'es' ? x.nameEs ?? x.name : x.name
 
 // --- Bilingual labels ---
-export const ROLE_LABEL: Record<Lang, Record<UnitRole, string>> = {
+const ROLE_LABEL: Record<Lang, Record<UnitRole, string>> = {
   en: {
     character: 'Characters',
     regiment: 'Regiments',
