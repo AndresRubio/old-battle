@@ -670,3 +670,34 @@ describe("assertArmyIntegrity: gods' standards", () => {
     expect(() => assertArmyIntegrity(withData([unit({ id: 'd', godStandards: { mark: 'mark-y' } })]))).toThrow(/d: mark-y is no option id/)
   })
 })
+
+// The Dragon Princes' Standard of Caledor (Altos Elfos p.75).
+describe('required standard and magic-standard price factor', () => {
+  const withUnit = (u: UnitProfile) => army({ units: [u] })
+
+  it('accepts a regiment that must take its standard', () => {
+    expect(assertArmyIntegrity(withUnit(unit({ id: 'r', standardRequired: true })))).toBeTruthy()
+  })
+
+  it('throws when a unit with no command group must take a standard', () => {
+    expect(() => assertArmyIntegrity(withUnit(unit({ id: 'r', noCommand: true, standardRequired: true })))).toThrow(
+      /r: standardRequired on a unit with no standard bearer/,
+    )
+    expect(() => assertArmyIntegrity(withUnit(unit({ id: 'c', role: 'character', standardRequired: true })))).toThrow(
+      /c: standardRequired on a unit with no standard bearer/,
+    )
+  })
+
+  it('accepts a price factor on a unit that carries a magic standard', () => {
+    expect(assertArmyIntegrity(withUnit(unit({ id: 'r', magicStandard: true, magicStandardPriceFactor: 0.5 })))).toBeTruthy()
+  })
+
+  it('throws when the unit carries no magic standard, or the factor is not a fraction', () => {
+    expect(() => assertArmyIntegrity(withUnit(unit({ id: 'r', magicStandardPriceFactor: 0.5 })))).toThrow(
+      /r: magicStandardPriceFactor on a unit with no magic standard/,
+    )
+    expect(() => assertArmyIntegrity(withUnit(unit({ id: 'r', magicStandard: true, magicStandardPriceFactor: 0 })))).toThrow(
+      /r: magicStandardPriceFactor must be above 0 and at most 1/,
+    )
+  })
+})

@@ -60,6 +60,12 @@ describe("commandOptions: a unit's own command-group pricing", () => {
     }
   })
 
+  it('a per-piece pricing prices each piece and leaves the other on the default', () => {
+    const [standard, musician] = commandOptions({ standardBearer: { timesModelCost: 1 } })
+    expect(standard).toMatchObject({ id: STANDARD_BEARER_ID, pointsPerModel: 0, timesModelCost: 1, flat: true })
+    expect(musician).toBe(COMMAND_OPTIONS[1])
+  })
+
   it('a printed price plus a mount adds the mount option once, when bought', () => {
     for (const o of commandOptions({ points: 70, plusOptionId: 'steed' })) {
       expect(o).toMatchObject({

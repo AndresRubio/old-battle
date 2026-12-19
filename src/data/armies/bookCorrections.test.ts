@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { getArmy } from './index'
 import { validateRoster } from '../../rules/validate'
-import { entryPoints } from '../../rules/points'
+import { entryPoints, magicStandardPoints } from '../../rules/points'
+import { eligibleMagicStandards } from '../../rules/entryView'
 import { RULE_PHRASE_ES } from '../../i18n/rulePhrases'
 import type { MountOption, Roster, RosterEntry, StatLine, UnitProfile } from '../types'
 
@@ -415,3 +416,72 @@ describe('Reino del Caos p.107: Beastman Battle Standard Bearer needs a Beastman
   )
 })
 
+
+// Army lists that let a regiment take its standard bearer, its musician or both
+// at the price of an ordinary model, where the app charged double.
+describe('command models at the price of an ordinary model', () => {
+  const pts = (armyId: string, unitId: string, size: number, optionIds: string[]) =>
+    entryPoints({ id: 'e', unitId, size, optionIds, magicItemIds: [] }, getArmy(armyId)!)
+
+  // Bretonnia printed p.58 (English): "Knight units are permitted to include a standard
+  // bearer and/or musician at no extra cost. The points value of the model is the same
+  // as an ordinary Knight of that type."
+  it.each([
+    ['br-grail-knights', 45],
+    ['br-questing-knights', 41],
+    ['br-knights-of-the-realm', 39],
+    ['br-knights-errant', 32],
+  ])('Bretonnian %s pay one Knight each', (unitId, model) => {
+    expect(pts('bretonnia', unitId, 5, ['standard', 'musician'])).toBe(7 * model)
+  })
+
+  it('Bretonnian commoners still pay double (p.58)', () => {
+    const maa = getArmy('bretonnia')!.units.find((u) => u.id === 'br-men-at-arms')!
+    expect(pts('bretonnia', 'br-men-at-arms', 10, ['standard'])).toBe(12 * maa.pointsPerModel)
+  })
+
+  // Altos Elfos printed p.76: "pueden incluir un portaestandarte y/o un músico por el
+  // mismo coste que un guerrero normal (en vez del doble como es habitual)".
+  it('White Lions pay one equipped Lion each', () => {
+    expect(pts('high-elves', 'he-white-lions', 10, ['standard', 'musician'])).toBe(12 * 16)
+    expect(pts('high-elves', 'he-white-lions', 10, ['shield', 'standard'])).toBe(11 * 17)
+  })
+
+  // Altos Elfos printed p.75: the standard bearer "tendrá el mismo valor en puntos que un
+  // Príncipe Dragonero normal (no el doble como es habitual)". The musician is not
+  // named, so he keeps the usual double.
+  it('Dragon Princes pay one Prince for the standard and two for the musician', () => {
+    expect(pts('high-elves', 'he-dragon-princes', 5, ['standard'])).toBe(6 * 43)
+    expect(pts('high-elves', 'he-dragon-princes', 5, ['standard', 'musician'])).toBe(8 * 43)
+  })
+})
+
+// Altos Elfos printed p.75, Estandarte de Caledor: "Los Príncipes Dragoneros deben incluir
+// siempre un portaestandarte" and "pueden adquirir un estandarte mágico por la mitad del
+// coste habitual indicado en la carta de objeto mágico".
+describe('Dragon Princes: the Standard of Caledor', () => {
+  const he = getArmy('high-elves')!
+  const princes = he.units.find((u) => u.id === 'he-dragon-princes')!
+  const banner = eligibleMagicStandards(princes, he).find((b) => b.points % 2 === 0)!
+  const entry = (extra: Partial<RosterEntry>): RosterEntry => ({
+    id: 'e', unitId: 'he-dragon-princes', size: 5, optionIds: ['standard'], magicItemIds: [], ...extra,
+  })
+  const rules = (e: RosterEntry) =>
+    validateRoster({ id: 'r', name: 'r', armyId: 'high-elves', pointsLimit: 0, entries: [e] }, he, 'en').map((v) => v.rule)
+
+  it('may carry a magic standard, at half its card value', () => {
+    expect(banner).toBeDefined()
+    expect(entryPoints(entry({ magicStandardId: banner.id }), he)).toBe(6 * 43 + banner.points / 2)
+    expect(magicStandardPoints(princes, banner)).toBe(banner.points / 2)
+  })
+
+  it('other High Elf regiments pay the full card value', () => {
+    const helms = he.units.find((u) => u.id === 'he-silver-helms')!
+    expect(magicStandardPoints(helms, banner)).toBe(banner.points)
+  })
+
+  it('warns when the unit has no standard bearer', () => {
+    expect(rules(entry({ optionIds: [] }))).toContain('standard-required')
+    expect(rules(entry({}))).not.toContain('standard-required')
+  })
+})

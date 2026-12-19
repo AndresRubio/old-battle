@@ -271,6 +271,10 @@ describe('filterMagicItems', () => {
     expect(filterMagicItems(items, '', '50').map((i) => i.id)).toEqual(['a'])
     expect(filterMagicItems(items, '', '').map((i) => i.id)).toEqual(['a', 'b'])
   })
+
+  it('caps on the price the unit pays when one is given', () => {
+    expect(filterMagicItems(items, '', '50', (i) => i.points / 2).map((i) => i.id)).toEqual(['a', 'b'])
+  })
 })
 
 // OLD-63: an option price with its sign. Sturmjarl's item-card prices are worth

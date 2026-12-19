@@ -212,6 +212,9 @@ export function validateRoster(roster: Roster, army: Army, lang: Lang = 'en'): R
     if (unit.maxSize !== undefined && e.size > unit.maxSize) {
       raise('warning', 'max-size', { unit, size: e.size, maxSize: unit.maxSize }, e.id)
     }
+    if (unit.standardRequired && !e.optionIds.includes(STANDARD_BEARER_ID)) {
+      raise('warning', 'standard-required', { unit }, e.id)
+    }
 
     // Magic items: count, restricted categories, crown/helm, banner-BSB.
     for (const finding of entryMagicItemFindings(e, unit, army)) {

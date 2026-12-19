@@ -127,12 +127,19 @@ export function hasAnyOptions(unit: UnitProfile): boolean {
 
 /**
  * The magic-item picker's filter: bilingual name search plus an optional
- * points ceiling (raw input string — '' means no cap).
+ * points ceiling (raw input string — '' means no cap). The ceiling applies to
+ * `price`, the card value unless the picker shows another (a discounted magic
+ * standard, `magicStandardPoints`).
  */
-export function filterMagicItems(items: MagicItem[], query: string, maxPts: string): MagicItem[] {
+export function filterMagicItems(
+  items: MagicItem[],
+  query: string,
+  maxPts: string,
+  price: (item: MagicItem) => number = (item) => item.points,
+): MagicItem[] {
   const q = query.trim().toLowerCase()
   const cap = maxPts.trim() === '' ? Infinity : Number(maxPts)
-  return items.filter((i) => i.points <= cap && matchesQuery(i, q))
+  return items.filter((i) => price(i) <= cap && matchesQuery(i, q))
 }
 
 /**

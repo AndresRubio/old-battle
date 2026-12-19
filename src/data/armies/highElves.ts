@@ -595,6 +595,13 @@ const units: UnitProfile[] = [
     mount: { name: 'Barded Elven Steed', nameEs: 'Corcel Élfico con Barda', statLine: ELVEN_STEED_MOUNT.statLine! },
     minSize: 5,
     max: 1,
+    // p.75: the standard bearer "tendrá el mismo valor en puntos que un Príncipe
+    // Dragonero normal (no el doble como es habitual)"; the musician is not named.
+    commandGroup: { standardBearer: { timesModelCost: 1 } },
+    // p.75, Estandarte de Caledor: "deben incluir siempre un portaestandarte", whose
+    // magic standard costs "la mitad del coste habitual indicado en la carta".
+    standardRequired: true,
+    magicStandardPriceFactor: 0.5,
     specialRules: [
       '0-1 regiment',
       'Always strikes first',
@@ -652,6 +659,9 @@ const units: UnitProfile[] = [
     statLine: elf({ WS: 5, S: 4, I: 6 }),
     minSize: 5,
     max: 1,
+    // p.76: standard bearer and musician "por el mismo coste que un guerrero normal
+    // (en vez del doble como es habitual)".
+    commandGroup: { timesModelCost: 1 },
     options: [SHIELD_1],
     specialRules: [
       '0-1 regiment',

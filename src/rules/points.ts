@@ -319,6 +319,15 @@ export function listedUnitPoints(unit: UnitProfile, army: Army): number {
 }
 
 /** Total points for a single roster entry: models * (base + per-model options) + flat options + counted options + BSB surcharge + mount (+ its options) + magic items (fixed and picked) + fixed extras + the companion's items. */
+/**
+ * What a unit pays for a banner as its magic standard: the card value, scaled
+ * by the unit's `magicStandardPriceFactor` when its army list discounts it. The
+ * single accessor for that price; never read `item.points` for a unit's standard.
+ */
+export function magicStandardPoints(unit: UnitProfile, item: MagicItem): number {
+  return item.points * (unit.magicStandardPriceFactor ?? 1)
+}
+
 export function entryPoints(entry: RosterEntry, army: Army): number {
   const unit = findUnit(army, entry.unitId)
   if (!unit) return 0
@@ -333,7 +342,7 @@ export function entryPoints(entry: RosterEntry, army: Army): number {
   const magicPoints = carriedMagicItems(entry, unit, army).reduce((sum, c) => sum + c.points, 0)
   // A unit's magic standard (carried by its standard bearer) adds its own points.
   const standard = entry.magicStandardId ? findMagicItem(army, entry.magicStandardId) : undefined
-  const standardPoints = standard ? standard.points : 0
+  const standardPoints = standard ? magicStandardPoints(unit, standard) : 0
   const companionPoints = companionCarriedItems(entry, unit, army).reduce((sum, i) => sum + i.points, 0)
   return (
     modelPoints +

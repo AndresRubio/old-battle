@@ -37,7 +37,7 @@ export type CharacterRank =
   | 'wizard4' // 4 items
 
 /**
- * A regiment's own price for each of its standard bearer and musician:
+ * A regiment's own price for one command model:
  * - `{ timesModelCost }`: that many fully equipped rank-and-file models. Chaos
  *   Warriors and Knights pay one, "el mismo valor en puntos que un guerrero
  *   normal" (Reino del Caos p.103).
@@ -45,7 +45,18 @@ export type CharacterRank =
  *   option once when the entry buys it. Mounted Daemonettes pay 70 + their
  *   Steed's 25 = 95 (Reino del Caos p.117).
  */
-export type CommandGroupPricing = { timesModelCost: number } | { points: number; plusOptionId?: string }
+export type CommandModelPricing = { timesModelCost: number } | { points: number; plusOptionId?: string }
+
+/**
+ * A regiment's own price for its command group: one `CommandModelPricing` for
+ * both the standard bearer and the musician, or one per piece when the book
+ * prices only one of them. A piece left out keeps the default double. The
+ * Dragon Princes' standard bearer costs one Prince, "no el doble como es
+ * habitual", and the book says nothing of the musician (Altos Elfos p.75).
+ */
+export type CommandGroupPricing =
+  | CommandModelPricing
+  | { standardBearer?: CommandModelPricing; musician?: CommandModelPricing }
 
 /** A per-model equipment choice (e.g. shield +1) or a character upgrade. */
 export interface EquipmentOption {
@@ -429,6 +440,21 @@ export interface UnitProfile {
    * Normally derived from `specialRules` by `withMagicStandards` in armies/index.
    */
   magicStandard?: boolean
+  /**
+   * What share of a banner's card value this unit pays for its magic standard,
+   * when the army list discounts it. The Dragon Princes pay half, "por la mitad
+   * del coste habitual indicado en la carta" (Altos Elfos p.75). Absent means the
+   * full value. Read the price only through `magicStandardPoints`. Only on a unit
+   * with `magicStandard`, above 0 and at most 1 (enforced by `assertArmyIntegrity`).
+   */
+  magicStandardPriceFactor?: number
+  /**
+   * True when the army list makes this regiment always take its standard bearer:
+   * the Dragon Princes "deben incluir siempre un portaestandarte" (Altos Elfos
+   * p.75). The Muster Check warns while the entry lacks one. Only on a unit with
+   * a command group (enforced by `assertArmyIntegrity`).
+   */
+  standardRequired?: boolean
   /**
    * Which Chaos gods' standards (a `MagicItem` with `godMark`) this unit or
    * Battle Standard Bearer may carry; absent means none (Reino del Caos p.60:
