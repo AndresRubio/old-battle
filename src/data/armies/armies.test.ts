@@ -2666,6 +2666,18 @@ describe('Reino del Caos pp.100-102 — the Chaos character armoury', () => {
     ])
   })
 
+  it.each(['mark-nurgle', 'mark-slaanesh', 'mark-tzeentch'])('a Chaos Sorcerer bearing %s still costs 84', (markId) => {
+    // Printed p.101 (PDF 103): "No deben invertirse puntos adicionales para ello, pues su
+    // coste está incluido en el valor básico"; p.56 says the same.
+    const entry = { id: 's', unitId: 'ch-sorcerer', size: 1, optionIds: [markId], magicItemIds: [] }
+    expect(entryPoints(entry, chaos)).toBe(84)
+  })
+
+  it('a Chaos Lord still pays for his Mark (Nurgle +40)', () => {
+    const entry = { id: 'l', unitId: 'ch-lord', size: 1, optionIds: ['mark-nurgle'], magicItemIds: [] }
+    expect(entryPoints(entry, chaos)).toBe(255 + 40)
+  })
+
   it('barding (+4) is offered on the Chaos Steed only, to every rider of it', () => {
     for (const u of chaos.units) {
       for (const m of u.mounts ?? []) {

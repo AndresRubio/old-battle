@@ -183,8 +183,8 @@ const BLOODGREED_PROFILE: ProfileBlock = {
 
 // Mark of Chaos upgrades for characters (Reino del Caos pp.56-57 for the
 // effects, p.100/104 for the per-model points). A model may bear only ONE Mark
-// (p.56), so all four share `exclusiveGroup: 'mark'`. Sorcerer-specific variants
-// of the effects are noted in each description (p.103).
+// (p.56), so all four share `exclusiveGroup: 'mark'`. Sorcerers take their own
+// variants, SORCERER_MARKS below.
 const MARK_KHORNE: EquipmentOption = {
   id: 'mark-khorne', name: 'Mark of Khorne', pointsPerModel: 45, exclusiveGroup: 'mark',
   description:
@@ -195,16 +195,16 @@ const MARK_KHORNE: EquipmentOption = {
 const MARK_NURGLE: EquipmentOption = {
   id: 'mark-nurgle', name: 'Mark of Nurgle', pointsPerModel: 40, exclusiveGroup: 'mark',
   description:
-    '+1 Toughness (Champion → T5; Hero/Lord → T6). On a Sorcerer instead: no lower-level wizard within 15cm of him may cast spells.',
+    '+1 Toughness (Champion → T5; Hero/Lord → T6).',
   descEs:
-    '+1 a la Resistencia (Paladín → R5; Héroe/Comandante → R6). En un Hechicero, en cambio: ningún hechicero de nivel inferior situado a 15 cm o menos puede lanzar hechizos.',
+    '+1 a la Resistencia (Paladín → R5; Héroe/Comandante → R6).',
 }
 const MARK_SLAANESH: EquipmentOption = {
   id: 'mark-slaanesh', name: 'Mark of Slaanesh', pointsPerModel: 35, exclusiveGroup: 'mark',
   description:
-    'Immune to psychology and never flees close combat — peels off from a fleeing unit to keep fighting. On a Sorcerer instead: no enemy within 30cm may shoot at or cast spells on him.',
+    'Immune to psychology and never flees close combat — peels off from a fleeing unit to keep fighting.',
   descEs:
-    'Inmune a la psicología y nunca huye del combate cuerpo a cuerpo — se separa de una unidad que huya para seguir luchando. En un Hechicero, en cambio: ningún enemigo situado a 30 cm o menos puede dispararle ni lanzarle hechizos.',
+    'Inmune a la psicología y nunca huye del combate cuerpo a cuerpo — se separa de una unidad que huya para seguir luchando.',
 }
 const MARK_TZEENTCH: EquipmentOption = {
   id: 'mark-tzeentch', name: 'Mark of Tzeentch', pointsPerModel: 10, exclusiveGroup: 'mark',
@@ -213,6 +213,24 @@ const MARK_TZEENTCH: EquipmentOption = {
   descEs:
     'Una vez por batalla, repite una tirada que le afecte directamente (salvación por armadura, impactar o un chequeo de atributo), sumando o restando 1 al resultado. Una tirada repetida no puede volver a repetirse.',
 }
+
+// A Chaos Sorcerer's Mark is free: "No deben invertirse puntos adicionales para ello, pues su
+// coste está incluido en el valor básico" (printed p.101 = PDF 103; p.56 says the same). Its
+// effects differ from the warriors' (the p.101 table) and Khorne is not on it. The ids stay the
+// warriors' so the daemonic-mount gates and the god-character requirements read one Mark id.
+const sorcererMark = (mark: EquipmentOption, description: string, descEs: string): EquipmentOption =>
+  ({ ...mark, pointsPerModel: 0, description, descEs })
+const SORCERER_MARKS: EquipmentOption[] = [
+  sorcererMark(MARK_NURGLE,
+    'No lower-level wizard within 15cm of him may cast spells. Included in his points.',
+    'Ningún hechicero de nivel inferior situado a 15 cm o menos puede lanzar hechizos. Incluida en su coste en puntos.'),
+  sorcererMark(MARK_SLAANESH,
+    'No enemy within 30cm may shoot at him or cast spells on him. Included in his points.',
+    'Ningún enemigo situado a 30 cm o menos puede dispararle ni lanzarle hechizos. Incluida en su coste en puntos.'),
+  sorcererMark(MARK_TZEENTCH,
+    'Re-roll one dice, adding or subtracting 1 from the result. Included in his points.',
+    'Repite una tirada, sumando o restando 1 al resultado. Incluida en su coste en puntos.'),
+]
 
 // Chaos Sorcerer level upgrades — Hechicero (L1) 84 → Paladín Hechicero (L2) 166 →
 // Maestro Hechicero (L3) 240 → Gran Hechicero (L4) 356.
@@ -341,7 +359,7 @@ const units: UnitProfile[] = [
       // Printed p.101: the same six weapons as the warrior characters.
       ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, CAV_LANCE_2,
       CHAOS_ARMOUR_10,
-      MARK_NURGLE, MARK_SLAANESH, MARK_TZEENTCH,
+      ...SORCERER_MARKS,
     ],
     mounts: CHAOS_SORCERER_MOUNTS,
     specialRules: ['Wizard', 'Chaos Magic or Dark Magic', 'Khorne has no sorcerers', 'May ride a Chaos Steed or a daemonic mount matching its Mark'],
