@@ -1252,7 +1252,8 @@ const units: UnitProfile[] = [
     isBSB: true,
     // p.113: its only permitted item is its god's War Standard (p.60 limits
     // those standards to it). They are not in the item data yet, so nothing is
-    // allowed. When they are added, this becomes
+    // allowed. Their cards came in the Reino del Caos box and are in no source
+    // here; OLD-85 tracks them. When they are added, this becomes
     // `magicItemSlots: 1` with `allowedMagicItems: [<its god's standard>]`.
     magicItemSlots: 0,
     allowedMagicItems: [],
