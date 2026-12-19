@@ -348,3 +348,39 @@ describe('Reino del Caos pp.113-117: daemonic Paladins and unit casting', () => 
     expect(unitOf('chaos', id).specialRules).toContain('Unit casts as a wizard (level by unit size: 1-5=L1, 6-10=L2, 11-15=L3, 16+=L4)')
   })
 })
+
+// Reino del Caos p.118: "Si el General es un Señor de la Guerra Hombre Bestia, el ejército puede
+// incluir cualquier número de unidades de Arpías. En los demás casos ... tan sólo ... una unidad".
+describe('Reino del Caos p.118: Harpy units', () => {
+  const chaos = getArmy('chaos')!
+  const entry = (unitId: string, extra: Partial<RosterEntry> = {}): RosterEntry => ({
+    id: `e-${unitId}-${extra.id ?? ''}`, unitId, size: 1, optionIds: [], magicItemIds: [], ...extra,
+  })
+  const harpies = (id: string) => entry('ch-harpies', { id, size: 5 })
+  const findings = (entries: RosterEntry[]) => {
+    const roster: Roster = { id: 'r', name: 'r', armyId: 'chaos', pointsLimit: 0, entries }
+    return validateRoster(roster, chaos, 'en').map((v) => v.rule)
+  }
+
+  it('one unit is fine under any General', () => {
+    expect(findings([entry('ch-lord', { isGeneral: true }), harpies('a')])).not.toContain('unit-max')
+  })
+
+  it('a second unit is over the limit unless a Beastman Warlord is the General', () => {
+    expect(findings([entry('ch-lord', { isGeneral: true }), harpies('a'), harpies('b')])).toContain('unit-max')
+    expect(findings([entry('ch-lord', { isGeneral: true }), entry('ch-beastlord'), harpies('a'), harpies('b')])).toContain('unit-max')
+  })
+
+  it.each(['ch-beastlord', 'ch-beast-chieftain', 'ch-beast-shaman', 'ch-khazrak', 'ch-gorthor'])(
+    'any number of units with %s as the General',
+    (general) => {
+      expect(findings([entry(general, { isGeneral: true }), harpies('a'), harpies('b'), harpies('c')])).not.toContain('unit-max')
+    },
+  )
+
+  it('the limit has a Spanish rule phrase', () => {
+    const tag = '0-1 unit, any number if the General is a Beastman Warlord'
+    expect(unitOf('chaos', 'ch-harpies').specialRules).toContain(tag)
+    expect(RULE_PHRASE_ES[tag]).toBeDefined()
+  })
+})

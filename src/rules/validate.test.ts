@@ -235,6 +235,18 @@ describe('validateRoster — unit availability (0-X) and size', () => {
     expect(rules(validateRoster(r, army))).toContain('unit-max')
   })
 
+  it('lifts the 0-X cap only while one of maxLiftedByGeneral is the General', () => {
+    const lifting: Army = {
+      ...army,
+      units: army.units.map((u) => (u.id === 'cannon' ? { ...u, maxLiftedByGeneral: ['hero'] } : u)),
+    }
+    const cannons = [entry({ unitId: 'cannon' }), entry({ unitId: 'cannon' })]
+    const heroLeads = roster(2000, [entry({ unitId: 'hero', isGeneral: true }), ...cannons])
+    const lordLeads = roster(2000, [entry({ unitId: 'lord', isGeneral: true }), entry({ unitId: 'hero' }), ...cannons])
+    expect(rules(validateRoster(heroLeads, lifting))).not.toContain('unit-max')
+    expect(rules(validateRoster(lordLeads, lifting))).toContain('unit-max')
+  })
+
   it('warns when a regiment is below its minimum size', () => {
     const r = roster(2000, [
       entry({ unitId: 'lord', isGeneral: true }),

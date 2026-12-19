@@ -209,3 +209,4 @@ verify it, then check it off and add notes. Keep entries terse. Newest notes at 
 - Iter (2026-12-19): OLD-83. Las Arpías y los Enjambres del Caos pasan a Monstruos (Grey Infernal, págs. 118-119) y forman unidades sin grupo de mando; en los Ogros Dragón, las armas a dos manos y el arma de mano adicional son excluyentes (pág. 119). 1492 tests, tsc limpio.
 - Iter (2026-12-19): docs. CITATIONS y AGENTS dicen solo lo comprobado sobre los APPROX de `research/`, la búsqueda de los Estandartes de Guerra y el lanzamiento de hechizos de los demonios de Nurgle.
 - Iter (2026-12-19): docs. AGENTS.md ya no sitúa `MAGIC_ITEM_ALLOWANCE` ni `RESTRICTED_CATEGORIES` en `types.ts`; están en `rules/magicItems.ts`.
+- Iter (2026-12-19): OLD-86. Arpías del Caos: 0-1 unidad, o cualquier número si el General es un Señor de la Guerra Hombre Bestia (pág. 118); campo nuevo `maxLiftedByGeneral`. 1519 tests, tsc limpio.

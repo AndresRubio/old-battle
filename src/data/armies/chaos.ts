@@ -1620,7 +1620,18 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 4, WS: 4, BS: 0, S: 4, T: 4, W: 2, I: 2, A: 1, Ld: 6 }),
     minSize: 5,
     noCommand: true,
-    specialRules: ['Flying', 'No champions, standards or musicians', 'Cannot be led by characters'],
+    // p.118: "Si el General es un Señor de la Guerra Hombre Bestia, el ejército puede incluir
+    // cualquier número de unidades de Arpías. En los demás casos ... tan sólo ... una unidad".
+    // The Beastman Warlords are the characters of p.106-107's "Señores de la Guerra Hombres
+    // Bestia" section (Caudillo, Shaman) and the two special characters printed as one.
+    max: 1,
+    maxLiftedByGeneral: ['ch-beastlord', 'ch-beast-chieftain', 'ch-beast-shaman', 'ch-khazrak', 'ch-gorthor'],
+    specialRules: [
+      'Flying',
+      'No champions, standards or musicians',
+      'Cannot be led by characters',
+      '0-1 unit, any number if the General is a Beastman Warlord',
+    ],
   },
   {
     // p.118: M15→6", WS3, BS1, S5, T4, W3, I1, A4, Ld7. 65 pts/model.

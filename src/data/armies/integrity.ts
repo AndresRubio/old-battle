@@ -282,6 +282,15 @@ export function assertArmyIntegrity(army: Army): Army {
 
   // Selection rules must reference real units.
   const unitIds = new Set(army.units.map((u) => u.id))
+  for (const u of army.units) {
+    if (!u.maxLiftedByGeneral) continue
+    if (u.max === undefined) fail(`${u.id}: maxLiftedByGeneral needs max`)
+    for (const id of u.maxLiftedByGeneral) {
+      const general = army.units.find((g) => g.id === id)
+      if (!general) fail(`${u.id}: maxLiftedByGeneral references unknown unit ${id}`)
+      else if (!general.isCharacter) fail(`${u.id}: maxLiftedByGeneral unit ${id} is not a character`)
+    }
+  }
   for (const cap of army.selectionRules?.ratioCaps ?? []) {
     if (!unitIds.has(cap.unitId)) fail(`ratioCap references unknown unit ${cap.unitId}`)
     for (const id of [...(cap.perUnit?.ids ?? []), ...(cap.sharedWith ?? [])]) {
