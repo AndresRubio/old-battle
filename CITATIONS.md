@@ -169,14 +169,19 @@ transcriptions sit in `source/`, which is git-ignored (the books are under copyr
 exist only on the maintainer's machine. An error found today is a transcription mistake to fix,
 and the book is the authority.
 
-A few values are still not from the page, each marked in the code where it sits:
+These values are known not to come from the page, and each is marked in the code where it sits.
+The list comes from searching the army files for "approx", "estimate", "representative" and
+"guess", so an unmarked guess would not show up in it:
 - Halflings: a handful of costs are cut off at the edge of the scan (`halflings.ts`, marked
   "approx.").
 - Units whose characteristics are random or change during the game (a Chaos special character
   under Eternal Damnation, the Norse Berserkers and Ulfjarls, the Orc & Goblin rats) show
   representative values, with the real rule in their tags.
-- The 44 `APPROX` flags in `research/` come from the app's first version, written from online
-  sources before the books were transcribed. The transcriptions replace them.
+- The 44 `APPROX` flags in `research/` (High Elves, Orcs & Goblins, Empire) are notes from the
+  app's first version, written from online sources before the books were transcribed. The app
+  does not read them. Six were compared with the army files on 2026-12-19 (Empire General and
+  Swordsmen, Orc Warboss, Black Orcs, Silver Helms, Phoenix Guard) and all six differ there; the
+  other 38 were not checked one by one.
 
 ### Special rules sourced from the army books (`source/`)
 - **Night Goblin Shaman** (`og-shaman-night-goblin`) — replaced the wrong 6th-edition-flavoured
@@ -1906,14 +1911,14 @@ A points audit of `chaos.ts` against *Reino del Caos* (Spanish, 1998), printed p
 - Beastman heavy armour. p.106 (Caudillo) and p.107 (Portaestandarte de Batalla Hombre Bestia): "Escudo (+1 punto), Armadura Ligera (+2 puntos), Armadura Pesada (+3 puntos)". `ch-beastlord`, `ch-beast-chieftain` and `ch-beast-battle-standard` lacked the heavy armour.
 - Juggernaut and Disc of Tzeentch profiles. p.83 "Juggernaut 18 3 0 5 5 3 2 2 10" (the same row on pp.113-114) and p.87 "Disco Volador 30 3 0 3 3 1 3 1 10". The code had `{M7 WS5 S5 T5 W3 I1 A3 Ld5}` and `{M9 WS0 S3 T3 W1 I3 A1 Ld5}`; now `{M7 WS3 S5 T5 W3 I2 A2 Ld10}` and `{M12 WS3 S3 T3 W1 I3 A1 Ld10}`.
 - Grey Infernal monsters, printed p.120 = PDF 122: Hipogrifo "20 5 0 6 5 5 6 3 8" (was S5 W6 I5), Mantícora "15 6 0 7 7 5 4 4 8" (was I5), Serpiente Alada "15 5 0 5 6 4 4 3 5" (was WS3 S4 T2 W3), Gran Dragón "15 7 0 7 7 8 7 8 8" (was T8). Points unchanged.
-- Daemonic Battle Standard Bearer magic items (all four entries). p.113: it may carry one magic standard, and it must be its god's War Standard. p.60 limits those four standards to these bearers. The entries had the hero allowance of two items from the whole pool. The War Standards are not in the item data yet, so `magicItemSlots: 0` and `allowedMagicItems: []` for now, which also greys every item out in the editor. When they are added, each entry gets one slot limited to its god's standard. Their cards came in the *Reino del Caos* box and are not in the scanned PDF, *Warhammer Magia* or 5th.whfb.app / 4th.whfb.app (checked 2026-12-19); OLD-85 tracks them until someone has the cards.
+- Daemonic Battle Standard Bearer magic items (all four entries). p.113: it may carry one magic standard, and it must be its god's War Standard. p.60 limits those four standards to these bearers. The entries had the hero allowance of two items from the whole pool. The War Standards are not in the item data yet, so `magicItemSlots: 0` and `allowedMagicItems: []` for now, which also greys every item out in the editor. When they are added, each entry gets one slot limited to its god's standard. Their cards came in the *Reino del Caos* box. On 2026-12-19 they were not found in the last pages of the scanned PDF (the scan has no searchable text, so the rest was not read), in *Warhammer Magia*, or in a search of 5th.whfb.app and 4th.whfb.app made by a helper agent. OLD-85 tracks them until someone has the cards.
 
 #### Chaos: daemonic Paladins and unit casting for the Nurgle daemons (OLD-84, 2026-12-19)
 From *Reino del Caos* (Spanish, 1998), the "Oficial" paragraph and the profile rows of each daemon regiment, printed pp.114-117.
 
 - Daemonic Paladins, missing until now. Profiles printed in each unit's table: Desangrador Paladín (p.114), Portador de Plaga Paladín (p.115) and Horror Rosa Paladín (p.116) "10 6 6 5 3 1 7 3 10", Diablilla Paladín (p.117) "10 7 6 5 3 1 7 4 10". Prices: 60, or 130 with the Compañía Infernal (p.114); 70, or 145 with the Jinetes de Plaga (p.115); 75 (p.116); 75, or 100 mounted (p.117). Each mounted price is the foot price plus the unit's own mount (Juggernaut 70, Bestia de Nurgle 75, Corcel de Slaanesh 25), so there is one entry per god with that mount as an option (`ch-bloodletter-champion`, `ch-plaguebearer-champion`, `ch-pink-horror-champion`, `ch-daemonette-champion`). They are champion-rank characters, since the Reglamento makes every Paladín a character, and "los Paladines Demoníacos no pueden poseer objetos mágicos", so `magicItemSlots: 0` and `allowedMagicItems: []`.
 - One officer per daemon unit. p.113: the Daemonic Battle Standard Bearer "sustituye al oficial habitual de la unidad, por lo que una unidad de Desangradores podría incluir a un Desangrador Portaestandarte de Batalla o a un Paladín Desangrador, pero no a ambos". A ratio cap per god counts the Paladin and that god's Standard Bearer together against the number of units of their type (the new `sharedWith` field of `ratioCaps`). Both now also need a unit of their type in the army, as p.113 requires of the Standard Bearer ("siempre debe estar al mando de una unidad del mismo tipo de Demonios").
-- Plaguebearers and Plague Riders cast as a unit. p.115: "Una unidad de Portadores de Plaga o Jinetes de Plaga tiene un nivel de magia y puede lanzar hechizos como un Hechicero", level by unit size, from the Nurgle deck. The two entries lacked it; they now carry the same tag as the Pink Horrors and Daemonettes and the Nurgle lore.
+- Plaguebearers and Plague Riders cast as a unit. p.115: "Una unidad de Portadores de Plaga o Jinetes de Plaga tiene un nivel de magia y puede lanzar hechizos como un Hechicero", level by unit size, from the Nurgle deck. The two entries lacked it; they now carry the same rule tag as the Pink Horrors and Daemonettes, plus the Nurgle lore. As with those two units, the engine does not work out the level from the unit size; the tag only shows the rule.
 
 ### Statlines verified against the 5th-edition bestiary
 The following monster statlines were corrected to match the authoritative 5th-edition bestiary

@@ -123,8 +123,8 @@ the heart of the app and is fully unit-tested; keep it pure (no React, no DOM, n
 - Army data is **transcribed from the Spanish 4th/5th-edition Games Workshop army books** (see the
   header comment in each `armies/*.ts` for the exact book/page citation). The **rules engine is
   exact**. The data follows the books, so a mismatch with the page is a transcription error to fix;
-  the few values not from the page (Halfling costs cut off in the scan, random characteristics) are
-  marked in the code. See "Army data" in `CITATIONS.md`.
+  the values known not to be from the page (Halfling costs cut off in the scan, random
+  characteristics) are marked in the code. See "Army data" in `CITATIONS.md`.
 - Points may be **fractional** (e.g. shield at 0.5/model) — don't assume integers.
 - `armies/integrity.ts` enforces the mechanical data-format invariants (unique ids, mount-option
   namespace collisions, dangling selection-rule references, leaked army-restricted items) at
