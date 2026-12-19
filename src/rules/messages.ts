@@ -116,6 +116,9 @@ const EXCLUSIVE_GROUP_LABEL: Record<string, { scope: 'model' | 'unit'; en: strin
   // OLD-76: the Chaos Hounds keeper takes a two-handed weapon, a halberd "o" an
   // additional hand weapon (Reino del Caos p.103).
   'officer-weapon': { scope: 'model', en: "one of the officer's extra weapons", es: 'una de las armas extra del oficial' },
+  // OLD-83: a Dragon Ogre takes a two-handed weapon "o" an additional hand weapon
+  // (Reino del Caos p.119).
+  weapon: { scope: 'model', en: 'one extra weapon', es: 'un arma extra' },
 }
 
 const MESSAGES: { [K in RuleId]: MessageBuilder<K> } = {

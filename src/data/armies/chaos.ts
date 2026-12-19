@@ -1612,7 +1612,10 @@ const units: UnitProfile[] = [
     id: 'ch-harpies',
     name: 'Harpies',
     nameEs: 'Arpías',
-    role: 'regiment',
+    // OLD-83: printed in the Grey Infernal section (p.118) among "los monstruos que forman
+    // regimientos", so a monster for composition that still forms a unit of 5 or more.
+    role: 'monster',
+    formsUnits: true,
     pointsPerModel: 15,
     statLine: statline({ M: 4, WS: 4, BS: 0, S: 4, T: 4, W: 2, I: 2, A: 1, Ld: 6 }),
     minSize: 5,
@@ -1649,7 +1652,13 @@ const units: UnitProfile[] = [
     // mágico". Still a Grey Infernal monster for composition.
     formsUnits: true,
     minSize: 1,
-    options: [TWO_HAND_2, ADD_HAND_WEAPON_1, LIGHT_ARMOUR_2],
+    // p.119: "Armas a Dos Manos (+2 punto por miniatura), o un arma de mano adicional
+    // (+1 punto por miniatura)", one or the other (OLD-83); light armour goes with either.
+    options: [
+      { ...TWO_HAND_2, exclusiveGroup: 'weapon' },
+      { ...ADD_HAND_WEAPON_1, exclusiveGroup: 'weapon' },
+      LIGHT_ARMOUR_2,
+    ],
     specialRules: [
       'Causes fear',
       'Scaly skin (5+ save)',
@@ -1664,7 +1673,10 @@ const units: UnitProfile[] = [
     id: 'ch-swarms',
     name: 'Swarms',
     nameEs: 'Enjambres',
-    role: 'regiment',
+    // OLD-83: printed in the Grey Infernal section (p.119) and named on p.118 among "los
+    // monstruos que forman regimientos": a monster for composition, a unit of 1+ bases.
+    role: 'monster',
+    formsUnits: true,
     pointsPerModel: 100,
     statLine: statline({ M: 6, WS: 3, BS: 0, S: 3, T: 2, W: 5, I: 1, A: 5, Ld: 10 }),
     minSize: 1,
