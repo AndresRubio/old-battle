@@ -103,10 +103,13 @@ export function validateRoster(roster: Roster, army: Army, lang: Lang = 'en'): R
     countByUnit.set(e.unitId, (countByUnit.get(e.unitId) ?? 0) + 1)
   }
 
-  // 0-X availability (report once per offending unit)
+  // 0-X availability (report once per offending unit). A cap some Generals lift
+  // does not apply while one of them leads the army.
+  const generalUnitIds = new Set(roster.entries.filter((e) => e.isGeneral).map((e) => e.unitId))
   for (const [unitId, count] of countByUnit) {
     const unit = findUnit(army, unitId)
-    if (unit && unit.max !== undefined && count > unit.max) {
+    const lifted = unit?.maxLiftedByGeneral?.some((id) => generalUnitIds.has(id)) ?? false
+    if (unit && unit.max !== undefined && !lifted && count > unit.max) {
       raise('warning', 'unit-max', { unit, count })
     }
   }

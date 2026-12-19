@@ -31,6 +31,8 @@ export const RULE_PHRASE_ES: Record<string, string> = {
   '0-1 choice': '0-1 opción',
   '0-1 regiment': '0-1 regimiento',
   '0-1 unit': '0-1 unidad',
+  '0-1 unit, any number if the General is a Beastman Warlord':
+    '0-1 unidad, cualquier número si el General es un Señor de la Guerra Hombre Bestia',
   '0-8': '0-8',
   '2 Chaos Dwarf crew': '2 sirvientes Enano del Caos',
   '2 Hobgoblin crew': '2 sirvientes Hobgoblin',

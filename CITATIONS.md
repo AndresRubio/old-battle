@@ -157,8 +157,21 @@ p.119 offers Dragon Ogres *"Armas a Dos Manos (+2 punto por miniatura), o un arm
 adicional (+1 punto por miniatura)"*. The two options now share the `weapon` exclusive group, so
 the Muster Check warns when both are bought; light armour goes with either.
 
-Not done: the Harpy cap (one unit, any number if the General is a Beastman Warlord, p.118) is not
-checked.
+The Harpy cap is checked since OLD-86 (below).
+
+#### Chaos: Harpy units (OLD-86, 2026-12-19)
+*Reino del Caos* printed p.118: *"Si el General es un Señor de la Guerra Hombre Bestia, el ejército
+puede incluir cualquier número de unidades de Arpías. En los demás casos el ejército tan sólo puede
+incluir una unidad de Arpías"*. `ch-harpies` had no limit. It is now `max: 1`, and the new
+`maxLiftedByGeneral` field lifts that cap while one of the listed characters is the General.
+p.106 uses "Señores de la Guerra Hombres Bestia" for the whole section of the list, and p.107
+calls the Shaman a Señor de la Guerra as well, so the listed characters are the Caudillo (Lord and
+Hero, `ch-beastlord`, `ch-beast-chieftain`), the Shaman (`ch-beast-shaman`), and the two special
+characters printed as Beastman Warlords, Khazrak and Gorthor. The Beastman Battle Standard Bearer
+is left out because it cannot be the General (p.107).
+
+Not done: p.107 also allows the Beastman Battle Standard Bearer *"sólo si el General es un Caudillo
+o Shaman Hombre Bestia"*. That condition is not checked.
 
 ## Army data (transcribed from the army books)
 Every army in `src/data/armies/` is transcribed from its own book: the 4th/5th-edition army

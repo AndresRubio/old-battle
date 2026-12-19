@@ -291,6 +291,14 @@ describe('assertArmyIntegrity', () => {
     ).toThrow(/ratioCap for a references unknown unit ghost/)
   })
 
+  it('throws on a maxLiftedByGeneral without max, or naming a missing or non-character unit', () => {
+    const lifted = (over: Partial<UnitProfile>) => army({ units: [unit({ id: 'a', ...over }), unit({ id: 'b', role: 'character', isCharacter: true })] })
+    expect(() => assertArmyIntegrity(lifted({ maxLiftedByGeneral: ['b'] }))).toThrow(/a: maxLiftedByGeneral needs max/)
+    expect(() => assertArmyIntegrity(lifted({ max: 1, maxLiftedByGeneral: ['ghost'] }))).toThrow(/references unknown unit ghost/)
+    expect(() => assertArmyIntegrity(lifted({ max: 1, maxLiftedByGeneral: ['a'] }))).toThrow(/unit a is not a character/)
+    expect(() => assertArmyIntegrity(lifted({ max: 1, maxLiftedByGeneral: ['b'] }))).not.toThrow()
+  })
+
   it('throws on a ratioCap that shares its slot and counts models', () => {
     expect(() =>
       assertArmyIntegrity(

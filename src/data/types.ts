@@ -398,6 +398,12 @@ export interface UnitProfile {
   isSpecialCharacter?: boolean
   /** 0-X availability: max number of entries of this unit allowed (undefined = unlimited). */
   max?: number
+  /**
+   * Character units whose entry, when it is the General, lifts `max` entirely
+   * (Reino del Caos p.118: one unit of Harpies, any number if the General is a
+   * Beastman Warlord). Needs `max` (integrity.ts).
+   */
+  maxLiftedByGeneral?: string[]
   /** When true, the regiment may NOT take a command group (e.g. Harpies). */
   noCommand?: boolean
   /**
