@@ -160,15 +160,23 @@ the Muster Check warns when both are bought; light armour goes with either.
 Not done: the Harpy cap (one unit, any number if the General is a Beastman Warlord, p.118) is not
 checked.
 
-## Army data (representative — see note)
-**Important honesty note:** exact 5th-edition army-book points values are **not freely available**
-in machine-readable form. The 4th/5th-edition *Warhammer Armies* books remain under copyright;
-Lexicanum returns HTTP 402; the rules-index sites host the core rules and a bestiary but not full
-faction lists. Accordingly, the unit rosters, statlines and points in `src/data/armies/` are
-**period-accurate, internally-consistent representative values** for the 4th/5th-edition books, with
-individual figures flagged `APPROX` in the research notes where the exact army-book number could not
-be confirmed. They are suitable for a faithful list-building experience and for exercising the
-(exact) rules engine, but should not be treated as the official points.
+## Army data (transcribed from the army books)
+Every army in `src/data/armies/` is transcribed from its own book: the 4th/5th-edition army
+books, Spanish except the Bretonnia, Lizardmen and Dogs of War editions, which are English, plus
+the Halflings and Norse articles. Each file's header names the book and pages, and the sections
+below record each value that was checked or corrected against the page. The scans and their page
+transcriptions sit in `source/`, which is git-ignored (the books are under copyright), so they
+exist only on the maintainer's machine. An error found today is a transcription mistake to fix,
+and the book is the authority.
+
+A few values are still not from the page, each marked in the code where it sits:
+- Halflings: a handful of costs are cut off at the edge of the scan (`halflings.ts`, marked
+  "approx.").
+- Units whose characteristics are random or change during the game (a Chaos special character
+  under Eternal Damnation, the Norse Berserkers and Ulfjarls, the Orc & Goblin rats) show
+  representative values, with the real rule in their tags.
+- The 44 `APPROX` flags in `research/` come from the app's first version, written from online
+  sources before the books were transcribed. The transcriptions replace them.
 
 ### Special rules sourced from the army books (`source/`)
 - **Night Goblin Shaman** (`og-shaman-night-goblin`) — replaced the wrong 6th-edition-flavoured
@@ -1912,15 +1920,10 @@ The following monster statlines were corrected to match the authoritative 5th-ed
 (per-unit pages under https://5th.whfb.app/unit/...): **Giant** (M6 WS3 BS3 S7 T6 W6 I3 A* Ld6),
 **Troll** (M6 WS3 BS1 S5 T4 W3 I1 A3 Ld4), **Treeman** (M6 WS8 BS3 S6 T7 W6 I2 A4 Ld9),
 **Ogre** (M6 WS3 BS2 S4 T5 W3 I3 A2 Ld7), **Great Eagle** (M2 WS7 BS0 S5 T4 W3 I5 A2 Ld8).
-Other monster/troop statlines remain representative where no bestiary page was available.
+This section dates from the first version (June 2026), before the army books were transcribed;
+the books now decide every statline and points value (see "Army data" above).
 
-**Points values:** exact 1996 army-book points are still not freely available online (checked
-Lexicanum [paywalled], the 5th-edition rules index [core rules + bestiary only, no points], and
-community PDF collections [cover pages only]). All points in `src/data/armies/` therefore remain
-period-accurate representative estimates. If you have the army books or a reliable transcription,
-the exact numbers can be dropped straight into the data files.
-
-Army sources consulted:
+Online sources used for the first version, before the transcriptions:
 - The Empire — https://whfb.lexicanum.com/wiki/Armies_of_the_Empire ;
   roster structure cross-ref https://6th.whfb.app/army/the-empire — see research/army-empire.md
 - Orcs & Goblins — https://5th.whfb.app/faq/orcs-and-goblins ;

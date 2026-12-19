@@ -91,10 +91,11 @@ npm run preview  # preview the production build
   export. Run with `npm test`.
 
 ## Data accuracy & disclaimer
-Army rosters, statlines and points are **period-accurate representative values** for the 4th/5th
-edition army books; exact army-book points are not freely available, so some figures are flagged
-`APPROX` in the `research/` notes. The **rules engine implements the exact 5th-edition composition
-system**. See [`CITATIONS.md`](CITATIONS.md).
+Army rosters, statlines and points are **transcribed from the 4th/5th-edition army books**; each
+army file's header names the book and pages (the scans themselves are not in the repository). A
+few values the scans cut off, and units whose characteristics are random, are marked in the code.
+The **rules engine implements the exact 5th-edition composition system**. See
+[`CITATIONS.md`](CITATIONS.md).
 
 Warhammer and all associated names are trademarks of Games Workshop. This is an unofficial,
 fan-made tool, not affiliated with or endorsed by Games Workshop.
