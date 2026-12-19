@@ -3769,6 +3769,67 @@ describe('Reino del Caos pp.118-119: Chaos Trolls and Dragon Ogres form units', 
   })
 })
 
+// OLD-83: Reino del Caos prints the Harpies (p.118) and the Swarms (p.119) in the Grey
+// Infernal section, among "los monstruos que forman regimientos", so they spend the
+// Monsters allowance as the Trolls and Dragon Ogres do. Neither may have a standard
+// bearer or a musician: "no pueden tener Paladines Regimentales, Portaestandartes o
+// Músicos" (Harpies), "nunca poseen Paladines regimentales, portaestandartes o músicos"
+// (Swarms).
+describe('OLD-83: Harpies and Swarms are Grey Infernal monsters that form units', () => {
+  const chaos = getArmy('chaos')!
+  const unit = (id: string) => chaos.units.find((u) => u.id === id)!
+  const entry = (unitId: string, size: number): RosterEntry => ({ id: `e-${unitId}`, unitId, size, optionIds: [], magicItemIds: [] })
+
+  it.each([
+    ['ch-harpies', 5, 15],
+    ['ch-swarms', 2, 100],
+  ])('%s: %d models count toward Monsters at %d each, not Regiments', (id, size, each) => {
+    expect(unit(id).role).toBe('monster')
+    expect(unit(id).formsUnits).toBe(true)
+    const e = entry(id, size)
+    expect(entryPoints(e, chaos)).toBe(size * each)
+    expect(pointsByRole([e], chaos).monster).toBe(size * each)
+    expect(pointsByRole([e], chaos).regiment).toBe(0)
+  })
+
+  it('keep their unit sizes and get no command group', () => {
+    expect(unit('ch-harpies').minSize).toBe(5) // "por lo menos 5 miniaturas"
+    expect(unit('ch-swarms').minSize).toBe(1) // "una o más peanas"
+    for (const id of ['ch-harpies', 'ch-swarms']) {
+      expect(unit(id).noCommand).toBe(true)
+      expect((unit(id).options ?? []).map((o) => o.id)).not.toContain('standard')
+    }
+  })
+})
+
+// OLD-83: Reino del Caos p.119 offers Dragon Ogres "Armas a Dos Manos (+2 punto por
+// miniatura), o un arma de mano adicional (+1 punto por miniatura)", one or the other,
+// and light armour on top of either.
+describe('OLD-83: a Dragon Ogre takes a two-handed weapon or an extra hand weapon, not both', () => {
+  const chaos = getArmy('chaos')!
+  const roster = (optionIds: string[]): Roster => ({
+    id: 'r', name: 'Dragon Ogres', armyId: 'chaos', pointsLimit: 3000,
+    entries: [{ id: 'ogres', unitId: 'ch-dragon-ogres', size: 3, optionIds, magicItemIds: [] }],
+  })
+  const clashes = (optionIds: string[], lang: 'en' | 'es' = 'en') =>
+    validateRoster(roster(optionIds), chaos, lang).filter((v) => v.rule === 'options-exclusive-group')
+
+  it('accepts either weapon with light armour', () => {
+    expect(clashes(['two-hand', 'light-armour'])).toEqual([])
+    expect(clashes(['add-hand-weapon', 'light-armour'])).toEqual([])
+  })
+
+  it('flags both weapons together, in both languages', () => {
+    const both = clashes(['two-hand', 'add-hand-weapon', 'light-armour'])
+    expect(both).toHaveLength(1)
+    expect(both[0].entryId).toBe('ogres')
+    expect(both[0].message).toBe('Dragon Ogres: a model may carry only one extra weapon (carries 2).')
+    expect(clashes(['two-hand', 'add-hand-weapon'], 'es')[0].message).toBe(
+      'Ogros Dragón: una miniatura sólo puede portar un arma extra (lleva 2).',
+    )
+  })
+})
+
 describe('OLD-76: Chaos Marauders, Marauder Horsemen and Chaos Hounds may take an officer', () => {
   // Reino del Caos printed p.104 (Bárbaros), p.105 (Jinetes Bárbaros) and
   // p.103 (Mastines), PDF 106 / 107 / 105, read at 160 dpi. Each officer is a

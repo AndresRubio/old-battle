@@ -139,11 +139,26 @@ toward Monsters, standing in for the Grey Infernal share. Dragon Ogres may carry
 entry keeps its old price.
 
 Not done: the pages' grouping rule (1-5 models must form one unit, 6-10 one or two, and so on) is
-not checked, and the Dragon Ogre page makes great weapons and an extra hand weapon alternatives
-("o"), which the options do not enforce. Harpies and Swarms are on the same list as regiments
-(`role: 'regiment'`), so they count toward Regiments, not Monsters; Chaos Spawn are still single
-models. Other armies' multi-base monsters (Swarms, Beasts of Nurgle, Flamers, Fiends) were left
-as they are until their own pages are checked.
+not checked. Chaos Spawn are still single models. Other armies' multi-base monsters (Swarms,
+Beasts of Nurgle, Flamers, Fiends) were left as they are until their own pages are checked. The
+Dragon Ogre weapons and the Harpies and Swarms were settled in OLD-83, below.
+
+### Harpies, Swarms and the Dragon Ogre weapons (OLD-83, 2026-12-19)
+Harpies (printed **p.118**) and Swarms (**p.119**) are printed in the Grey Infernal section, and
+p.118 names both among *"los monstruos que forman regimientos"*. They were `role: 'regiment'`, so
+they counted toward the Regiments minimum. They are now monsters with `formsUnits`, as the Trolls
+and Dragon Ogres are, and spend the Monsters share. The section decides the role, as it did for
+the Orc & Goblin Ogres and Giants (OLD-22, OLD-27), which went the other way. Their sizes stay:
+Harpies *"por lo menos 5 miniaturas"*, Swarms *"una o más peanas"*. Neither gets a command group:
+Harpies *"no pueden tener Paladines Regimentales, Portaestandartes o Músicos"*, Swarms *"nunca
+poseen Paladines regimentales, portaestandartes o músicos"*.
+
+p.119 offers Dragon Ogres *"Armas a Dos Manos (+2 punto por miniatura), o un arma de mano
+adicional (+1 punto por miniatura)"*. The two options now share the `weapon` exclusive group, so
+the Muster Check warns when both are bought; light armour goes with either.
+
+Not done: the Harpy cap (one unit, any number if the General is a Beastman Warlord, p.118) is not
+checked.
 
 ## Army data (representative — see note)
 **Important honesty note:** exact 5th-edition army-book points values are **not freely available**
