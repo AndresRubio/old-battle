@@ -627,6 +627,12 @@ export interface SelectionRules {
      */
     requiresOption?: string
     /**
+     * When true, a unit of `requiresAnyOf` must be the General, not just present
+     * (Reino del Caos p.107: the Beastman Battle Standard Bearer only "si el
+     * General es un Caudillo o Shaman Hombre Bestia"). Not with `requiresOption`.
+     */
+    requiresGeneral?: boolean
+    /**
      * Human-readable requirement for the warning message (e.g. "a Khorne
      * character"). Falls back to the joined names in `requiresAnyOf`.
      */

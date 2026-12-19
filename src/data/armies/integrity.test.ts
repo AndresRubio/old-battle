@@ -291,6 +291,18 @@ describe('assertArmyIntegrity', () => {
     ).toThrow(/ratioCap for a references unknown unit ghost/)
   })
 
+  it('throws on a dependency that sets both requiresGeneral and requiresOption', () => {
+    expect(() =>
+      assertArmyIntegrity(
+        army({
+          selectionRules: {
+            dependencies: [{ unitId: 'a', requiresAnyOf: ['b'], requiresGeneral: true, requiresOption: 'x', labelEn: 'D', labelEs: 'D' }],
+          },
+        }),
+      ),
+    ).toThrow(/sets both requiresGeneral and requiresOption/)
+  })
+
   it('throws on a maxLiftedByGeneral without max, or naming a missing or non-character unit', () => {
     const lifted = (over: Partial<UnitProfile>) => army({ units: [unit({ id: 'a', ...over }), unit({ id: 'b', role: 'character', isCharacter: true })] })
     expect(() => assertArmyIntegrity(lifted({ maxLiftedByGeneral: ['b'] }))).toThrow(/a: maxLiftedByGeneral needs max/)

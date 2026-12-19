@@ -384,3 +384,34 @@ describe('Reino del Caos p.118: Harpy units', () => {
     expect(RULE_PHRASE_ES[tag]).toBeDefined()
   })
 })
+
+// Reino del Caos p.107: "tan sólo puede incluirse un Portaestandarte de Batalla Hombre Bestia en el
+// ejército, y sólo si el General es un Caudillo o Shaman Hombre Bestia".
+describe('Reino del Caos p.107: Beastman Battle Standard Bearer needs a Beastman General', () => {
+  const chaos = getArmy('chaos')!
+  const entry = (unitId: string, extra: Partial<RosterEntry> = {}): RosterEntry => ({
+    id: `e-${unitId}`, unitId, size: 1, optionIds: [], magicItemIds: [], ...extra,
+  })
+  const findings = (entries: RosterEntry[]) => {
+    const roster: Roster = { id: 'r', name: 'r', armyId: 'chaos', pointsLimit: 0, entries }
+    return validateRoster(roster, chaos, 'es')
+  }
+  const bsb = entry('ch-beast-battle-standard')
+
+  it('warns under a Chaos Lord, even with a Beastman Chieftain in the army', () => {
+    const got = findings([entry('ch-lord', { isGeneral: true }), entry('ch-beast-chieftain'), bsb])
+    const warning = got.find((v) => v.rule === 'unit-requires')
+    expect(warning?.message).toMatch(/^Portaestandarte de Batalla Hombre Bestia: requiere un Caudillo o Shaman Hombre Bestia como General/)
+  })
+
+  it.each(['ch-beastlord', 'ch-beast-chieftain', 'ch-beast-shaman', 'ch-khazrak', 'ch-gorthor'])(
+    'is allowed with %s as the General',
+    (general) => {
+      const bsbWarnings = findings([entry(general, { isGeneral: true }), bsb]).filter(
+        (v) => v.rule === 'unit-requires' && v.message.startsWith('Portaestandarte de Batalla Hombre Bestia'),
+      )
+      expect(bsbWarnings).toEqual([])
+    },
+  )
+})
+

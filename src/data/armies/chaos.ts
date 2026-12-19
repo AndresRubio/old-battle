@@ -1933,6 +1933,16 @@ export const CHAOS: Army = {
         labelEn: 'Beastman Champion', labelEs: 'Paladín Hombre Bestia',
         requiresLabelEn: 'Gors, Ungors or Beastman-host Chaos Hounds', requiresLabelEs: 'Gors, Ungors o Mastines del Caos de los Hombres Bestia',
       },
+      // OLD-87, Reino del Caos p.107: "sólo si el General es un Caudillo o Shaman Hombre Bestia".
+      // Khazrak and Gorthor are the book's named Beastman Lords (Gorthor is a Shaman too).
+      {
+        unitId: 'ch-beast-battle-standard',
+        requiresAnyOf: ['ch-beastlord', 'ch-beast-chieftain', 'ch-beast-shaman', 'ch-khazrak', 'ch-gorthor'],
+        requiresGeneral: true,
+        labelEn: 'Beastman Battle Standard Bearer', labelEs: 'Portaestandarte de Batalla Hombre Bestia',
+        requiresLabelEn: 'a Beastman Chieftain or Shaman as the General',
+        requiresLabelEs: 'un Caudillo o Shaman Hombre Bestia como General',
+      },
       {
         unitId: 'ch-bestigor-champion', requiresAnyOf: ['ch-bestigors'],
         labelEn: 'Bestigor Champion', labelEs: 'Paladín Hombre Bestia de los Bestigors',

@@ -170,8 +170,13 @@ Hero, `ch-beastlord`, `ch-beast-chieftain`), the Shaman (`ch-beast-shaman`), and
 characters printed as Beastman Warlords, Khazrak and Gorthor. The Beastman Battle Standard Bearer
 is left out because it cannot be the General (p.107).
 
-Not done: p.107 also allows the Beastman Battle Standard Bearer *"sólo si el General es un Caudillo
-o Shaman Hombre Bestia"*. That condition is not checked.
+#### Chaos: Beastman Battle Standard Bearer needs a Beastman General (OLD-87, 2026-12-19)
+*Reino del Caos* printed p.107: *"tan sólo puede incluirse un Portaestandarte de Batalla Hombre
+Bestia en el ejército, y sólo si el General es un Caudillo o Shaman Hombre Bestia"*. The 0-1 was
+already enforced; any General was accepted. `ch-beast-battle-standard` now has a dependency with
+the new `requiresGeneral` flag, which is met only when one of the listed characters is the
+General: the Caudillo (`ch-beastlord`, `ch-beast-chieftain`), the Shaman (`ch-beast-shaman`), and
+Khazrak and Gorthor, the book's named Beastman Lords (Gorthor is a Shaman too).
 
 ## Army data (transcribed from the army books)
 Every army in `src/data/armies/` is transcribed from its own book: the 4th/5th-edition army
