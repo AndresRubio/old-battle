@@ -48,7 +48,7 @@ export const MAGIC_ITEM_ALLOWANCE: Record<CharacterRank, number> = {
 }
 
 /** Categories restricted to at most ONE per character in 5th ed. */
-export const RESTRICTED_CATEGORIES: ReadonlySet<MagicItemCategory> = new Set([
+const RESTRICTED_CATEGORIES: ReadonlySet<MagicItemCategory> = new Set([
   'weapon',
   'armour',
   'shield',

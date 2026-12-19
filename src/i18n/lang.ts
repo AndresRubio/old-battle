@@ -56,7 +56,7 @@ export const fixedExtraName = (x: FixedExtra, lang: Lang): string =>
   lang === 'es' ? x.nameEs ?? x.name : x.name
 
 // --- Bilingual labels ---
-export const ROLE_LABEL: Record<Lang, Record<UnitRole, string>> = {
+const ROLE_LABEL: Record<Lang, Record<UnitRole, string>> = {
   en: {
     character: 'Characters',
     regiment: 'Regiments',
@@ -72,9 +72,6 @@ export const ROLE_LABEL: Record<Lang, Record<UnitRole, string>> = {
     chariot: 'Carros',
   },
 }
-
-/** Display order for unit groups in the picker. */
-export const ROLE_ORDER: UnitRole[] = ['character', 'regiment', 'warmachine', 'monster', 'chariot']
 
 /**
  * Stat-column headers. The KEY (M/WS/BS/…) is always the StatLine property used
@@ -434,7 +431,7 @@ export const wizardLevelLabel = (optionId: string, lang: Lang): string =>
   `${lang === 'es' ? 'Nivel' : 'Level'} ${wizardLevelOf(optionId) ?? ''}`
 
 /** Resolve an option's localized description (e.g. Marks of Chaos). */
-export const optionDesc = (
+const optionDesc = (
   opt: { description?: string; descEs?: string },
   lang: Lang,
 ): string | undefined => (lang === 'es' ? opt.descEs ?? opt.description : opt.description)

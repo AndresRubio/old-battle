@@ -48,7 +48,7 @@ export function optionPointsPerModel(unit: UnitProfile, optionIds: string[]): nu
  * current selection — base points plus the per-model equipment bought. For a
  * chariot this is the whole equipped chariot. The basis for `timesModelCost`.
  */
-export function equippedModelCost(unit: UnitProfile, optionIds: string[]): number {
+function equippedModelCost(unit: UnitProfile, optionIds: string[]): number {
   return unit.pointsPerModel + optionPointsPerModel(unit, optionIds)
 }
 
@@ -161,7 +161,7 @@ export function mountPoints(unit: UnitProfile, mountId: string | undefined): num
  * The mount's current crew count: its base crew plus one per selected
  * `addsCrewman` option — the basis for `perCrewman` option costs.
  */
-export function mountCrewCount(mount: MountOption, optionIds: string[]): number {
+function mountCrewCount(mount: MountOption, optionIds: string[]): number {
   return crewCount(mount, optionIds)
 }
 
@@ -170,7 +170,7 @@ export function mountCrewCount(mount: MountOption, optionIds: string[]): number 
  * `mountCrewCount`, so a chariot bought as its own entry and the same chariot
  * ridden as a character mount price identically for the same crew and kit.
  */
-export function unitCrewCount(unit: UnitProfile, optionIds: string[]): number {
+function unitCrewCount(unit: UnitProfile, optionIds: string[]): number {
   return crewCount(unit, optionIds)
 }
 
