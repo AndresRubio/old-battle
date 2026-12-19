@@ -580,6 +580,12 @@ export interface SelectionRules {
     labelEs: string
     /** When true, sum entry sizes (models) instead of counting entries. */
     countModels?: boolean
+    /**
+     * Other units that fill the same slot, so their entries count toward the
+     * capped quantity too. A Daemonic Battle Standard Bearer replaces his unit's
+     * Paladin (Reino del Caos p.113: "pero no a ambos"). Not with `countModels`.
+     */
+    sharedWith?: string[]
     /** Adds floor(pointsLimit / perPoints) to the limit. Inactive when pointsLimit === 0. */
     perPoints?: number
     /** Adds multiplier × (qualifying entry count) to the limit. */
