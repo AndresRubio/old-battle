@@ -429,6 +429,20 @@ export interface UnitProfile {
    * Normally derived from `specialRules` by `withMagicStandards` in armies/index.
    */
   magicStandard?: boolean
+  /**
+   * Which Chaos gods' standards (a `MagicItem` with `godMark`) this unit or
+   * Battle Standard Bearer may carry; absent means none (Reino del Caos p.60:
+   * only "si lo permite la lista de ejército"). Validated as
+   * `god-standard-not-allowed` (warning). See GodStandardAccess.
+   */
+  godStandards?: GodStandardAccess
+  /**
+   * The Mark of Chaos a character always bears, as the option id of that Mark
+   * (`'mark-khorne'`…): a greater daemon or a named character of one god. He
+   * counts as bearing it wherever the rules ask for that Mark. Characters only;
+   * a daemon unit's god is in its `godStandards`.
+   */
+  godMark?: string
   specialRules?: string[]
   options?: EquipmentOption[]
   /** Rideable mounts the character may take (mutually exclusive — one at most). */
@@ -560,7 +574,22 @@ export interface MagicItem {
    * most one 'helm' (one of each is allowed). See FAQ v2.20 §19.5.
    */
   exclusiveGroup?: 'crown' | 'helm'
+  /**
+   * A Chaos god's standard (Reino del Caos p.60): the option id of that god's
+   * Mark (`'mark-khorne'`…). Who may carry it is the carrier's `godStandards`.
+   */
+  godMark?: string
 }
+
+/**
+ * Who may carry a Chaos god's standard (Reino del Caos p.60):
+ * - `'warlord'`: the standard of the god whose Mark the General bears ("el
+ *   estandarte mágico del dios de su Señor de la Guerra").
+ * - `'any'`: any of them (Beastmen and Minotaurs, "favorecidos por cualquiera
+ *   de los cuatro Dioses del Caos").
+ * - `{ mark }`: only that god's (a daemon unit, "un estandarte de su propio dios").
+ */
+export type GodStandardAccess = 'warlord' | 'any' | { mark: string }
 
 export interface SelectionRules {
   /**

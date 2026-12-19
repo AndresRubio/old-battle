@@ -66,6 +66,13 @@ export interface RuleParams {
   'magic-standard-not-allowed': { unit: UnitProfile }
   'magic-standard-no-bearer': { unit: UnitProfile }
   'magic-standard-invalid-item': { unit: UnitProfile; item?: MagicItem; itemId: string }
+  /** OLD-88: a Chaos god's standard on a carrier whose list (`godStandards`) does not grant it. */
+  'god-standard-not-allowed': {
+    unit: UnitProfile
+    item: MagicItem
+    access: 'none' | 'warlord' | 'own-god'
+    mark?: EquipmentOption
+  }
   'options-exclusive-group': { unit: UnitProfile; group: string; count: number }
   'mount-options-stale': { unit: UnitProfile; mount: MountOption; options: EquipmentOption[] }
   'option-requires-mount': { unit: UnitProfile; option: EquipmentOption }
@@ -240,6 +247,23 @@ const MESSAGES: { [K in RuleId]: MessageBuilder<K> } = {
     return lang === 'es'
       ? `${un(p, lang)}: "${itemNm}" no es un estandarte mágico válido para esta unidad.`
       : `${un(p, lang)}: "${itemNm}" is not a valid magic standard for this unit.`
+  },
+  'god-standard-not-allowed': (p, lang) => {
+    const item = magicItemName(p.item, lang)
+    const mark = p.mark ? optionText(p.mark.name, lang) : p.item.godMark ?? ''
+    if (p.access === 'warlord') {
+      return lang === 'es'
+        ? `${un(p, lang)}: ${item} sólo puede llevarse si el General tiene la ${mark}.`
+        : `${un(p, lang)}: ${item} may only be carried if the General bears the ${mark}.`
+    }
+    if (p.access === 'own-god') {
+      return lang === 'es'
+        ? `${un(p, lang)}: sólo puede llevar el estandarte de su propio dios; ${item} es de otro dios.`
+        : `${un(p, lang)}: may only carry its own god's standard; ${item} belongs to another god.`
+    }
+    return lang === 'es'
+      ? `${un(p, lang)}: su lista de ejército no le permite llevar ${item}, un estandarte de los Dioses del Caos.`
+      : `${un(p, lang)}: its army list does not allow ${item}, a Chaos god's standard.`
   },
   'options-exclusive-group': (p, lang) => {
     // Each exclusive option group needs a label AND a scope: a Mark of Chaos is

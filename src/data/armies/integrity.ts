@@ -64,6 +64,13 @@ export function assertArmyIntegrity(army: Army): Army {
   if (dupItems.length) fail(`duplicate magic-item ids: ${dupItems.join(', ')}`)
 
   const itemIds = new Set(army.magicItems.map((i) => i.id))
+  // OLD-88: the Mark a god's standard or a fixed-god profile names must be an option of the army.
+  const markIds = new Set(army.units.flatMap((u) => (u.options ?? []).map((o) => o.id)))
+  for (const i of army.magicItems) {
+    if (!i.godMark) continue
+    if (i.category !== 'banner') fail(`${i.id}: godMark on a ${i.category}, only banners are gods' standards`)
+    if (!markIds.has(i.godMark)) fail(`${i.id}: ${i.godMark} is no option id in this army`)
+  }
   for (const u of army.units) {
     if (u.pointsPerModel < 0) fail(`${u.id}: negative pointsPerModel`)
 
@@ -72,6 +79,12 @@ export function assertArmyIntegrity(army: Army): Army {
     if (u.bsbPoints !== undefined) {
       if (!u.canBeBSB || u.isBSB) fail(`${u.id}: bsbPoints needs canBeBSB and no isBSB`)
       if (u.bsbPoints < 0) fail(`${u.id}: negative bsbPoints`)
+    }
+
+    // OLD-88: a fixed Mark belongs to a character, and every god Mark names a Mark option.
+    if (u.godMark && !u.isCharacter) fail(`${u.id}: godMark is for characters (a daemon unit's god is in godStandards)`)
+    for (const mark of [u.godMark, typeof u.godStandards === 'object' ? u.godStandards.mark : undefined]) {
+      if (mark && !markIds.has(mark)) fail(`${u.id}: ${mark} is no option id in this army`)
     }
 
     // OLD-73: a free BSB banner only means something on a character who can be the BSB.

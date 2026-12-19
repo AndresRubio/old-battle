@@ -642,3 +642,31 @@ describe('assertArmyIntegrity — page requirements and option profiles (OLD-71)
     expect(assertArmyIntegrity(withUnit(u))).toBeTruthy()
   })
 })
+
+// OLD-88: the Chaos gods' standards and the Marks they name.
+describe("assertArmyIntegrity: gods' standards", () => {
+  const MARK: EquipmentOption = { id: 'mark-x', name: 'Mark of X', pointsPerModel: 10 }
+  const lord = unit({ id: 'lord', role: 'character', isCharacter: true, options: [MARK] })
+  const banner = { id: 'mi-x', name: 'X Banner', category: 'banner' as const, points: 50, godMark: 'mark-x' }
+  const withData = (units: UnitProfile[], items = [banner]) => army({ units: [lord, ...units], magicItems: items })
+
+  it('accepts a god standard, a fixed-god character and a daemon unit that name a real Mark', () => {
+    const daemon = unit({ id: 'd', godStandards: { mark: 'mark-x' } })
+    const greater = unit({ id: 'g', role: 'character', isCharacter: true, godMark: 'mark-x' })
+    expect(assertArmyIntegrity(withData([daemon, greater]))).toBeTruthy()
+  })
+  it('throws when godMark sits on an item that is not a banner', () => {
+    expect(() => assertArmyIntegrity(withData([], [{ ...banner, category: 'weapon' }]))).toThrow(/mi-x: godMark on a weapon/)
+  })
+  it("throws when an item's godMark is no option of the army", () => {
+    expect(() => assertArmyIntegrity(withData([], [{ ...banner, godMark: 'mark-y' }]))).toThrow(/mi-x: mark-y is no option id/)
+  })
+  it('throws when godMark sits on a unit that is not a character', () => {
+    expect(() => assertArmyIntegrity(withData([unit({ id: 'r', godMark: 'mark-x' })]))).toThrow(/r: godMark is for characters/)
+  })
+  it("throws when a unit's godMark or godStandards names no option of the army", () => {
+    const greater = unit({ id: 'g', role: 'character', isCharacter: true, godMark: 'mark-y' })
+    expect(() => assertArmyIntegrity(withData([greater]))).toThrow(/g: mark-y is no option id/)
+    expect(() => assertArmyIntegrity(withData([unit({ id: 'd', godStandards: { mark: 'mark-y' } })]))).toThrow(/d: mark-y is no option id/)
+  })
+})
