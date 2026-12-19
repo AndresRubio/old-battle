@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Army, EquipmentOption, MagicItem, RosterEntry, StatLine, StatNotes } from '../data/types'
 import { MAGIC_LORES, getLore, type MagicLore, type Spell } from '../data/lores'
 import { carriedMagicItems, companionCarriedItems, countedOptionCount, effectiveStatLine, entryPoints, findUnit, mountOptionCost, unitOptionCost, unmetRequirement } from '../rules/points'
-import { isMagicItemAllowed, magicItemAllowance, usedMagicItemSlots } from '../rules/magicItems'
+import { canCarryMagicBanner, isMagicItemAllowed, magicItemAllowance, usedMagicItemSlots } from '../rules/magicItems'
 import {
   companionMountProfile,
   eligibleMagicStandards,
@@ -205,12 +205,21 @@ export function EntryRow({ entry, army, actions, canMoveUp, canMoveDown }: Props
         </div>
       )
     }
-    // OLD-69: an item this character's page does not allow is greyed out like a
-    // special one. A saved roster that already picked it keeps it tickable so
-    // the user can drop it; the Muster Check explains why.
-    if (!forCompanion && !isMagicItemAllowed(unit, item.id) && !entry.magicItemIds.includes(item.id)) {
+    // An item this holder may not carry is greyed out like a special one: one
+    // the character's page does not allow (OLD-69), or a magic banner on anyone
+    // but the Battle Standard Bearer (FAQ v2.20 §23.2). A saved roster that
+    // already picked it keeps it tickable so the user can drop it; the Muster
+    // Check explains why.
+    const picked = (forCompanion ? companionIds : entry.magicItemIds).includes(item.id)
+    const bannerBlocked = item.category === 'banner' && !(forCompanion ? companion?.isBSB : canCarryMagicBanner(entry, unit))
+    const pageBlocked = !forCompanion && !isMagicItemAllowed(unit, item.id)
+    if ((pageBlocked || bannerBlocked) && !picked) {
       return (
-        <div key={item.id} className="mi-item mi-item-not-allowed" title={t('itemNotForCharacter', lang)}>
+        <div
+          key={item.id}
+          className="mi-item mi-item-not-allowed"
+          title={t(pageBlocked ? 'itemNotForCharacter' : 'bannerBsbOnly', lang)}
+        >
           <span className="mi-checkbox-spacer" aria-hidden="true" />
           {info}
         </div>
@@ -220,7 +229,7 @@ export function EntryRow({ entry, army, actions, canMoveUp, canMoveDown }: Props
       <label key={item.id} className="mi-item">
         <input
           type="checkbox"
-          checked={(forCompanion ? companionIds : entry.magicItemIds).includes(item.id)}
+          checked={picked}
           onChange={() => (forCompanion ? actions.toggleCompanionMagicItem(item.id) : actions.toggleMagicItem(item.id))}
         />
         {info}

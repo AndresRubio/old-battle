@@ -212,3 +212,4 @@ verify it, then check it off and add notes. Keep entries terse. Newest notes at 
 - Iter (2026-12-19): OLD-86. Arpías del Caos: 0-1 unidad, o cualquier número si el General es un Señor de la Guerra Hombre Bestia (pág. 118); campo nuevo `maxLiftedByGeneral`. 1519 tests, tsc limpio.
 - Iter (2026-12-19): OLD-87. El Portaestandarte de Batalla Hombre Bestia solo se admite si el General es un Caudillo o Shaman Hombre Bestia (pág. 107); opción nueva `requiresGeneral` en las dependencias. 1527 tests, tsc limpio.
 - Iter (2026-12-19): Hechicero del Caos: la Marca de Nurgle, Slaanesh o Tzeentch ya no suma puntos, va incluida en su coste (págs. 56 y 101). 1531 tests, tsc limpio.
+- Iter (2026-12-19): el selector de objetos mágicos deja en gris los estandartes mágicos salvo para el Portaestandarte de Batalla (FAQ v2.20 §23.2); antes solo avisaba la Revista de Tropas. 1537 tests, tsc limpio.
