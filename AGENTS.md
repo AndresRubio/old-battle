@@ -41,8 +41,8 @@ the heart of the app and is fully unit-tested; keep it pure (no React, no DOM, n
 
 - **`src/data/`** — the domain.
   - `types.ts` — all domain types (`Army`, `UnitProfile`, `Roster`, `RosterEntry`, `RuleViolation`,
-    `MagicItem`) **plus** the rule constants: `MAGIC_ITEM_ALLOWANCE`, `RESTRICTED_CATEGORIES`,
-    `STANDARD_5E_COMPOSITION`. Read this first — everything else builds on it.
+    `MagicItem`) **plus** the composition constant `STANDARD_5E_COMPOSITION` (the magic-item
+    constants live in `rules/magicItems.ts`). Read this first: everything else builds on it.
   - `armies/*.ts` — one file per army (16 total: Empire, Orcs & Goblins, High Elves, Dwarfs,
     Bretonnia, Wood/Dark Elves, Skaven, Undead, Vampire Counts, Chaos, Chaos Dwarfs, Lizardmen,
     Dogs of War, Halflings, Norse). Each exports a single `Army` constant.
