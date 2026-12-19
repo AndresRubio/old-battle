@@ -323,6 +323,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'ch-battle-standard',
+    godStandards: 'warlord',
     name: 'Chaos Battle Standard Bearer',
     nameEs: 'Portaestandarte de Batalla del Caos',
     role: 'character',
@@ -409,6 +410,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'ch-beast-battle-standard',
+    godStandards: 'any',
     name: 'Beastman Battle Standard Bearer',
     nameEs: 'Portaestandarte de Batalla Hombre Bestia',
     role: 'character',
@@ -465,6 +467,7 @@ const units: UnitProfile[] = [
     // 570 pts total. Mounted on Hound of Khorne (daemonic mount).
     // Cavalry movement = mount's M = 8.
     id: 'ch-arbaal',
+    godMark: 'mark-khorne',
     name: 'Arbaal the Invincible',
     nameEs: 'Arbaal el Invencible',
     role: 'character',
@@ -491,6 +494,7 @@ const units: UnitProfile[] = [
   {
     // Paladines del Caos p.26: M20→8", A5(6 with Many Arms reward)
     id: 'ch-dechala',
+    godMark: 'mark-slaanesh',
     name: 'Dechala, the Denied One',
     nameEs: 'Dechala, la Renegada',
     role: 'character',
@@ -540,6 +544,7 @@ const units: UnitProfile[] = [
   {
     // Paladines del Caos p.18: M10→4". 248 pts. Cannot be the General.
     id: 'ch-aekold',
+    godMark: 'mark-tzeentch',
     name: 'Aekold Helbrass',
     nameEs: 'Aekold Helbrass',
     role: 'character',
@@ -596,6 +601,7 @@ const units: UnitProfile[] = [
     // Paladines del Caos p.24: M10→4". 340 pts. Mark of Nurgle raises T 5→6.
     // Can be the General only if the host is all Chaos Barbarians.
     id: 'ch-valnir',
+    godMark: 'mark-nurgle',
     name: 'Valnir the Reaper',
     nameEs: 'Valnir el Segador',
     role: 'character',
@@ -620,6 +626,7 @@ const units: UnitProfile[] = [
     // "Egrimm monta sobre el Dragón Baudros" (M15→6", +625): he always rides
     // it, so the mount is required (owner decision, 2026-12-18).
     id: 'ch-egrimm',
+    godMark: 'mark-tzeentch',
     name: 'Egrimm van Horstmann',
     nameEs: 'Egrimm van Horstmann',
     role: 'character',
@@ -679,6 +686,7 @@ const units: UnitProfile[] = [
   {
     // Paladines del Caos p.36: Greater Daemon of Tzeentch. M20→8". 855 pts.
     id: 'ch-amon-chakai',
+    godMark: 'mark-tzeentch',
     name: "Amon 'Chakai, Lord of Change",
     nameEs: "Amon 'Chakai, Señor de la Transformación",
     role: 'character',
@@ -701,6 +709,7 @@ const units: UnitProfile[] = [
   {
     // Paladines del Caos p.40: Daemon Prince of Slaanesh. M15→6". 570 pts.
     id: 'ch-azazel',
+    godMark: 'mark-slaanesh',
     name: 'Azazel, Prince of Damnation',
     nameEs: 'Azazel, Príncipe de la Condenación',
     role: 'character',
@@ -787,6 +796,7 @@ const units: UnitProfile[] = [
   // ----- Warriors of Chaos host (Reino del Caos pp.103-104) -----
   {
     id: 'ch-warriors',
+    godStandards: 'warlord',
     name: 'Chaos Warriors',
     nameEs: 'Guerreros del Caos',
     role: 'regiment',
@@ -803,6 +813,7 @@ const units: UnitProfile[] = [
     // Cavalry: use mount M. Corcel del Caos M20cm → 8".
     // +14pts/model Chaos Armour (p.103). 66 pts base.
     id: 'ch-knights',
+    godStandards: 'warlord',
     name: 'Chaos Knights',
     nameEs: 'Caballeros del Caos',
     role: 'regiment',
@@ -827,6 +838,7 @@ const units: UnitProfile[] = [
   // with Archaon (dependencies).
   {
     id: 'ch-swords-of-chaos-warriors',
+    godStandards: 'warlord',
     name: 'Swords of Chaos (Chaos Warriors)',
     nameEs: 'Espadas del Caos (Guerreros del Caos)',
     role: 'regiment',
@@ -844,6 +856,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'ch-swords-of-chaos-knights',
+    godStandards: 'warlord',
     name: 'Swords of Chaos (Chaos Knights)',
     nameEs: 'Espadas del Caos (Caballeros del Caos)',
     role: 'regiment',
@@ -863,6 +876,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'ch-marauders',
+    godStandards: 'warlord',
     name: 'Chaos Marauders',
     nameEs: 'Bárbaros del Caos',
     role: 'regiment',
@@ -891,6 +905,7 @@ const units: UnitProfile[] = [
     // and Shields +2/model — no cavalry lance. Fast cavalry per Reglamento
     // p.23 needs a save no better than 5+, so shields (4+) take it away.
     id: 'ch-marauder-horsemen',
+    godStandards: 'warlord',
     name: 'Marauder Horsemen',
     nameEs: 'Jinetes Bárbaros del Caos',
     role: 'regiment',
@@ -969,6 +984,7 @@ const units: UnitProfile[] = [
   // ----- Beastman host (Reino del Caos pp.108-110) -----
   {
     id: 'ch-gors',
+    godStandards: 'any',
     name: 'Gor Beastmen',
     nameEs: 'Gors Hombres Bestia',
     role: 'regiment',
@@ -991,6 +1007,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'ch-bestigors',
+    godStandards: 'any',
     name: 'Bestigors',
     nameEs: 'Bestigors',
     role: 'regiment',
@@ -1008,6 +1025,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'ch-minotaurs',
+    godStandards: 'any',
     name: 'Minotaurs',
     nameEs: 'Minotauros',
     role: 'regiment',
@@ -1127,6 +1145,7 @@ const units: UnitProfile[] = [
   {
     // p.112: M15→6", WS10, BS10, S8, T7, W10, I8, A10, Ld10. 750 pts.
     id: 'ch-bloodthirster',
+    godMark: 'mark-khorne',
     name: 'Bloodthirster',
     nameEs: 'Devorador de Almas de Khorne',
     role: 'monster',
@@ -1147,6 +1166,7 @@ const units: UnitProfile[] = [
   {
     // p.112: M20→8", WS9, BS10, S7, T7, W7, I10, A6, Ld10. 525 pts.
     id: 'ch-lord-of-change',
+    godMark: 'mark-tzeentch',
     name: 'Lord of Change',
     nameEs: 'Señor de la Transformación de Tzeentch',
     role: 'monster',
@@ -1169,6 +1189,7 @@ const units: UnitProfile[] = [
   {
     // p.112: M10→4", WS7, BS7, S7, T8, W10, I4, A7, Ld10. 525 pts.
     id: 'ch-great-unclean-one',
+    godMark: 'mark-nurgle',
     name: 'Great Unclean One',
     nameEs: 'Gran Inmundicia de Nurgle',
     role: 'monster',
@@ -1188,6 +1209,7 @@ const units: UnitProfile[] = [
   {
     // p.112: M15→6", WS9, BS10, S7, T7, W8, I7, A6, Ld10. 525 pts.
     id: 'ch-keeper-of-secrets',
+    godMark: 'mark-slaanesh',
     name: 'Keeper of Secrets',
     nameEs: 'Guardián de los Secretos de Slaanesh',
     role: 'monster',
@@ -1353,6 +1375,7 @@ const units: UnitProfile[] = [
   {
     // p.114: M10→4", WS5, BS5, S4, T3, W1, I6, A2, Ld10. 20 pts/model.
     id: 'ch-bloodletters',
+    godStandards: { mark: 'mark-khorne' },
     name: 'Bloodletters of Khorne',
     nameEs: 'Desangradores de Khorne',
     role: 'regiment',
@@ -1365,6 +1388,7 @@ const units: UnitProfile[] = [
     // p.114: Juggernaut M18→7". Bloodletter on Juggernaut 90 pts/model (20+70).
     // Cavalry M = mount M = 7.
     id: 'ch-bloodletters-juggernaut',
+    godStandards: { mark: 'mark-khorne' },
     name: 'Bloodletters on Juggernauts',
     nameEs: 'Compañía Infernal de Khorne',
     role: 'regiment',
@@ -1404,6 +1428,7 @@ const units: UnitProfile[] = [
   {
     // p.115: M10→4", WS5, BS5, S4, T3, W1, I6, A2, Ld10. 30 pts/model.
     id: 'ch-plaguebearers',
+    godStandards: { mark: 'mark-nurgle' },
     // p.115: "Una unidad de Portadores de Plaga o Jinetes de Plaga tiene un nivel de magia
     // y puede lanzar hechizos como un Hechicero", from the Nurgle deck.
     lores: ['nurgle'],
@@ -1428,6 +1453,7 @@ const units: UnitProfile[] = [
     // Nurgle (+75 puntos por miniatura)", the Plague Riders: 30 + 75 = 105 per model,
     // no minimum size, standard bearer and musician "135 puntos" each.
     id: 'ch-plague-riders',
+    godStandards: { mark: 'mark-nurgle' },
     lores: ['nurgle'], // p.115, as the Plaguebearers
     name: 'Plague Riders of Nurgle',
     nameEs: 'Jinetes de Plaga de Nurgle',
@@ -1493,6 +1519,7 @@ const units: UnitProfile[] = [
   {
     // p.116: M10→4", WS5, BS5, S4, T3, W1, I6, A2, Ld10. 35 pts/model.
     id: 'ch-pink-horrors',
+    godStandards: { mark: 'mark-tzeentch' },
     lores: ['tzeentch'],
     name: 'Pink Horrors of Tzeentch',
     nameEs: 'Horrores Rosa de Tzeentch',
@@ -1532,6 +1559,7 @@ const units: UnitProfile[] = [
     // p.117: Diablilla M10→4", WS6, BS5, S4, T3, W1, I6, A3, Ld10. 35 pts/model.
     // Steed of Slaanesh (Corcel de Slaanesh) M30→12", +25 pts/model.
     id: 'ch-daemonettes',
+    godStandards: { mark: 'mark-slaanesh' },
     lores: ['slaanesh'],
     name: 'Daemonettes of Slaanesh',
     nameEs: 'Diablillas de Slaanesh',
@@ -1554,6 +1582,7 @@ const units: UnitProfile[] = [
     // with no minimum size. Its own entry because the mounted standard bearer and
     // musician cost "95 puntos", a price that does not follow from the model's.
     id: 'ch-mounted-daemonettes',
+    godStandards: { mark: 'mark-slaanesh' },
     lores: ['slaanesh'],
     name: 'Mounted Daemonettes of Slaanesh',
     nameEs: 'Diablillas montadas de Slaanesh',
@@ -1839,10 +1868,12 @@ const units: UnitProfile[] = [
 // character of that SAME god — either a fixed-god character (greater daemon / special character)
 // or a generic Chaos character bearing that god's Mark (a selectable option). The generic
 // ch-daemon-bsb (one merged entry for all four gods) is intentionally NOT a satisfier.
-const KHORNE_CHARS = ['ch-bloodthirster', 'ch-arbaal']
-const TZEENTCH_CHARS = ['ch-lord-of-change', 'ch-amon-chakai', 'ch-aekold', 'ch-egrimm']
-const NURGLE_CHARS = ['ch-great-unclean-one', 'ch-valnir']
-const SLAANESH_CHARS = ['ch-keeper-of-secrets', 'ch-azazel', 'ch-dechala']
+// The fixed-god characters are the ones whose profile carries that `godMark`.
+const charactersOf = (mark: string): string[] => units.filter((u) => u.godMark === mark).map((u) => u.id)
+const KHORNE_CHARS = charactersOf('mark-khorne')
+const TZEENTCH_CHARS = charactersOf('mark-tzeentch')
+const NURGLE_CHARS = charactersOf('mark-nurgle')
+const SLAANESH_CHARS = charactersOf('mark-slaanesh')
 
 const KHORNE = { mark: 'mark-khorne', gods: KHORNE_CHARS, reqEn: 'a Khorne character (champion rank or higher)', reqEs: 'un personaje de Khorne (rango paladín o superior)' }
 const TZEENTCH = { mark: 'mark-tzeentch', gods: TZEENTCH_CHARS, reqEn: 'a Tzeentch character (champion rank or higher)', reqEs: 'un personaje de Tzeentch (rango paladín o superior)' }

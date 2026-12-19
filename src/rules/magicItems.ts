@@ -295,3 +295,57 @@ export function armyItemUniquenessFindings(entries: RosterEntry[], army: Army): 
   }
   return findings
 }
+
+/**
+ * The Chaos gods' standards (OLD-88, Reino del Caos p.60). A unit or Battle
+ * Standard Bearer may carry one only "si lo permite la lista de ejército", as
+ * its `godStandards` declares: the god of the General's Mark ("el Señor de la
+ * Guerra que esté al mando de la horda posee la Marca del Caos apropiada"),
+ * any god (Beastmen and Minotaurs), or its own god (daemon units). The General
+ * bears a Mark he bought as an option or the `godMark` of his profile.
+ */
+export function godStandardFindings(entries: RosterEntry[], army: Army): Finding[] {
+  const generalMarks = new Set<string>()
+  for (const e of entries) {
+    if (!e.isGeneral) continue
+    e.optionIds.forEach((id) => generalMarks.add(id))
+    const mark = findUnit(army, e.unitId)?.godMark
+    if (mark) generalMarks.add(mark)
+  }
+  const findings: Finding[] = []
+  for (const e of entries) {
+    const unit = findUnit(army, e.unitId)
+    if (!unit) continue
+    // A banner the carrier may not hold at all already has its own warning
+    // (magic-standard-not-allowed, magic-items-banner-bsb): only legal banners are checked.
+    const standard = e.magicStandardId && unit.magicStandard ? findMagicItem(army, e.magicStandardId) : undefined
+    const characterBanners = e.isBSB || unit.isBSB ? carriedMagicItems(e, unit, army).map((c) => c.item) : []
+    const banners = [...characterBanners, ...(standard ? [standard] : [])]
+    for (const item of banners) {
+      const mark = item.godMark
+      if (!mark) continue
+      const access = unit.godStandards
+      const allowed =
+        access === 'any' ||
+        (access === 'warlord' && generalMarks.has(mark)) ||
+        (typeof access === 'object' && access.mark === mark)
+      if (allowed) continue
+      findings.push({
+        severity: 'warning',
+        rule: 'god-standard-not-allowed',
+        params: {
+          unit,
+          item,
+          access: access === undefined ? 'none' : access === 'warlord' ? 'warlord' : 'own-god',
+          mark: markOption(army, mark),
+        },
+        entryId: e.id,
+      })
+    }
+  }
+  return findings
+}
+
+/** The Mark option a god's standard names, for the message (any profile that offers it). */
+const markOption = (army: Army, markId: string) =>
+  army.units.flatMap((u) => u.options ?? []).find((o) => o.id === markId)

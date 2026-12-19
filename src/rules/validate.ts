@@ -1,7 +1,7 @@
 import type { Army, EquipmentOption, Roster, RuleViolation } from '../data/types'
 import { findMagicItem, findUnit, isOptionBought, rosterTotalPoints, unmetRequirement } from './points'
 import { summarize } from './summary'
-import { companionMagicItemFindings, entryMagicItemFindings, armyItemUniquenessFindings } from './magicItems'
+import { companionMagicItemFindings, entryMagicItemFindings, armyItemUniquenessFindings, godStandardFindings } from './magicItems'
 import { STANDARD_BEARER_ID } from '../data/unitOptions'
 import { isValidMagicStandard, magicStandardNeedsBearer } from './entryView'
 import { toViolation, type Finding, type RuleId, type RuleParams } from './messages'
@@ -344,6 +344,11 @@ export function validateRoster(roster: Roster, army: Army, lang: Lang = 'en'): R
 
   // --- Magic-item uniqueness across the whole army ------------------------
   for (const finding of armyItemUniquenessFindings(roster.entries, army)) {
+    violations.push(toViolation(finding, lang))
+  }
+
+  // --- Chaos gods' standards (OLD-88) --------------------------------------
+  for (const finding of godStandardFindings(roster.entries, army)) {
     violations.push(toViolation(finding, lang))
   }
 
