@@ -284,6 +284,19 @@ describe('assertArmyIntegrity', () => {
         army({ selectionRules: { unitGroupCaps: [{ ids: ['ghost'], max: 1, labelEn: 'C', labelEs: 'C' }] } }),
       ),
     ).toThrow(/unitGroupCap "C" references unknown unit ghost/)
+    expect(() =>
+      assertArmyIntegrity(
+        army({ selectionRules: { ratioCaps: [{ unitId: 'a', sharedWith: ['ghost'], labelEn: 'G', labelEs: 'G' }] } }),
+      ),
+    ).toThrow(/ratioCap for a references unknown unit ghost/)
+  })
+
+  it('throws on a ratioCap that shares its slot and counts models', () => {
+    expect(() =>
+      assertArmyIntegrity(
+        army({ selectionRules: { ratioCaps: [{ unitId: 'a', sharedWith: ['a'], countModels: true, labelEn: 'G', labelEs: 'G' }] } }),
+      ),
+    ).toThrow(/sets both sharedWith and countModels/)
   })
 })
 
