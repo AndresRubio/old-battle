@@ -167,6 +167,7 @@ export function Editor({ rosterId, store, onBack }: Props) {
       {showAdd && (
         <AddUnitDialog
           army={army}
+          entries={roster.entries}
           onAdd={(unit) => {
             onAdd(unit)
             setShowAdd(false)

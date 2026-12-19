@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import type { Army, UnitProfile } from '../data/types'
+import type { Army, RosterEntry, UnitProfile } from '../data/types'
 import { listedUnitPoints } from '../rules/points'
+import { effectiveMax } from '../rules/availability'
 import { hasUnitSize } from '../data/unitSize'
 import {
   useLang,
@@ -15,13 +16,15 @@ import {
 
 interface Props {
   army: Army
+  /** The roster's entries, for limits that depend on the list (who is the General). */
+  entries: RosterEntry[]
   onAdd: (unit: UnitProfile) => void
   onClose: () => void
 }
 
 /** Modal panel that adds units, organised by category tabs (classic army-builder style).
  *  A search box filters across ALL categories so you don't have to browse tab by tab. */
-export function AddUnitDialog({ army, onAdd, onClose }: Props) {
+export function AddUnitDialog({ army, entries, onAdd, onClose }: Props) {
   const [lang] = useLang()
   // Categories that actually have units, in display order.
   const tabs = GROUP_ORDER.filter((g) => army.units.some((u) => unitGroup(u) === g))
@@ -85,7 +88,7 @@ export function AddUnitDialog({ army, onAdd, onClose }: Props) {
                   {hasUnitSize(u) ? `${u.pointsPerModel}${t('perModel', lang)}` : `${listedUnitPoints(u, army)} ${t('pts', lang)}`}
                 </span>
                 {searching && <span className="picker-unit-group">{GROUP_LABEL[lang][unitGroup(u)]}</span>}
-                {u.max !== undefined && <span className="picker-unit-limit">0-{u.max}</span>}
+                {effectiveMax(u, entries) !== undefined && <span className="picker-unit-limit">0-{effectiveMax(u, entries)}</span>}
               </button>
             ))}
           </div>
