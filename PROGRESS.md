@@ -213,3 +213,4 @@ verify it, then check it off and add notes. Keep entries terse. Newest notes at 
 - Iter (2026-12-19): OLD-87. El Portaestandarte de Batalla Hombre Bestia solo se admite si el General es un Caudillo o Shaman Hombre Bestia (pág. 107); opción nueva `requiresGeneral` en las dependencias. 1527 tests, tsc limpio.
 - Iter (2026-12-19): Hechicero del Caos: la Marca de Nurgle, Slaanesh o Tzeentch ya no suma puntos, va incluida en su coste (págs. 56 y 101). 1531 tests, tsc limpio.
 - Iter (2026-12-19): OLD-88. Estandartes de los dioses del Caos: solo bajo un General con la Marca de ese dios, cualquiera para Hombres Bestia y Minotauros, el propio para los Demonios, ninguno para carros y Ogros Dragón (pág. 60); campos nuevos `godMark` y `godStandards`. 1553 tests, tsc limpio.
+- Iter (2026-12-19): el ⓘ de cada hechizo va pegado a su nombre, como en objetos y opciones; el valor de lanzamiento queda a la derecha. 1531 tests, tsc limpio.

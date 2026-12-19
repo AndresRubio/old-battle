@@ -482,21 +482,23 @@ export function EntryRow({ entry, army, actions, canMoveUp, canMoveDown }: Props
                   <ul className="spell-rows">
                     {selectedLore.spells.map((spell, i) => (
                       <li key={i} className="spell-row">
-                        <span className="spell-name">{spellName(spell, lang)}</span>
+                        <span className="spell-name-wrap">
+                          <span className="spell-name">{spellName(spell, lang)}</span>
+                          <button
+                            type="button"
+                            className="mi-info"
+                            onClick={() => setActiveSpell({ spell, loreName: loreName(selectedLore, lang) })}
+                            title={lang === 'es' ? 'Ver hechizo' : 'View spell'}
+                            aria-label={lang === 'es' ? 'Ver hechizo' : 'View spell'}
+                          >
+                            ⓘ
+                          </button>
+                        </span>
                         {spell.castingValue != null && (
                           <span className="spell-cv" title={lang === 'es' ? 'Valor de lanzamiento' : 'Casting value'}>
                             {spell.castingValue}
                           </span>
                         )}
-                        <button
-                          type="button"
-                          className="mi-info"
-                          onClick={() => setActiveSpell({ spell, loreName: loreName(selectedLore, lang) })}
-                          title={lang === 'es' ? 'Ver hechizo' : 'View spell'}
-                          aria-label={lang === 'es' ? 'Ver hechizo' : 'View spell'}
-                        >
-                          ⓘ
-                        </button>
                       </li>
                     ))}
                   </ul>
