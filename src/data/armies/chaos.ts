@@ -1989,8 +1989,8 @@ export const CHAOS: Army = {
         requiresAnyOf: ['ch-beastlord', 'ch-beast-chieftain', 'ch-beast-shaman', 'ch-khazrak', 'ch-gorthor'],
         requiresGeneral: true,
         labelEn: 'Beastman Battle Standard Bearer', labelEs: 'Portaestandarte de Batalla Hombre Bestia',
-        requiresLabelEn: 'a Beastman Chieftain or Shaman as the General',
-        requiresLabelEs: 'un Caudillo o Shaman Hombre Bestia como General',
+        requiresLabelEn: 'a Beastman Chieftain or Shaman',
+        requiresLabelEs: 'un Caudillo o Shaman Hombre Bestia',
       },
       {
         unitId: 'ch-bestigor-champion', requiresAnyOf: ['ch-bestigors'],

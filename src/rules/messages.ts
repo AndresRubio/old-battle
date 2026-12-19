@@ -49,6 +49,8 @@ export interface RuleParams {
     labelEs: string
     requiresLabelEn?: string
     requiresLabelEs?: string
+    /** The prerequisite must be the General (`requiresGeneral`), not just present. */
+    asGeneral?: boolean
     /** Fallback when no explicit requires-label: the prerequisite units (or raw ids). */
     fallbackUnits: (UnitProfile | string)[]
   }
@@ -186,6 +188,9 @@ const MESSAGES: { [K in RuleId]: MessageBuilder<K> } = {
     const reqText =
       explicit ??
       p.fallbackUnits.map((u) => (typeof u === 'string' ? u : unitName(u, lang))).join(' / ')
+    if (p.asGeneral) {
+      return lang === 'es' ? `${p.labelEs}: el General debe ser ${reqText}.` : `${p.labelEn}: the General must be ${reqText}.`
+    }
     return lang === 'es'
       ? `${p.labelEs}: requiere ${reqText} en el ejército.`
       : `${p.labelEn}: requires ${reqText} in the army.`

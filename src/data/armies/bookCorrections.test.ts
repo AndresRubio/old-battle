@@ -401,7 +401,7 @@ describe('Reino del Caos p.107: Beastman Battle Standard Bearer needs a Beastman
   it('warns under a Chaos Lord, even with a Beastman Chieftain in the army', () => {
     const got = findings([entry('ch-lord', { isGeneral: true }), entry('ch-beast-chieftain'), bsb])
     const warning = got.find((v) => v.rule === 'unit-requires')
-    expect(warning?.message).toMatch(/^Portaestandarte de Batalla Hombre Bestia: requiere un Caudillo o Shaman Hombre Bestia como General/)
+    expect(warning?.message).toBe('Portaestandarte de Batalla Hombre Bestia: el General debe ser un Caudillo o Shaman Hombre Bestia.')
   })
 
   it.each(['ch-beastlord', 'ch-beast-chieftain', 'ch-beast-shaman', 'ch-khazrak', 'ch-gorthor'])(
