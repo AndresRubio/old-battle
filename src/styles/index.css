@@ -969,7 +969,14 @@ h1, h2, h3 {
   align-items: center;
   gap: 0.5rem;
 }
-.spell-name { flex: 1; min-width: 0; }
+/* The ⓘ sits right after the spell's name, as on magic items and options. */
+.spell-name-wrap {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+}
 .spell-cv {
   font-variant-numeric: tabular-nums;
   color: var(--ink-faint);
