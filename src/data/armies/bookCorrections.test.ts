@@ -278,3 +278,73 @@ describe('OLD-77 Chaos prices', () => {
     },
   )
 })
+
+describe('Reino del Caos pp.113-117: daemonic Paladins and unit casting', () => {
+  const chaos = getArmy('chaos')!
+  const entry = (unitId: string, extra: Partial<RosterEntry> = {}): RosterEntry => ({
+    id: `e-${unitId}-${extra.id ?? ''}`, unitId, size: 1, optionIds: [], magicItemIds: [], ...extra,
+  })
+  const findings = (entries: RosterEntry[]) => {
+    const roster: Roster = { id: 'r', name: 'r', armyId: 'chaos', pointsLimit: 0, entries }
+    return validateRoster(roster, chaos, 'en').map((v) => v.rule)
+  }
+  const regiment = (unitId: string, id = '') => entry(unitId, { id, size: 5 })
+
+  // The foot price, and the mounted unit's price as foot + the unit's mount.
+  it.each([
+    ['ch-bloodletter-champion', 60, 'mount-juggernaut', 130],
+    ['ch-plaguebearer-champion', 70, 'mount-beast-of-nurgle', 145],
+    ['ch-daemonette-champion', 75, 'mount-steed-of-slaanesh', 100],
+  ])('%s costs %d on foot and %d mounted', (id, foot, mountId, mounted) => {
+    expect(entryPoints(entry(id), chaos)).toBe(foot)
+    expect(entryPoints(entry(id, { mountId }), chaos)).toBe(mounted)
+  })
+
+  it('the Pink Horror Champion costs 75 and has no mount', () => {
+    expect(entryPoints(entry('ch-pink-horror-champion'), chaos)).toBe(75)
+    expect(unitOf('chaos', 'ch-pink-horror-champion').mounts).toBeUndefined()
+  })
+
+  it.each([
+    ['ch-bloodletter-champion', line(4, 6, 6, 5, 3, 1, 7, 3, 10)],
+    ['ch-plaguebearer-champion', line(4, 6, 6, 5, 3, 1, 7, 3, 10)],
+    ['ch-pink-horror-champion', line(4, 6, 6, 5, 3, 1, 7, 3, 10)],
+    ['ch-daemonette-champion', line(4, 7, 6, 5, 3, 1, 7, 4, 10)],
+  ])('%s prints the book profile, is a champion and carries no magic items', (id, stats) => {
+    const u = unitOf('chaos', id)
+    expect(u.statLine).toEqual(stats)
+    expect(u.characterRank).toBe('champion')
+    expect(u.magicItemSlots).toBe(0)
+    expect(u.allowedMagicItems).toEqual([])
+  })
+
+  it('a Paladin needs a unit of his daemon type', () => {
+    expect(findings([entry('ch-lord'), entry('ch-bloodletter-champion')])).toContain('unit-requires')
+    expect(findings([entry('ch-bloodthirster'), regiment('ch-bloodletters'), entry('ch-bloodletter-champion')])).not.toContain('unit-requires')
+    expect(findings([entry('ch-bloodthirster'), regiment('ch-bloodletters-juggernaut'), entry('ch-bloodletter-champion')])).not.toContain('unit-requires')
+  })
+
+  it('a Daemonic Battle Standard Bearer needs a unit of his daemon type', () => {
+    expect(findings([entry('ch-keeper-of-secrets'), entry('ch-daemon-bsb-slaanesh')])).toContain('unit-requires')
+    expect(findings([entry('ch-keeper-of-secrets'), regiment('ch-mounted-daemonettes'), entry('ch-daemon-bsb-slaanesh')])).not.toContain('unit-requires')
+  })
+
+  // p.113: "una unidad de Desangradores podría incluir a un Desangrador Portaestandarte de
+  // Batalla o a un Paladín Desangrador, pero no a ambos".
+  it('one officer per unit: a Paladin or the Battle Standard Bearer, not both', () => {
+    const god = entry('ch-bloodthirster')
+    const one = regiment('ch-bloodletters', 'a')
+    const two = regiment('ch-bloodletters', 'b')
+    expect(findings([god, one, entry('ch-bloodletter-champion')])).not.toContain('unit-ratio-max')
+    expect(findings([god, one, entry('ch-daemon-bsb')])).not.toContain('unit-ratio-max')
+    expect(findings([god, one, entry('ch-bloodletter-champion'), entry('ch-daemon-bsb')])).toContain('unit-ratio-max')
+    expect(findings([god, one, two, entry('ch-bloodletter-champion'), entry('ch-daemon-bsb')])).not.toContain('unit-ratio-max')
+    expect(findings([god, one, two, entry('ch-bloodletter-champion', { id: '1' }), entry('ch-bloodletter-champion', { id: '2' }), entry('ch-daemon-bsb')])).toContain('unit-ratio-max')
+  })
+
+  // p.115: "Una unidad de Portadores de Plaga o Jinetes de Plaga tiene un nivel de magia".
+  it.each(['ch-plaguebearers', 'ch-plague-riders'])('%s casts from the Nurgle deck as a unit', (id) => {
+    expect(unitOf('chaos', id).lores).toEqual(['nurgle'])
+    expect(unitOf('chaos', id).specialRules).toContain('Unit casts as a wizard (level by unit size: 1-5=L1, 6-10=L2, 11-15=L3, 16+=L4)')
+  })
+})

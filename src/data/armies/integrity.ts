@@ -284,9 +284,10 @@ export function assertArmyIntegrity(army: Army): Army {
   const unitIds = new Set(army.units.map((u) => u.id))
   for (const cap of army.selectionRules?.ratioCaps ?? []) {
     if (!unitIds.has(cap.unitId)) fail(`ratioCap references unknown unit ${cap.unitId}`)
-    for (const id of cap.perUnit?.ids ?? []) {
+    for (const id of [...(cap.perUnit?.ids ?? []), ...(cap.sharedWith ?? [])]) {
       if (!unitIds.has(id)) fail(`ratioCap for ${cap.unitId} references unknown unit ${id}`)
     }
+    if (cap.sharedWith?.length && cap.countModels) fail(`ratioCap for ${cap.unitId} sets both sharedWith and countModels`)
   }
   for (const group of army.selectionRules?.unitGroupCaps ?? []) {
     for (const id of group.ids) {

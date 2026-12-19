@@ -129,10 +129,11 @@ export function validateRoster(roster: Roster, army: Army, lang: Lang = 'en'): R
   // other qualifying entries (or their models, when countModels is set on either
   // side). See army.selectionRules.ratioCaps.
   for (const cap of army.selectionRules?.ratioCaps ?? []) {
-    // Capped quantity: summed models (entry sizes) when countModels, else entry count.
+    // Capped quantity: summed models (entry sizes) when countModels, else entry
+    // count, including the units that share its slot.
     const count = cap.countModels
       ? roster.entries.filter((e) => e.unitId === cap.unitId).reduce((s, e) => s + e.size, 0)
-      : (countByUnit.get(cap.unitId) ?? 0)
+      : [cap.unitId, ...(cap.sharedWith ?? [])].reduce((s, id) => s + (countByUnit.get(id) ?? 0), 0)
     if (count === 0) continue
 
     const pointsTermActive = cap.perPoints !== undefined && limit > 0

@@ -1269,6 +1269,67 @@ const units: UnitProfile[] = [
     ],
   })),
 
+  // ----- Daemonic Paladins (Reino del Caos pp.114-117, "Oficial") -----
+  // Each daemon regiment "puede estar al mando de un Paladín", a champion and so a
+  // character (Reglamento: "Un regimiento puede incluir un único personaje Paladín").
+  // "Los Paladines Demoníacos no pueden poseer objetos mágicos." The mounted unit's
+  // Paladin costs the foot price plus the unit's mount: Compañía Infernal 130 = 60 +
+  // Juggernaut 70, Jinete de Plaga 145 = 70 + Bestia 75, mounted Diablilla 100 = 75 +
+  // Corcel 25. So one entry per god with that mount as an option. A ratioCap below
+  // allows one per unit he may lead, shared with the Daemonic Battle Standard Bearer,
+  // who "sustituye al oficial habitual de la unidad" (p.113).
+  ...([
+    {
+      id: 'ch-bloodletter-champion', god: 'Khorne', points: 60,
+      name: 'Bloodletter Champion', nameEs: 'Desangrador Paladín',
+      stats: { WS: 6, BS: 6, S: 5, T: 3, W: 1, I: 7, A: 3, Ld: 10 }, save: true,
+      leadsEn: 'Leads a unit of Bloodletters or the Bloodletters on Juggernauts',
+      mounts: [JUGGERNAUT],
+    },
+    {
+      id: 'ch-plaguebearer-champion', god: 'Nurgle', points: 70,
+      name: 'Plaguebearer Champion', nameEs: 'Portador de Plaga Paladín',
+      stats: { WS: 6, BS: 6, S: 5, T: 3, W: 1, I: 7, A: 3, Ld: 10 }, save: true,
+      leadsEn: 'Leads a unit of Plaguebearers or the Plague Riders',
+      mounts: [BEAST_OF_NURGLE],
+    },
+    {
+      id: 'ch-pink-horror-champion', god: 'Tzeentch', points: 75,
+      name: 'Pink Horror Champion', nameEs: 'Horror Rosa Paladín',
+      stats: { WS: 6, BS: 6, S: 5, T: 3, W: 1, I: 7, A: 3, Ld: 10 }, save: false,
+      leadsEn: 'Leads a unit of Pink Horrors',
+      mounts: [],
+    },
+    {
+      id: 'ch-daemonette-champion', god: 'Slaanesh', points: 75,
+      name: 'Daemonette Champion', nameEs: 'Diablilla Paladín',
+      stats: { WS: 7, BS: 6, S: 5, T: 3, W: 1, I: 7, A: 4, Ld: 10 }, save: true,
+      leadsEn: 'Leads a unit of Daemonettes or the Mounted Daemonettes',
+      // p.117: 100 mounted, so the Steed at the regiment's +25 (the BSB's row prints +15).
+      mounts: [{ ...STEED_OF_SLAANESH, points: 25 }],
+    },
+  ] as const).map((c): UnitProfile => ({
+    id: c.id,
+    name: c.name,
+    nameEs: c.nameEs,
+    role: 'character',
+    pointsPerModel: c.points,
+    statLine: statline({ M: 4, ...c.stats }),
+    isCharacter: true,
+    characterRank: 'champion',
+    magicItemSlots: 0,
+    allowedMagicItems: [],
+    ...(c.mounts.length ? { mounts: [...c.mounts] } : {}),
+    specialRules: [
+      `Daemon of ${c.god}`,
+      c.save ? 'Daemonic (4+ aura save)' : 'No daemonic aura save',
+      'Causes fear',
+      c.leadsEn,
+      ...(c.mounts.length ? ['Must ride its god\'s steed if its unit does'] : []),
+      'Cannot hold magic items (Daemonic champions cannot hold magic items)',
+    ],
+  })),
+
   // ----- Daemon units -----
   {
     // p.114: M10→4", WS5, BS5, S4, T3, W1, I6, A2, Ld10. 20 pts/model.
@@ -1324,6 +1385,9 @@ const units: UnitProfile[] = [
   {
     // p.115: M10→4", WS5, BS5, S4, T3, W1, I6, A2, Ld10. 30 pts/model.
     id: 'ch-plaguebearers',
+    // p.115: "Una unidad de Portadores de Plaga o Jinetes de Plaga tiene un nivel de magia
+    // y puede lanzar hechizos como un Hechicero", from the Nurgle deck.
+    lores: ['nurgle'],
     name: 'Plaguebearers of Nurgle',
     nameEs: 'Portadores de Plaga de Nurgle',
     role: 'regiment',
@@ -1336,6 +1400,7 @@ const units: UnitProfile[] = [
       'Causes fear',
       'Plague Sword (slays mortals on 4+)',
       'Cloud of Flies (-1 to hit them)',
+      'Unit casts as a wizard (level by unit size: 1-5=L1, 6-10=L2, 11-15=L3, 16+=L4)',
       'May carry a magic standard',
     ],
   },
@@ -1344,6 +1409,7 @@ const units: UnitProfile[] = [
     // Nurgle (+75 puntos por miniatura)", the Plague Riders: 30 + 75 = 105 per model,
     // no minimum size, standard bearer and musician "135 puntos" each.
     id: 'ch-plague-riders',
+    lores: ['nurgle'], // p.115, as the Plaguebearers
     name: 'Plague Riders of Nurgle',
     nameEs: 'Jinetes de Plaga de Nurgle',
     role: 'regiment',
@@ -1359,6 +1425,7 @@ const units: UnitProfile[] = [
       'Causes fear',
       'Plague Sword (slays mortals on 4+)',
       'Mounted on Beasts of Nurgle',
+      'Unit casts as a wizard (level by unit size: 1-5=L1, 6-10=L2, 11-15=L3, 16+=L4)',
       'No minimum unit size',
       '0-1 unit',
       'May carry a magic standard',
@@ -1759,6 +1826,40 @@ const DAEMON_DEPS = [
   { unitId: 'ch-fiends-of-slaanesh', g: SLAANESH, labelEn: 'Fiends of Slaanesh', labelEs: 'Diablos de Slaanesh' },
 ]
 
+// Reino del Caos pp.113-117: each daemon regiment may have one officer, its Paladin
+// or the Daemonic Battle Standard Bearer of its god, "pero no a ambos" (p.113). Both
+// must lead a unit of their own daemon type.
+const DAEMON_OFFICERS = [
+  {
+    champion: 'ch-bloodletter-champion', bsb: 'ch-daemon-bsb', units: ['ch-bloodletters', 'ch-bloodletters-juggernaut'],
+    labelEn: 'Bloodletter Champion or Daemonic Battle Standard Bearer', labelEs: 'Desangrador Paladín o Portaestandarte de Batalla Demoníaco',
+    championEn: 'Bloodletter Champion', championEs: 'Desangrador Paladín',
+    bsbEn: 'Daemonic Battle Standard Bearer (Bloodletter)', bsbEs: 'Portaestandarte de Batalla Demoníaco (Desangrador)',
+    unitsEn: 'Bloodletters or Bloodletters on Juggernauts', unitsEs: 'Desangradores o Compañía Infernal',
+  },
+  {
+    champion: 'ch-plaguebearer-champion', bsb: 'ch-daemon-bsb-nurgle', units: ['ch-plaguebearers', 'ch-plague-riders'],
+    labelEn: 'Plaguebearer Champion or Daemonic Battle Standard Bearer', labelEs: 'Portador de Plaga Paladín o Portaestandarte de Batalla Demoníaco',
+    championEn: 'Plaguebearer Champion', championEs: 'Portador de Plaga Paladín',
+    bsbEn: 'Daemonic Battle Standard Bearer (Plaguebearer)', bsbEs: 'Portaestandarte de Batalla Demoníaco (Portador de Plaga)',
+    unitsEn: 'Plaguebearers or Plague Riders', unitsEs: 'Portadores de Plaga o Jinetes de Plaga',
+  },
+  {
+    champion: 'ch-pink-horror-champion', bsb: 'ch-daemon-bsb-tzeentch', units: ['ch-pink-horrors'],
+    labelEn: 'Pink Horror Champion or Daemonic Battle Standard Bearer', labelEs: 'Horror Rosa Paladín o Portaestandarte de Batalla Demoníaco',
+    championEn: 'Pink Horror Champion', championEs: 'Horror Rosa Paladín',
+    bsbEn: 'Daemonic Battle Standard Bearer (Pink Horror)', bsbEs: 'Portaestandarte de Batalla Demoníaco (Horror Rosa)',
+    unitsEn: 'Pink Horrors', unitsEs: 'Horrores Rosa',
+  },
+  {
+    champion: 'ch-daemonette-champion', bsb: 'ch-daemon-bsb-slaanesh', units: ['ch-daemonettes', 'ch-mounted-daemonettes'],
+    labelEn: 'Daemonette Champion or Daemonic Battle Standard Bearer', labelEs: 'Diablilla Paladín o Portaestandarte de Batalla Demoníaco',
+    championEn: 'Daemonette Champion', championEs: 'Diablilla Paladín',
+    bsbEn: 'Daemonic Battle Standard Bearer (Daemonette)', bsbEs: 'Portaestandarte de Batalla Demoníaco (Diablilla)',
+    unitsEn: 'Daemonettes or Mounted Daemonettes', unitsEs: 'Diablillas o Diablillas montadas',
+  },
+]
+
 export const CHAOS: Army = {
   id: 'chaos',
   name: 'Chaos',
@@ -1774,6 +1875,9 @@ export const CHAOS: Army = {
         unitId: 'ch-beast-champion', perUnit: { ids: ['ch-gors', 'ch-ungors', 'ch-beast-hounds', 'ch-khazrak-hounds'] },
         labelEn: 'Beastman Champion', labelEs: 'Paladín Hombre Bestia',
       },
+      ...DAEMON_OFFICERS.map((o) => ({
+        unitId: o.champion, sharedWith: [o.bsb], perUnit: { ids: o.units }, labelEn: o.labelEn, labelEs: o.labelEs,
+      })),
     ],
     // Paladines del Caos p.17: ONE regiment of his host may be the Swords of Chaos.
     unitGroupCaps: [
@@ -1809,6 +1913,10 @@ export const CHAOS: Army = {
         unitId: 'ch-bestigor-champion', requiresAnyOf: ['ch-bestigors'],
         labelEn: 'Bestigor Champion', labelEs: 'Paladín Hombre Bestia de los Bestigors',
       },
+      ...DAEMON_OFFICERS.flatMap((o) => [
+        { unitId: o.champion, labelEn: o.championEn, labelEs: o.championEs },
+        { unitId: o.bsb, labelEn: o.bsbEn, labelEs: o.bsbEs },
+      ].map((d) => ({ ...d, requiresAnyOf: o.units, requiresLabelEn: o.unitsEn, requiresLabelEs: o.unitsEs }))),
     ],
   },
 }

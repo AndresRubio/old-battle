@@ -716,6 +716,8 @@ describe('ratio caps (unit-ratio-max)', () => {
       { id: 'hoppers', name: 'Squig Hoppers', role: 'regiment', pointsPerModel: 25 },
       { id: 'monks', name: 'Plague Monks', role: 'regiment', pointsPerModel: 6 },
       { id: 'censers', name: 'Plague Censer Bearers', role: 'regiment', pointsPerModel: 15 },
+      { id: 'champ', name: 'Champion', role: 'character', pointsPerModel: 60, isCharacter: true },
+      { id: 'bsb', name: 'Battle Standard', role: 'character', pointsPerModel: 110, isCharacter: true },
     ],
     selectionRules: {
       ratioCaps: [
@@ -729,6 +731,8 @@ describe('ratio caps (unit-ratio-max)', () => {
         { unitId: 'hoppers', countModels: true, perUnit: { ids: ['ng'], multiplier: 5 }, labelEn: 'Squig Hoppers', labelEs: 'Saltarines' },
         // Both sides countModels + fractional multiplier; limit = floor(0.5 × monk models), capped at 10.
         { unitId: 'censers', countModels: true, perUnit: { ids: ['monks'], multiplier: 0.5, countModels: true }, absoluteMax: 10, labelEn: 'Censer Bearers', labelEs: 'Portaincensarios' },
+        // sharedWith: one champion or battle standard per core regiment, not both.
+        { unitId: 'champ', sharedWith: ['bsb'], perUnit: { ids: ['core'] }, labelEn: 'Champion or BSB', labelEs: 'Paladín o PBE' },
       ],
     },
   }
@@ -790,6 +794,14 @@ describe('ratio caps (unit-ratio-max)', () => {
     const es = validateRoster(ros(2000, [e('s', 'slann'), e('1', 'tg'), e('2', 'tg')]), ratioArmy, 'es')
     expect(en.find((v) => v.rule === 'unit-ratio-max')?.message).toContain('only 1 allowed')
     expect(es.find((v) => v.rule === 'unit-ratio-max')?.message).toContain('sólo se permiten 1')
+  })
+
+  it('sharedWith: a unit sharing the slot counts toward the cap', () => {
+    const core = e('c', 'core', 10)
+    expect(ratioViolations(ros(2000, [core, e('1', 'champ')]))).toHaveLength(0)
+    expect(ratioViolations(ros(2000, [core, e('1', 'bsb')]))).toHaveLength(0)
+    expect(ratioViolations(ros(2000, [core, e('1', 'champ'), e('2', 'bsb')]))).toHaveLength(1)
+    expect(ratioViolations(ros(2000, [core, e('c2', 'core', 10), e('1', 'champ'), e('2', 'bsb')]))).toHaveLength(0)
   })
 
   it('capped-side countModels: one entry of summed models, not entry count', () => {
