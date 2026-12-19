@@ -1,5 +1,5 @@
 import type { Army, EquipmentOption, Roster, RosterEntry, StatLine, StatNotes, UnitProfile } from '../data/types'
-import { type CarriedMagicItem, bsbPoints, carriedMagicItems, companionCarriedItems, countedOptionCount, effectiveStatLine, entryPoints, findMagicItem, findUnit, unitOptionCost } from './points'
+import { type CarriedMagicItem, bsbPoints, carriedMagicItems, companionCarriedItems, countedOptionCount, effectiveStatLine, entryPoints, findMagicItem, findUnit, magicStandardPoints, unitOptionCost } from './points'
 import { summarize } from './summary'
 import { validateRoster } from './validate'
 import {
@@ -200,7 +200,7 @@ function unitDetailBlock(entry: RosterEntry, army: Army, lang: Lang): string[] {
     const desc = magicItemDesc(standard, lang)
     lines.push(`  ${t('magicStandard', lang)}:`)
     lines.push(
-      `    * ${magicItemName(standard, lang)} (${standard.points} ${t('pts', lang)})${desc ? ` — ${desc}` : ''}`,
+      `    * ${magicItemName(standard, lang)} (${magicStandardPoints(unit, standard)} ${t('pts', lang)})${desc ? ` — ${desc}` : ''}`,
     )
   }
   return lines
@@ -251,7 +251,7 @@ export function exportRosterText(roster: Roster, army: Army, lang: Lang = 'en'):
         lines.push(`    * ${companionName(unit.companionMagicItems!, lang)}: ${magicItemName(item, lang)} (${item.points} ${t('pts', lang)})`)
       }
       const std = e.magicStandardId ? findMagicItem(army, e.magicStandardId) : undefined
-      if (std) lines.push(`    * ${magicItemName(std, lang)} (${std.points} ${t('pts', lang)})`)
+      if (std) lines.push(`    * ${magicItemName(std, lang)} (${magicStandardPoints(unit, std)} ${t('pts', lang)})`)
     }
   }
 

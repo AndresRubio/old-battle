@@ -100,6 +100,18 @@ export function assertArmyIntegrity(army: Army): Army {
       if (!hasUnitSize(u)) fail(`${u.id}: commandGroup on a ${u.role} that forms no units`)
     }
 
+    // A required standard needs a standard bearer to buy, and a discounted
+    // magic standard needs a magic standard (Altos Elfos p.75).
+    if (u.standardRequired && (!hasUnitSize(u) || u.noCommand)) {
+      fail(`${u.id}: standardRequired on a unit with no standard bearer`)
+    }
+    if (u.magicStandardPriceFactor !== undefined) {
+      if (!u.magicStandard) fail(`${u.id}: magicStandardPriceFactor on a unit with no magic standard`)
+      if (!(u.magicStandardPriceFactor > 0 && u.magicStandardPriceFactor <= 1)) {
+        fail(`${u.id}: magicStandardPriceFactor must be above 0 and at most 1`)
+      }
+    }
+
     // Every characteristic column a unit or a mount claims to have must be
     // either a number or a book token — see `unaccountedStats`.
     if (u.statLine) {

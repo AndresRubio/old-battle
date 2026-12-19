@@ -125,6 +125,31 @@ which the app does not offer yet). Bloodletters (40), Plaguebearers (60) and Pin
 foot already matched double their model. The Marauders, Marauder Horsemen, Ogres, Gors, Ungors,
 Bestigors and Minotaurs print *"por el doble"* and stay on the default.
 
+### Command group: units that pay one model, outside the Chaos lists (2026-12-19)
+Three more lists price their command models at one ordinary model, and the app charged them the
+usual double. All read on the scans.
+
+| Regiment | Book text | Each, before | Each, now |
+|---|---|---|---|
+| Grail Knights, Questing Knights, Knights of the Realm, Knights Errant (`br-grail-knights`, `br-questing-knights`, `br-knights-of-the-realm`, `br-knights-errant`) | *Bretonnia* printed **p.58** = PDF 60 (English): *"Knight units are permitted to include a standard bearer and/or musician at no extra cost. The points value of the model is the same as an ordinary Knight of that type."* | 90 / 82 / 78 / 64 | 45 / 41 / 39 / 32 |
+| White Lions (`he-white-lions`) | *Altos Elfos* printed **p.76** = PDF 78: *"por el mismo coste que un guerrero normal (en vez del doble como es habitual)"* | 32 (34 with shields) | 16 (17) |
+| Dragon Princes (`he-dragon-princes`), standard bearer only | *Altos Elfos* printed **p.75** = PDF 77: the bearer *"tendrá el mismo valor en puntos que un Príncipe Dragonero normal (no el doble como es habitual)"* | 86 | 43 |
+
+The Dragon Princes' page says nothing of a musician, so he keeps the double (86). For that case
+`commandGroup` now takes one price per piece. Bretonnian commoners keep the double, as p.58 says.
+
+The rest of p.75, the Estandarte de Caledor, is in too: the Dragon Princes *"deben incluir siempre
+un portaestandarte"* and *"pueden adquirir un estandarte mágico por la mitad del coste habitual
+indicado en la carta de objeto mágico"*. Two unit fields carry it. `standardRequired` makes the
+Muster Check warn while the entry has no standard bearer. `magicStandardPriceFactor: 0.5` halves
+the banner in the points total, the picker and the text export, all through
+`magicStandardPoints`. Half of an odd card value leaves half a point, as the book's rule gives.
+
+Open question, not changed: the app adds each command model's price on top of the unit size, so
+the size counts rank and file only. Read with the size counting every model, as *Warhammer Magia*
+p.42 (*"la miniatura del portaestandarte"*) suggests, each command model would cost one model
+less. The owner chose to leave this as it is (2026-12-19).
+
 ### Monsters that form units: Chaos Trolls and Dragon Ogres (2026-12-18)
 *Reino del Caos* printed **p.118** (PDF 120): *"Los monstruos que forman regimientos son las Arpías,
 los Trolls del Caos, los Ogros Dragón, los Enjambres y los Engendros del Caos."* Trolls (p.118) and

@@ -56,6 +56,7 @@ export interface RuleParams {
   }
   'unknown-unit': { unitId: string }
   'min-size': { unit: UnitProfile; size: number; minSize: number }
+  'standard-required': { unit: UnitProfile }
   'max-size': { unit: UnitProfile; size: number; maxSize: number }
   'magic-items-noncharacter': { unit: UnitProfile }
   /** OLD-72: `holder` is the unit's fixed companion (Niblit) when the finding is about his items, not the unit's. */
@@ -203,6 +204,10 @@ const MESSAGES: { [K in RuleId]: MessageBuilder<K> } = {
     lang === 'es'
       ? `${un(p, lang)}: la unidad tiene ${p.size} miniaturas, por debajo del mínimo de ${p.minSize}.`
       : `${un(p, lang)}: unit has ${p.size} models, below the minimum of ${p.minSize}.`,
+  'standard-required': (p, lang) =>
+    lang === 'es'
+      ? `${un(p, lang)}: la unidad debe incluir siempre un portaestandarte.`
+      : `${un(p, lang)}: the unit must always include a standard bearer.`,
   'max-size': (p, lang) =>
     lang === 'es'
       ? `${un(p, lang)}: la unidad tiene ${p.size} miniaturas, por encima del máximo de ${p.maxSize}.`

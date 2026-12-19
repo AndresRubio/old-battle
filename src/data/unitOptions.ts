@@ -1,4 +1,4 @@
-import type { CommandGroupPricing, EquipmentOption } from './types'
+import type { CommandGroupPricing, CommandModelPricing, EquipmentOption } from './types'
 
 /**
  * Option-identity conventions — owned HERE, nowhere else.
@@ -62,17 +62,29 @@ export const COMMAND_OPTIONS: EquipmentOption[] = [
 
 /**
  * The command-group options for a regiment: the default `COMMAND_OPTIONS`, or
- * the same two ids priced by the regiment's own `commandGroup` rule. A printed
- * price with a `plusOptionId` reuses `timesTrooperCost` at a multiplier of one:
- * the price, plus that option's per-model points when the entry buys it.
+ * the same two ids priced by the regiment's own `commandGroup` rule. A piece
+ * the rule leaves out keeps its default option. A printed price with a
+ * `plusOptionId` reuses `timesTrooperCost` at a multiplier of one: the price,
+ * plus that option's per-model points when the entry buys it.
  */
 export function commandOptions(pricing: CommandGroupPricing | undefined): EquipmentOption[] {
   if (!pricing) return COMMAND_OPTIONS
+  const perPiece: Record<string, CommandModelPricing | undefined> =
+    'timesModelCost' in pricing || 'points' in pricing
+      ? { [STANDARD_BEARER_ID]: pricing, [MUSICIAN_ID]: pricing }
+      : { [STANDARD_BEARER_ID]: pricing.standardBearer, [MUSICIAN_ID]: pricing.musician }
+  return COMMAND_OPTIONS.map((option) => {
+    const price = perPiece[option.id]
+    return price ? pricedCommandOption(option, price) : option
+  })
+}
+
+function pricedCommandOption({ id, name, flat }: EquipmentOption, pricing: CommandModelPricing): EquipmentOption {
   const price: Partial<EquipmentOption> =
     'timesModelCost' in pricing
-      ? { pointsPerModel: 0, timesModelCost: pricing.timesModelCost }
+      ? { timesModelCost: pricing.timesModelCost }
       : pricing.plusOptionId
-        ? { pointsPerModel: 0, timesTrooperCost: { multiplier: 1, points: pricing.points, withOptionId: pricing.plusOptionId } }
+        ? { timesTrooperCost: { multiplier: 1, points: pricing.points, withOptionId: pricing.plusOptionId } }
         : { pointsPerModel: pricing.points }
-  return COMMAND_OPTIONS.map(({ id, name, flat }) => ({ id, name, flat, pointsPerModel: 0, ...price }))
+  return { id, name, flat, pointsPerModel: 0, ...price }
 }

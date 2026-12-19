@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Army, EquipmentOption, MagicItem, RosterEntry, StatLine, StatNotes } from '../data/types'
 import { MAGIC_LORES, getLore, type MagicLore, type Spell } from '../data/lores'
-import { carriedMagicItems, companionCarriedItems, countedOptionCount, effectiveStatLine, entryPoints, findUnit, mountOptionCost, unitOptionCost, unmetRequirement } from '../rules/points'
+import { carriedMagicItems, companionCarriedItems, countedOptionCount, effectiveStatLine, entryPoints, findUnit, magicStandardPoints, mountOptionCost, unitOptionCost, unmetRequirement } from '../rules/points'
 import { canCarryMagicBanner, isMagicItemAllowed, magicItemAllowance, usedMagicItemSlots } from '../rules/magicItems'
 import {
   companionMountProfile,
@@ -139,7 +139,7 @@ export function EntryRow({ entry, army, actions, canMoveUp, canMoveDown }: Props
   // Unit magic standard: a regiment the army list allows may take one banner,
   // carried by its standard bearer.
   const standardOptions = eligibleMagicStandards(unit, army)
-  const filteredStandards = filterMagicItems(standardOptions, itemQuery, maxPts)
+  const filteredStandards = filterMagicItems(standardOptions, itemQuery, maxPts, (item) => magicStandardPoints(unit, item))
   // A unit that has a standard bearer to buy must buy it before it can carry a
   // banner; one that carries the standard itself (a howdah, a farm machine)
   // picks straight from the list.
@@ -650,7 +650,7 @@ export function EntryRow({ entry, army, actions, canMoveUp, canMoveDown }: Props
                               ⓘ
                             </button>
                           </span>
-                          <span className="mi-pts">{item.points} {t('pts', lang)}</span>
+                          <span className="mi-pts">{magicStandardPoints(unit, item)} {t('pts', lang)}</span>
                         </span>
                       </span>
                     </label>

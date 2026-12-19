@@ -1,4 +1,4 @@
-import type { Army, EquipmentOption, MountOption, ProfileBlock, StatLine, UnitProfile } from '../types'
+import type { Army, CommandGroupPricing, EquipmentOption, MountOption, ProfileBlock, StatLine, UnitProfile } from '../types'
 import { COMMON_MAGIC_ITEMS } from '../magicItems'
 
 // Bretonnia — data transcribed from the official Bretonnia army list
@@ -17,6 +17,11 @@ import { COMMON_MAGIC_ITEMS } from '../magicItems'
 const human = (over: Partial<StatLine> = {}): StatLine => ({
   M: 4, WS: 3, BS: 3, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 7, ...over,
 })
+
+// Printed p.58: "Knight units are permitted to include a standard bearer and/or
+// musician at no extra cost. The points value of the model is the same as an
+// ordinary Knight of that type." Commoners keep the usual double.
+const KNIGHTLY_COMMAND: CommandGroupPricing = { timesModelCost: 1 }
 
 // --- Character equipment list (p.59). Knightly characters & wizards. ---
 // Per-model costs; the same `id` is reused so the UI treats it as one slot.
@@ -281,6 +286,7 @@ const units: UnitProfile[] = [
     statLine: human({ WS: 5, BS: 3, S: 4, I: 4, Ld: 9 }),
     mount: WARHORSE_PROFILE,
     minSize: 5,
+    commandGroup: KNIGHTLY_COMMAND,
     max: 1,
     specialRules: [
       '0-1 unit (all Grail Knights form one unit)',
@@ -300,6 +306,7 @@ const units: UnitProfile[] = [
     statLine: human({ WS: 4, BS: 3, S: 4, I: 4, Ld: 8 }),
     mount: WARHORSE_PROFILE,
     minSize: 5,
+    commandGroup: KNIGHTLY_COMMAND,
     max: 1,
     specialRules: [
       '0-1 unit (all Questing Knights form one unit)',
@@ -319,6 +326,7 @@ const units: UnitProfile[] = [
     statLine: human({ WS: 4, S: 4 }),
     mount: WARHORSE_PROFILE,
     minSize: 5,
+    commandGroup: KNIGHTLY_COMMAND,
     specialRules: [
       'Heavy armour, shield, sword and lance (2+ save)',
       'Barded Bretonnian Warhorse',
@@ -336,6 +344,7 @@ const units: UnitProfile[] = [
     statLine: human(),
     mount: WARHORSE_PROFILE,
     minSize: 5,
+    commandGroup: KNIGHTLY_COMMAND,
     specialRules: [
       'Heavy armour, shield, sword and lance (2+ save)',
       'Barded Bretonnian Warhorse',
