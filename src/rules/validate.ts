@@ -177,8 +177,11 @@ export function validateRoster(roster: Roster, army: Army, lang: Lang = 'en'): R
   // See army.selectionRules.dependencies.
   for (const dep of army.selectionRules?.dependencies ?? []) {
     if ((countByUnit.get(dep.unitId) ?? 0) === 0) continue
+    const prerequisitePresent = dep.requiresGeneral
+      ? roster.entries.some((e) => e.isGeneral && dep.requiresAnyOf.includes(e.unitId))
+      : dep.requiresAnyOf.some((id) => (countByUnit.get(id) ?? 0) > 0)
     const satisfied =
-      dep.requiresAnyOf.some((id) => (countByUnit.get(id) ?? 0) > 0) ||
+      prerequisitePresent ||
       (dep.requiresOption !== undefined &&
         roster.entries.some(
           (e) => e.optionIds.includes(dep.requiresOption!) && findUnit(army, e.unitId)?.isCharacter,

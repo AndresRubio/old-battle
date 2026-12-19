@@ -306,6 +306,7 @@ export function assertArmyIntegrity(army: Army): Army {
   for (const dep of army.selectionRules?.dependencies ?? []) {
     if (!unitIds.has(dep.unitId)) fail(`dependency references unknown unit ${dep.unitId}`)
     if (dep.requiresAnyOf.length === 0) fail(`dependency for ${dep.unitId} requires nothing`)
+    if (dep.requiresGeneral && dep.requiresOption) fail(`dependency for ${dep.unitId} sets both requiresGeneral and requiresOption`)
     for (const id of dep.requiresAnyOf) {
       if (!unitIds.has(id)) fail(`dependency for ${dep.unitId} references unknown unit ${id}`)
     }

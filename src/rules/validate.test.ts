@@ -885,6 +885,16 @@ describe('dependencies (unit-requires)', () => {
     expect(depViolations(ros([e('1', 'hero-a'), e('2', 'hero-b')]))).toHaveLength(0)
   })
 
+  it('requiresGeneral: the prerequisite must be the General, not just present', () => {
+    const generalDep: Army = {
+      ...depArmy,
+      selectionRules: { dependencies: [{ unitId: 'special', requiresAnyOf: ['hero-a'], requiresGeneral: true, labelEn: 'S', labelEs: 'S' }] },
+    }
+    const check = (entries: RosterEntry[]) => validateRoster(ros(entries), generalDep).filter((v) => v.rule === 'unit-requires')
+    expect(check([{ ...e('1', 'hero-a'), isGeneral: true }, e('2', 'special')])).toHaveLength(0)
+    expect(check([e('1', 'hero-a'), { ...e('3', 'hero-b'), isGeneral: true }, e('2', 'special')])).toHaveLength(1)
+  })
+
   it('message is bilingual and names the prerequisite', () => {
     const en = validateRoster(ros([e('1', 'special')]), depArmy)
     const es = validateRoster(ros([e('1', 'special')]), depArmy, 'es')
