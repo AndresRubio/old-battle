@@ -250,6 +250,10 @@ const STRINGS = {
   fixedEquipment: { en: 'Fixed equipment', es: 'Equipo fijo' },
   // OLD-69: an item a special character's page does not let him take.
   itemNotForCharacter: { en: 'Not available to this character', es: 'Este personaje no puede llevarlo' },
+  bannerBsbOnly: {
+    en: 'Only the Battle Standard Bearer may carry a magic standard',
+    es: 'Sólo el Portaestandarte de Batalla puede portar un estandarte mágico',
+  },
   magicStandard: { en: 'Magic Standard', es: 'Estandarte Mágico' },
   magicStandardNone: { en: 'No magic standard', es: 'Sin estandarte mágico' },
   magicStandardNeedsBearer: {

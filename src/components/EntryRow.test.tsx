@@ -691,6 +691,66 @@ describe('EntryRow Battle Standard Bearer toggle', () => {
   })
 })
 
+// FAQ v2.20 §23.2: only a Battle Standard Bearer may carry a magic banner, so
+// the picker greys banners out for everyone else (wizards above all).
+describe('EntryRow magic banners are for the BSB only', () => {
+  const BANNER = 'mi-battle-standard'
+  const rowOf = (name: string) =>
+    Array.from(container.querySelectorAll('.magic-items .mi-group .mi-item')).find(
+      (row) => row.querySelector('.mi-name')?.textContent === name,
+    ) as HTMLElement | undefined
+
+  it('greys every banner out for a wizard, saying why', () => {
+    render(<EntryRow entry={entry('emp-wizard', { size: 1 })} army={army} {...props} />)
+    expand()
+    const banner = rowOf('Banner of Battle')!
+    expect(banner.classList.contains('mi-item-not-allowed')).toBe(true)
+    expect(banner.querySelector('input')).toBeNull()
+    expect(banner.getAttribute('title')).toBe('Only the Battle Standard Bearer may carry a magic standard')
+    // Other categories stay open.
+    expect(rowOf('Sword of Justice')!.querySelector('input[type="checkbox"]')).not.toBeNull()
+  })
+
+  it('titles the greyed banner in Spanish', () => {
+    setLang('es')
+    render(<EntryRow entry={entry('emp-wizard', { size: 1 })} army={army} {...props} />)
+    expand()
+    const row = rowOf('Pabellón de Batalla')!
+    expect(row.getAttribute('title')).toBe('Sólo el Portaestandarte de Batalla puede portar un estandarte mágico')
+  })
+
+  it('greys banners for a hero until he is made the BSB', () => {
+    render(<EntryRow entry={entry('emp-hero', { size: 1 })} army={army} {...props} />)
+    expand()
+    expect(rowOf('Banner of Battle')!.classList.contains('mi-item-not-allowed')).toBe(true)
+  })
+
+  it.each([
+    ['a hero made the BSB', 'emp-hero', true],
+    ['the dedicated Battle Standard Bearer', 'emp-battle-standard', false],
+  ])('lets %s tick a banner', (_label, id, isBSB) => {
+    render(<EntryRow entry={entry(id, { size: 1, isBSB })} army={army} {...props} />)
+    expand()
+    const banner = rowOf('Banner of Battle')!
+    expect(banner.classList.contains('mi-item-not-allowed')).toBe(false)
+    expect(banner.querySelector('input[type="checkbox"]')).not.toBeNull()
+  })
+
+  it('leaves a saved banner pick tickable, so it can be removed', () => {
+    const saved = entry('emp-wizard', { size: 1, magicItemIds: [BANNER] })
+    let result = { id: 'r1', name: 'R', armyId: 'empire', pointsLimit: 2000, entries: [saved] } as unknown as Roster
+    const actions = entryActions((fn) => { result = fn(result) }, army, 'e1')
+    render(<EntryRow entry={saved} army={army} {...props} actions={actions} />)
+    expand()
+    const box = Array.from(container.querySelectorAll('.mi-selected .mi-item'))
+      .find((row) => row.querySelector('.mi-name')?.textContent === 'Banner of Battle')!
+      .querySelector('input[type="checkbox"]') as HTMLInputElement
+    expect(box.checked).toBe(true)
+    act(() => box.click())
+    expect(result.entries[0].magicItemIds).toEqual([])
+  })
+})
+
 // OLD-69 — a character whose page names the only items he may carry: the
 // picker greys out everything else, and the counter counts runic items.
 describe('EntryRow page item limits (OLD-69)', () => {
@@ -749,7 +809,8 @@ describe('EntryRow page item limits (OLD-69)', () => {
   })
 
   it('keeps every item open to a character with no page limit', () => {
-    render(<EntryRow entry={entry('emp-general', { size: 1 })} army={army} {...props} />)
+    // Made the BSB, so the banners are open too (FAQ v2.20 §23.2).
+    render(<EntryRow entry={entry('emp-general', { size: 1, isBSB: true })} army={army} {...props} />)
     expand()
     expect(container.querySelector('.mi-item-not-allowed')).toBeNull()
     expect(rowOf('Sword of Justice')!.querySelector('input[type="checkbox"]')).not.toBeNull()

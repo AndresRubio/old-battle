@@ -102,6 +102,16 @@ export function usedMagicItemSlots(
  * only for a unit with `allowedMagicItems` when the item is neither on that
  * list nor one of his fixed items. Every other unit chooses freely.
  */
+/**
+ * Whether this entry may carry a magic banner: only a Battle Standard Bearer
+ * may (FAQ v2.20 §23.2), so a character needs the BSB toggle on, or to be a
+ * dedicated BSB profile. A wizard has no BSB option and never qualifies.
+ * The validator and the picker both ask this, so they cannot diverge.
+ */
+export function canCarryMagicBanner(entry: RosterEntry, unit: UnitProfile): boolean {
+  return Boolean(entry.isBSB || unit.isBSB)
+}
+
 export function isMagicItemAllowed(unit: UnitProfile, itemId: string): boolean {
   return !unit.allowedMagicItems || unit.allowedMagicItems.includes(itemId) || isFixedMagicItem(unit, itemId)
 }
@@ -156,7 +166,7 @@ export function entryMagicItemFindings(entry: RosterEntry, unit: UnitProfile, ar
     carried,
     used,
     allowance: magicItemAllowance(entry, unit),
-    isBSB: Boolean(entry.isBSB || unit.isBSB),
+    isBSB: canCarryMagicBanner(entry, unit),
     unit,
     entryId: entry.id,
     afterCount: notAllowed,
@@ -319,7 +329,7 @@ export function godStandardFindings(entries: RosterEntry[], army: Army): Finding
     // A banner the carrier may not hold at all already has its own warning
     // (magic-standard-not-allowed, magic-items-banner-bsb): only legal banners are checked.
     const standard = e.magicStandardId && unit.magicStandard ? findMagicItem(army, e.magicStandardId) : undefined
-    const characterBanners = e.isBSB || unit.isBSB ? carriedMagicItems(e, unit, army).map((c) => c.item) : []
+    const characterBanners = canCarryMagicBanner(e, unit) ? carriedMagicItems(e, unit, army).map((c) => c.item) : []
     const banners = [...characterBanners, ...(standard ? [standard] : [])]
     for (const item of banners) {
       const mark = item.godMark
