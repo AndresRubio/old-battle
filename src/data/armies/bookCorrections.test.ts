@@ -623,6 +623,7 @@ describe('review 2026-12-21: corrected profiles', () => {
     ['chaos-dwarfs', 'cd-winged-serpent', line(6, 5, 0, 5, 6, 4, 4, 3, 5), 'Enanos del Caos p.62'],
     ['wood-elves', 'we-pegasus', line(8, 3, 0, 4, 4, 3, 4, 2, 5), 'Elfos Silvanos p.69'],
     ['wood-elves', 'we-unicorn', line(9, 5, 0, 4, 4, 3, 4, 2, 9), 'Elfos Silvanos p.69'],
+    ['dark-elves', 'de-executioners', line(5, 5, 4, 4, 3, 1, 6, 1, 8), 'Elfos Oscuros p.51'],
     ['bretonnia', 'br-commoner-champion', line(4, 4, 4, 4, 3, 1, 4, 2, 7), 'Bretonia p.61'],
     ['dogs-of-war', 'dow-golgfag', line(6, 3, 2, 4, 5, 3, 3, 2, 7), 'Mercenarios p.31'],
     ['lizardmen', 'lz-inxi-huinzi', line(6, 4, 5, 4, 3, 2, 6, 3, 7), 'Hombres Lagarto p.84'],

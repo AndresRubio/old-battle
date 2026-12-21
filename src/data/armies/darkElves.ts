@@ -460,7 +460,9 @@ const units: UnitProfile[] = [
     nameEs: 'Verdugos de Har Ganeth',
     role: 'regiment',
     pointsPerModel: 16,
-    statLine: elf({ WS: 5 }),
+    // p.51 (army list): "Verdugo 12 5 4 4 3 1 6 1 8". The summary on p.79 prints S3 I7;
+    // the owner chose p.51 (2026-12-21).
+    statLine: elf({ WS: 5, S: 4 }),
     minSize: 5,
     max: 1,
     specialRules: [

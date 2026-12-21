@@ -2012,7 +2012,9 @@ Profiles:
 
 Rule texts: the Banner of the Spider and the Banner of Sorcery had each other's effect (Warhammer Magia p.43). The Forbidden Rod costs one wound (p.75).
 
-Left alone because the book disagrees with itself, for the owner to decide: the Dark Elf Executioners are "12 5 4 4 3 1 6 1 8" on p.51 and "12 5 4 3 3 1 7 1 8" in the summary on p.79; the app has S3 I6. The Wood Elf War Hawk on p.67 also looks like a misprint.
+The Dark Elf Executioners are "12 5 4 4 3 1 6 1 8" in the army list on p.51 and "12 5 4 3 3 1 7 1 8" in the summary on p.79. The app had S3 I6, which matches neither. The owner chose p.51 for this unit, so they are now S4 I6.
+
+Left alone for the owner to decide: the Wood Elf War Hawk on p.67 looks like a misprint.
 
 ### Statlines verified against the 5th-edition bestiary
 The following monster statlines were corrected to match the authoritative 5th-edition bestiary
