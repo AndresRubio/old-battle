@@ -79,8 +79,9 @@ const DRAGON_MOUNT: MountOption = {
   specialRules: ['Flying', 'Terror', 'Large target', 'Breath weapon'],
 }
 const GREAT_DRAGON_MOUNT: MountOption = {
+  // p.65: "Great Dragon 6 7 0 7 7 8 7 8 8".
   id: 'mount-great-dragon', name: 'Great Dragon', nameEs: 'Gran Dragón',
-  points: 600, statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 8, A: 8, Ld: 8 },
+  points: 600, statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 7, A: 8, Ld: 8 },
   specialRules: ['Flying', 'Terror', 'Large target', 'Breath weapon'],
 }
 const EMPEROR_DRAGON_MOUNT: MountOption = {
@@ -213,7 +214,8 @@ const units: UnitProfile[] = [
     nameEs: 'Campeón Plebeyo',
     role: 'character',
     pointsPerModel: 30,
-    statLine: human({ WS: 4, BS: 4, I: 4, A: 2 }),
+    // Army list, Champions: "Commoner Champion 4 4 4 4 3 1 4 2 7".
+    statLine: human({ WS: 4, BS: 4, S: 4, I: 4, A: 2 }),
     isCharacter: true,
     characterRank: 'champion',
     specialRules: ['Leads a Commoner regiment', 'Equipped as his unit', 'No knightly virtue'],
@@ -437,7 +439,7 @@ const units: UnitProfile[] = [
     nameEs: 'Gran Dragón',
     role: 'monster',
     pointsPerModel: 600,
-    statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 8, A: 8, Ld: 8 },
+    statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 7, A: 8, Ld: 8 },
     specialRules: ['Flying', 'Terror', 'Large target', 'Breath weapon'],
   },
   {

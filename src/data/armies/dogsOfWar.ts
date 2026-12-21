@@ -1,4 +1,4 @@
-import type { Army, EquipmentOption, MountOption, ProfileBlock, UnitProfile } from '../types'
+import type { Army, EquipmentOption, FixedExtra, MountOption, ProfileBlock, UnitProfile } from '../types'
 import { COMMON_MAGIC_ITEMS } from '../magicItems'
 
 // Dogs of War — data transcribed from the official Dogs of War army list
@@ -67,6 +67,17 @@ const DOW_WIZARD_LEVELS: EquipmentOption[] = [
   { id: 'wizard-l3', name: 'Master Wizard (Level 3)', pointsPerModel: 134, magicItemSlotsDelta: 2, statLine: { M: 4, WS: 3, BS: 3, S: 4, T: 4, W: 3, I: 5, A: 2, Ld: 7 } },
   { id: 'wizard-l4', name: 'Wizard Lord (Level 4)', pointsPerModel: 231, magicItemSlotsDelta: 3, statLine: { M: 4, WS: 3, BS: 3, S: 4, T: 4, W: 4, I: 6, A: 3, Ld: 8 } },
 ]
+
+// --- Regiments of Renown: "X and 4 troopers cost a total of N points. This is the
+//     minimum unit you can hire", then so much per extra model (pp.31-59). The size
+//     counts all five at the trooper's rate; what the captain and any command models
+//     cost beyond that is a fixed extra, so five models come to the printed total. ---
+const captainExtra = (minimumTotal: number, perModel: number, withCommand = true): FixedExtra[] => [{
+  id: 'captain',
+  name: withCommand ? 'Captain and command group' : 'Captain',
+  nameEs: withCommand ? 'Capitán y grupo de mando' : 'Capitán',
+  points: minimumTotal - 5 * perModel,
+}]
 
 const units: UnitProfile[] = [
   // ===== Characters (0-35%) =====
@@ -300,7 +311,8 @@ const units: UnitProfile[] = [
     nameEs: 'Ogros Mercenarios de Golgfag',
     role: 'regiment',
     pointsPerModel: 44,
-    statLine: { M: 6, WS: 3, BS: 2, S: 4, T: 5, W: 3, I: 3, A: 3, Ld: 7 },
+    fixedExtras: captainExtra(500, 44),
+    statLine: { M: 6, WS: 3, BS: 2, S: 4, T: 5, W: 3, I: 3, A: 2, Ld: 7 },
     minSize: 5,
     max: 1,
     noCommand: true,
@@ -317,14 +329,15 @@ const units: UnitProfile[] = [
     name: "Braganza's Besiegers",
     nameEs: 'Los Sitiadores de Braganza',
     role: 'regiment',
-    pointsPerModel: 15,
+    pointsPerModel: 13,
+    fixedExtras: captainExtra(151, 13),
     statLine: { M: 4, WS: 3, BS: 3, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 7 },
     minSize: 5,
     max: 1,
     noCommand: true,
     specialRules: [
       'Regiment of Renown (0-1) — Braganza + 4 Besiegers incl. standard bearer & musician = 151 pts minimum',
-      'Additional Besieger +15 pts each',
+      'Additional Besieger +13 pts each',
       'Sword, crossbow, heavy armour & pavise (5+ save; 3+ vs shooting with pavise)',
       'Pavise — crossbowmen prop up pavise to gain 3+ save against shooting',
       'Braganza (M4 WS5 BS5 S4 T4 W2 I5 A3 Ld8)',
@@ -336,6 +349,7 @@ const units: UnitProfile[] = [
     nameEs: 'Los Piratas Matadores de Long Drong',
     role: 'regiment',
     pointsPerModel: 13,
+    fixedExtras: captainExtra(263, 13),
     statLine: { M: 3, WS: 4, BS: 3, S: 3, T: 4, W: 1, I: 2, A: 1, Ld: 9 },
     minSize: 5,
     maxSize: 20,
@@ -357,6 +371,7 @@ const units: UnitProfile[] = [
     nameEs: 'Los Venadores de Voland',
     role: 'regiment',
     pointsPerModel: 35,
+    fixedExtras: captainExtra(215, 35),
     statLine: { M: 4, WS: 4, BS: 3, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 7 },
     mount: FIXED_BARDED_WARHORSE_PROFILE,
     minSize: 5,
@@ -375,6 +390,7 @@ const units: UnitProfile[] = [
     nameEs: 'La Legión Perdida de Pirazzo',
     role: 'regiment',
     pointsPerModel: 10,
+    fixedExtras: captainExtra(96, 10),
     statLine: { M: 4, WS: 3, BS: 3, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 7 },
     minSize: 5,
     max: 1,
@@ -393,6 +409,7 @@ const units: UnitProfile[] = [
     nameEs: 'Los Perros del Desierto de Al Muktar',
     role: 'regiment',
     pointsPerModel: 12,
+    fixedExtras: captainExtra(212, 12),
     statLine: { M: 4, WS: 3, BS: 3, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 7 },
     minSize: 5,
     max: 1,
@@ -430,6 +447,7 @@ const units: UnitProfile[] = [
     nameEs: 'La Compañía del Leopardo de Leopold',
     role: 'regiment',
     pointsPerModel: 10,
+    fixedExtras: captainExtra(130, 10),
     statLine: { M: 4, WS: 3, BS: 3, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 7 },
     minSize: 5,
     max: 1,
@@ -465,6 +483,7 @@ const units: UnitProfile[] = [
     nameEs: 'Tiradores de Miragliano',
     role: 'regiment',
     pointsPerModel: 11,
+    fixedExtras: captainExtra(136, 11),
     statLine: { M: 4, WS: 3, BS: 4, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 7 },
     minSize: 5,
     max: 1,
@@ -483,6 +502,7 @@ const units: UnitProfile[] = [
     nameEs: 'Beorg el Oso y los Hombres Oso de Urslo',
     role: 'regiment',
     pointsPerModel: 11,
+    fixedExtras: captainExtra(231, 11),
     statLine: { M: 4, WS: 4, BS: 3, S: 4, T: 3, W: 1, I: 4, A: 1, Ld: 7 },
     minSize: 5,
     max: 1,
@@ -503,6 +523,7 @@ const units: UnitProfile[] = [
     nameEs: 'La Vendetta de Vespero',
     role: 'regiment',
     pointsPerModel: 9,
+    fixedExtras: captainExtra(115, 9, false),
     statLine: { M: 4, WS: 4, BS: 3, S: 3, T: 3, W: 1, I: 4, A: 1, Ld: 7 },
     minSize: 5,
     max: 1,
@@ -523,6 +544,7 @@ const units: UnitProfile[] = [
     nameEs: 'La Hermandad Alcatani',
     role: 'regiment',
     pointsPerModel: 9,
+    fixedExtras: captainExtra(90, 9),
     statLine: { M: 4, WS: 3, BS: 3, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 7 },
     minSize: 5,
     max: 1,
@@ -541,6 +563,7 @@ const units: UnitProfile[] = [
     nameEs: 'La Guardia Republicana de Ricco',
     role: 'regiment',
     pointsPerModel: 12,
+    fixedExtras: captainExtra(141, 12),
     statLine: { M: 4, WS: 4, BS: 3, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 8 },
     minSize: 5,
     max: 1,
@@ -559,6 +582,7 @@ const units: UnitProfile[] = [
     nameEs: 'Los Hombres Pájaro de Catrazza',
     role: 'regiment',
     pointsPerModel: 20,
+    fixedExtras: captainExtra(170, 20, false),
     statLine: { M: 4, WS: 4, BS: 4, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 7 },
     minSize: 5,
     max: 1,

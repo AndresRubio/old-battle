@@ -420,9 +420,9 @@ The list comes from searching the army files for "approx", "estimate", "represen
   (Cañón 110, Cañón Órgano 65, Cañón Lanzallamas 119, Lanzador de Virotes 54, Lanzador de Rocas
   Pequeño 74 / Grande 104), each with "una dotación de tres artilleros Enanos" → **+6** (was
   encoded as a per-model 2, i.e. 2 pts for a three-man crew). Skaven `source/1995 skaven.pdf`
-  printed p.67 = PDF 69: "Cada Mosquete Jezzail tiene una dotación de dos Skaven [...] puede
-  equiparse con armaduras ligeras a un coste de +4 puntos por miniatura" → **+8** (it was pointing
-  at the generic 2-pt infantry light armour). All thirteen machines' base points already matched
+  printed p.67 = PDF 69: "La dotación de un Mosquete Jezzail puede equiparse con armaduras ligeras
+  a un coste de +4 puntos por dotación" → **+4** for the crew (it was pointing at the generic 2-pt
+  infantry light armour; OLD-25 first read "por miniatura" and charged +8, corrected 2026-12-21). All thirteen machines' base points already matched
   the book and are unchanged. Those same pages also settle the issue's other question: **no war
   machine in these three books may buy extra crew** — the crew is fixed (three Orcs, three Dwarfs,
   two Skaven; the O&G Snotling Pump Wagon is crewed by one Snotling base, the Doom Diver by an
@@ -1983,6 +1983,36 @@ From *Reino del Caos* (Spanish, 1998), the "Oficial" paragraph and the profile r
 - None: the Chaos chariots, the Beastman chariot and the Dragon Ogres, whose entries offer only the general cards, and the Daemonic Battle Standard Bearers, who carry their god's War Banner (p.113, OLD-85).
 
 The General bears a Mark he bought or the one his profile fixes (`godMark` on the greater daemons and the named characters of one god; the lists the daemon units' dependencies use are now derived from it). Archaon's Marca del Elegido is of no god. The owner chose these readings (recorded on OLD-88). The Pabellón de la Plaga is not in the app: neither book prints its card, so its points and effect are unknown.
+
+#### Values corrected in the full review of the books (2026-12-21)
+Every army was compared with its scanned book. Page numbers are the printed ones. Movement is in inches.
+
+Prices:
+- Empire: Wizard levels 3 and 4 cost 190 and 287 in total (p.58; were 128 and 153). Halfling regiment bow +1 and spear +0.5 (p.64).
+- Undead: the Great Necromancer General no longer offers a paid level 4. He is already level 4 for his 410 points (p.79).
+- Dogs of War: the book prices a minimum unit (captain, command and troopers) and then each extra trooper. The regiments charged only the per-trooper price. The difference is now a fixed "Captain and command group" cost. Minimum of five models, then each extra one: Golgfag 500/44 (p.31), Braganza 151/13, Long Drong 263/13, Voland 215/35, Pirazzo 96/10, Al Muktar 212/12, Leopold 130/10, Marksmen of Miragliano 136/11, Beorg 231/11, Vespero 115/9, Alcatani 90/9, Ricco 141/12, Birdmen 170/20 (each on its regiment's page, pp.31-59).
+- Wood Elves: the knights' longbow +6 and the chariot crew's spear +1 (p.66).
+- Vampire Counts: Nightmare barding +4 (pp.62-63).
+- Chaos Dwarfs: Hobgoblin Archers have their bows in the 5.5 points and are no longer offered them again (p.60).
+- Orcs & Goblins: Savage Orc Boar Boyz spears +2 and bow +4, Orc Boar Boyz spears +2 (p.82); Goblins' light armour +1 (p.84); Squig Hunters 8 per team of two, so 4 per model (p.85).
+- Skaven: Stormvermin shield +1 (p.63), Sewer Runners' slings +1 (p.64), Jezzail crew armour +4 per crew (p.67).
+- Lizardmen: Skinks buy javelins and shields together for +1 (p.76); Terradon poison +1 (p.77).
+- Swarms at half price: Skaven p.68 allows one Rat Swarm at 50 points per regiment ("sin contar los regimientos de Ratas Gigantes, Ratas Ogro, Portadores del Incensario de Plaga y Lanzadores de Viento Envenenado") and charges 100 for any more. Lizardmen p.78 does the same for Lizard and Serpent Swarms. Each is now two entries, half price with a limit and full price without one.
+- Chaos: the Lord of Change is not a wizard for his 525 points (p.112). He buys Master of Sorcery at 50, 100, 150 or 200 for level 1 to 4 (p.68).
+- Warhammer Magia: Heartseeker 50 (p.34). Warp Lightning costs 2 power, "Rayo Disformador" in Spanish (p.69).
+
+Profiles:
+- Great Dragon I7 and Emperor Dragon I6 in every army that had 8 or 9 (Imperio p.66, Elfos Silvanos p.69, Enanos p.89, Enanos del Caos p.62, Orcos y Goblins p.89, Bretonnia p.65).
+- Vampire Counts: Count S7 T6, Neonate S6 (p.62), Vampire Battle Standard Bearer S6 (p.63), Melkhior and Walach M6 (their own pages).
+- Dwarfs: Longbeards and Hammerers S4 I3 (p.85), Ironbreakers S4 I3 (p.86).
+- Chaos Dwarfs: Manticore T7, Chimera S7, Winged Serpent S5 T6 (p.62), Giant Wolf WS4 (pp.57, 60).
+- Skaven: Stormvermin I5 (p.63); Sewer Runners M6 S4 I5 and Assassins M6 S4 (p.64); Plague Monks T4 and Censer Bearers S4 (p.65); Verminlord M8 (p.62); Skrolk S4 T5 (p.70); Ikit Claw S5 T4 (p.71); Snikch M6 (p.73); Manticore T7 and Winged Serpent I4 (p.68). The Screaming Bell now shows the carriage row "- - - 7 7 6 1 - -" with the Bellringer "12 3 3 4 3 1 4 1 4" beneath it (p.67).
+- Wood Elves: Unicorn WS5 A2, Pegasus T4 W3 (p.69).
+- Dark Elves: Dark Steed I4 (p.51). Bretonnia: Commoner Champion S4. Dogs of War: Golgfag's Ogres A2, only Skaff has 3 (p.31). Lizardmen: Insects/Spiders S3 (p.78), Inxi-Huinzi M6 (p.84).
+
+Rule texts: the Banner of the Spider and the Banner of Sorcery had each other's effect (Warhammer Magia p.43). The Forbidden Rod costs one wound (p.75).
+
+Left alone because the book disagrees with itself, for the owner to decide: the Dark Elf Executioners are "12 5 4 4 3 1 6 1 8" on p.51 and "12 5 4 3 3 1 7 1 8" in the summary on p.79; the app has S3 I6. The Wood Elf War Hawk on p.67 also looks like a misprint.
 
 ### Statlines verified against the 5th-edition bestiary
 The following monster statlines were corrected to match the authoritative 5th-edition bestiary

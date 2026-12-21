@@ -41,7 +41,8 @@ const SPEARS_1: EquipmentOption = { id: 'spears', name: 'Spear', pointsPerModel:
 const HALBERD_2: EquipmentOption = { id: 'halberd', name: 'Halberd', pointsPerModel: 2 }
 const TWO_HAND_2: EquipmentOption = { id: 'two-hand', name: 'Two-handed weapon', pointsPerModel: 2 }
 const CAV_LANCE_2: EquipmentOption = { id: 'cav-lance', name: 'Cavalry lance', pointsPerModel: 2 }
-const BARDING_2: EquipmentOption = { id: 'nightmare-barding', name: 'Nightmare barding', pointsPerModel: 2 }
+// Characters' Pesadilla: "ésta puede estar equipada con Barda (+4 puntos)" (pp.62-63).
+const BARDING_4: EquipmentOption = { id: 'nightmare-barding', name: 'Nightmare barding', pointsPerModel: 4 }
 // Wight Cavalry: heavy armour +2, barding +8 (replaces light armour + barding)
 const HEAVY_ARMOUR_CAV_2: EquipmentOption = { id: 'heavy-armour', name: 'Heavy armour', pointsPerModel: 2 }
 const BARDING_8: EquipmentOption = { id: 'nightmare-barding', name: 'Nightmare barding', pointsPerModel: 8 }
@@ -56,7 +57,7 @@ const GREAT_SPECTRAL_WOLF: EquipmentOption = {
 // ── Character mounts ─────────────────────────────────────────────────────────
 // Replaces the old `nightmare-mount` (+2, flat) EquipmentOption used by several
 // characters (army list pp.62–66). The Nightmare costs +2 pts; characters who
-// could also pay for barding (+2) keep that as an EquipmentOption since it is a
+// could also pay for barding (+4) keep that as an EquipmentOption since it is a
 // wargear upgrade, not a separate mount. Vampires, Necromancers and the Battle
 // Standard Bearer may instead ride a monster (p.62-63: "Pesadilla (+2 puntos) o un
 // Monstruo (consulta la lista de monstruos)"). The p.67 list names no rider, and its
@@ -165,7 +166,7 @@ const units: UnitProfile[] = [
       SHIELD_1,
       LIGHT_ARMOUR_2,
       { id: 'heavy-armour-char', name: 'Heavy armour', pointsPerModel: 3, exclusiveGroup: 'armour' },
-      BARDING_2,
+      BARDING_4,
     ],
     mounts: NIGHTMARE_OR_MONSTER_MOUNTS,
   },
@@ -175,7 +176,7 @@ const units: UnitProfile[] = [
     nameEs: 'Conde Vampiro',
     role: 'character',
     pointsPerModel: 185,
-    statLine: { M: 6, WS: 7, BS: 5, S: 6, T: 5, W: 3, I: 8, A: 3, Ld: 9 },
+    statLine: { M: 6, WS: 7, BS: 5, S: 7, T: 6, W: 3, I: 8, A: 3, Ld: 9 },
     isCharacter: true,
     characterRank: 'wizard2',
     lores: ['necromantic', 'battle', 'dark'],
@@ -198,7 +199,7 @@ const units: UnitProfile[] = [
       SHIELD_1,
       LIGHT_ARMOUR_2,
       { id: 'heavy-armour-char', name: 'Heavy armour', pointsPerModel: 3, exclusiveGroup: 'armour' },
-      BARDING_2,
+      BARDING_4,
     ],
     mounts: NIGHTMARE_OR_MONSTER_MOUNTS,
   },
@@ -210,7 +211,7 @@ const units: UnitProfile[] = [
     nameEs: 'Vampiro Neonato',
     role: 'character',
     pointsPerModel: 70,
-    statLine: { M: 6, WS: 6, BS: 4, S: 5, T: 5, W: 2, I: 7, A: 2, Ld: 8 },
+    statLine: { M: 6, WS: 6, BS: 4, S: 6, T: 5, W: 2, I: 7, A: 2, Ld: 8 },
     isCharacter: true,
     characterRank: 'champion',
     specialRules: [
@@ -230,7 +231,7 @@ const units: UnitProfile[] = [
       SHIELD_1,
       LIGHT_ARMOUR_2,
       { id: 'heavy-armour-char', name: 'Heavy armour', pointsPerModel: 3, exclusiveGroup: 'armour' },
-      BARDING_2,
+      BARDING_4,
     ],
     mounts: NIGHTMARE_OR_MONSTER_MOUNTS,
   },
@@ -256,7 +257,7 @@ const units: UnitProfile[] = [
     options: [
       { id: 'great-weapon', name: 'Great weapon', pointsPerModel: 2 },
       { id: 'halberd-char', name: 'Halberd', pointsPerModel: 2 },
-      BARDING_2,
+      BARDING_4,
     ],
     mounts: NIGHTMARE_OR_MONSTER_MOUNTS,
   },
@@ -280,7 +281,7 @@ const units: UnitProfile[] = [
     options: [
       { id: 'great-weapon', name: 'Great weapon', pointsPerModel: 2 },
       { id: 'halberd-char', name: 'Halberd', pointsPerModel: 2 },
-      BARDING_2,
+      BARDING_4,
     ],
     mounts: NIGHTMARE_OR_MONSTER_MOUNTS,
   },
@@ -304,7 +305,7 @@ const units: UnitProfile[] = [
     options: [
       { id: 'great-weapon', name: 'Great weapon', pointsPerModel: 2 },
       { id: 'halberd-char', name: 'Halberd', pointsPerModel: 2 },
-      BARDING_2,
+      BARDING_4,
     ],
     mounts: NIGHTMARE_OR_MONSTER_MOUNTS,
   },
@@ -328,7 +329,7 @@ const units: UnitProfile[] = [
     options: [
       { id: 'great-weapon', name: 'Great weapon', pointsPerModel: 2 },
       { id: 'halberd-char', name: 'Halberd', pointsPerModel: 2 },
-      BARDING_2,
+      BARDING_4,
     ],
     mounts: NIGHTMARE_OR_MONSTER_MOUNTS,
   },
@@ -340,7 +341,7 @@ const units: UnitProfile[] = [
     nameEs: 'Vampiro Portaestandarte de Batalla',
     role: 'character',
     pointsPerModel: 100,
-    statLine: { M: 6, WS: 6, BS: 4, S: 5, T: 5, W: 2, I: 7, A: 2, Ld: 8 },
+    statLine: { M: 6, WS: 6, BS: 4, S: 6, T: 5, W: 2, I: 7, A: 2, Ld: 8 },
     isCharacter: true,
     characterRank: 'champion',
     canBeBSB: true,
@@ -364,7 +365,7 @@ const units: UnitProfile[] = [
       SHIELD_1,
       LIGHT_ARMOUR_2,
       { id: 'heavy-armour-char', name: 'Heavy armour', pointsPerModel: 3, exclusiveGroup: 'armour' },
-      BARDING_2,
+      BARDING_4,
     ],
     mounts: NIGHTMARE_OR_MONSTER_MOUNTS,
   },
@@ -398,7 +399,7 @@ const units: UnitProfile[] = [
       SHIELD_1,
       LIGHT_ARMOUR_2,
       { id: 'heavy-armour-char', name: 'Heavy armour', pointsPerModel: 3, exclusiveGroup: 'armour' },
-      BARDING_2,
+      BARDING_4,
     ],
     mounts: NIGHTMARE_OR_MONSTER_MOUNTS,
   },
@@ -588,7 +589,7 @@ const units: UnitProfile[] = [
     nameEs: 'Melkhior, Anciano del Clan Necrarca',
     role: 'character',
     pointsPerModel: 660,
-    statLine: { M: 8, WS: 6, BS: 4, S: 6, T: 6, W: 4, I: 7, A: 4, Ld: 10 },
+    statLine: { M: 6, WS: 6, BS: 4, S: 6, T: 6, W: 4, I: 7, A: 4, Ld: 10 },
     isCharacter: true,
     characterRank: 'wizard4',
     lores: ['necromantic'],
@@ -671,7 +672,7 @@ const units: UnitProfile[] = [
     nameEs: 'Walach la Estrella Negra',
     role: 'character',
     pointsPerModel: 550,
-    statLine: { M: 8, WS: 9, BS: 6, S: 7, T: 6, W: 4, I: 9, A: 5, Ld: 10 },
+    statLine: { M: 6, WS: 9, BS: 6, S: 7, T: 6, W: 4, I: 9, A: 5, Ld: 10 },
     isCharacter: true,
     characterRank: 'wizard3',
     lores: ['necromantic'],

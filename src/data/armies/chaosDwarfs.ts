@@ -142,7 +142,7 @@ const LAMMASU_MOUNT: MountOption = {
 }
 const GIANT_WOLF_MOUNT: MountOption = {
   id: 'mount-giant-wolf', name: 'Giant Wolf', nameEs: 'Lobo Gigante',
-  points: 4, statLine: { M: 9, WS: 3, BS: 0, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 3 },
+  points: 4, statLine: { M: 9, WS: 4, BS: 0, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 3 },
 }
 
 /** Mounts available to Chaos Dwarf characters (Great Taurus or Lammasu). */
@@ -399,7 +399,7 @@ const units: UnitProfile[] = [
     pointsPerModel: 5.5,
     statLine: hobgoblin(),
     minSize: 5,
-    options: [BOWS_2, LIGHT_ARMOUR_1, SHIELD_HALF],
+    options: [LIGHT_ARMOUR_1, SHIELD_HALF],
     specialRules: ['Hand weapon & bow', ...HOBGOBLIN_RULES, BLACK_ORC_OFFICERS],
   },
   {
@@ -555,7 +555,7 @@ const units: UnitProfile[] = [
     nameEs: 'Mantícora',
     role: 'monster',
     pointsPerModel: 200,
-    statLine: { M: 6, WS: 6, BS: 0, S: 7, T: 5, W: 5, I: 4, A: 4, Ld: 8 },
+    statLine: { M: 6, WS: 6, BS: 0, S: 7, T: 7, W: 5, I: 4, A: 4, Ld: 8 },
     specialRules: ['Flying', 'Large target'],
   },
   {
@@ -564,7 +564,7 @@ const units: UnitProfile[] = [
     nameEs: 'Quimera',
     role: 'monster',
     pointsPerModel: 250,
-    statLine: { M: 6, WS: 4, BS: 0, S: 6, T: 6, W: 6, I: 4, A: 6, Ld: 8 },
+    statLine: { M: 6, WS: 4, BS: 0, S: 7, T: 6, W: 6, I: 4, A: 6, Ld: 8 },
     specialRules: ['Flying', 'Large target'],
   },
   {
@@ -591,7 +591,7 @@ const units: UnitProfile[] = [
     nameEs: 'Serpiente Alada',
     role: 'monster',
     pointsPerModel: 180,
-    statLine: { M: 6, WS: 5, BS: 0, S: 6, T: 4, W: 4, I: 4, A: 3, Ld: 5 },
+    statLine: { M: 6, WS: 5, BS: 0, S: 5, T: 6, W: 4, I: 4, A: 3, Ld: 5 },
     specialRules: ['Flying', 'Large target'],
   },
   {
@@ -636,7 +636,7 @@ const units: UnitProfile[] = [
     nameEs: 'Gran Dragón',
     role: 'monster',
     pointsPerModel: 600,
-    statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 8, A: 8, Ld: 8 },
+    statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 7, A: 8, Ld: 8 },
     specialRules: ['Flying', 'Terror', 'Large target'],
   },
   {
@@ -645,7 +645,7 @@ const units: UnitProfile[] = [
     nameEs: 'Dragón Emperador',
     role: 'monster',
     pointsPerModel: 750,
-    statLine: { M: 6, WS: 8, BS: 0, S: 8, T: 8, W: 9, I: 9, A: 9, Ld: 9 },
+    statLine: { M: 6, WS: 8, BS: 0, S: 8, T: 8, W: 9, I: 6, A: 9, Ld: 9 },
     specialRules: ['Flying', 'Terror', 'Large target'],
   },
 ]

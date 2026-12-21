@@ -41,17 +41,17 @@ const SPEAR_1: EquipmentOption = { id: 'spears', name: 'Spears', pointsPerModel:
 const SHIELD_1: EquipmentOption = { id: 'shield', name: 'Shields', pointsPerModel: 1 }
 const LIGHT_ARMOUR_2: EquipmentOption = { id: 'light-armour', name: 'Light armour', pointsPerModel: 2 }
 // Skink missile options (Skink Warriors p.76):
-//   short bows +½/model, javelins (Skinks only) +1/model, shields +1/model,
+//   short bows +½/model or "javelins and shields (+1 point per model)", one price for both;
 //   poisoned arrows / javelin tips +½/model (hits at S4).
 const SHORT_BOW_HALF: EquipmentOption = { id: 'short-bow', name: 'Short bows', pointsPerModel: 0.5 }
-const JAVELINS_1: EquipmentOption = { id: 'javelins', name: 'Javelins', pointsPerModel: 1 }
+const JAVELINS_AND_SHIELDS_1: EquipmentOption = { id: 'javelins', name: 'Javelins and shields', pointsPerModel: 1 }
 const POISON_TIPS_HALF: EquipmentOption = { id: 'poison-tips', name: 'Poisoned arrows / javelin tips (S4)', pointsPerModel: 0.5 }
 // Terradon rider options (p.77): spears or javelins +1/model, shields +1/model,
-//   poisoned arrows / javelins +½/model (hits at S4).
+//   poisoned arrows / javelins +½ "per Skink", and each Terradon carries two (hits at S4).
 const TERRADON_SPEAR_1: EquipmentOption = { id: 'spears', name: 'Spears', pointsPerModel: 1 }
 const TERRADON_JAVELINS_1: EquipmentOption = { id: 'javelins', name: 'Javelins', pointsPerModel: 1 }
 const TERRADON_SHIELD_1: EquipmentOption = { id: 'shield', name: 'Shields', pointsPerModel: 1 }
-const TERRADON_POISON_HALF: EquipmentOption = { id: 'poison-tips', name: 'Poisoned arrows / javelins (S4)', pointsPerModel: 0.5 }
+const TERRADON_POISON_1: EquipmentOption = { id: 'poison-tips', name: 'Poisoned arrows / javelins (S4)', pointsPerModel: 1 }
 
 // Slann Mage-Priest level upgrades (army list p.73).
 // Base = Mage-Priest & Palanquin 115 pts (level 1, 1 spell, 2 magic items).
@@ -305,7 +305,7 @@ const units: UnitProfile[] = [
     // Profile p.76: M6 WS2 BS3 S3 T2 W1 I4 A1 Ld6.
     statLine: skink({ T: 2 }),
     minSize: 5,
-    options: [SHORT_BOW_HALF, JAVELINS_1, SHIELD_1, POISON_TIPS_HALF],
+    options: [SHORT_BOW_HALF, JAVELINS_AND_SHIELDS_1, POISON_TIPS_HALF],
     specialRules: [
       'Armed with hand weapons',
       'Scaly skin save (6+)',
@@ -372,7 +372,7 @@ const units: UnitProfile[] = [
     statLine: { M: 6, WS: 2, BS: 3, S: 3, T: 2, W: 1, I: 4, A: 1, Ld: 6 },
     mount: { name: 'Terradon', nameEs: 'Terradón', statLine: TERRADON_MOUNT.statLine!, specialRules: ['Flying'] },
     minSize: 1,
-    options: [TERRADON_SPEAR_1, TERRADON_JAVELINS_1, TERRADON_SHIELD_1, TERRADON_POISON_HALF],
+    options: [TERRADON_SPEAR_1, TERRADON_JAVELINS_1, TERRADON_SHIELD_1, TERRADON_POISON_1],
     specialRules: [
       '0-1 unit per Slann Mage-Priest (army always entitled to at least 1 unit)',
       'Each model has two Skink riders armed with hand weapons and short bows',
@@ -438,11 +438,11 @@ const units: UnitProfile[] = [
 
   // ===== Monsters (0-25%) =====
 
-  // LIZARD SWARMS (p.78) — 50 pts/base at half cost; max = number of eligible regiments.
+  // LIZARD SWARMS (p.78) — 50 pts/base at half cost, one per eligible regiment; 100 beyond.
   {
     id: 'lz-lizard-swarms',
-    name: 'Lizard Swarms',
-    nameEs: 'Enjambres de Lagartos',
+    name: 'Lizard Swarms (half price)',
+    nameEs: 'Enjambres de Lagartos (mitad de coste)',
     role: 'monster',
     pointsPerModel: 50, // 50 pts/base (half cost) up to as many as eligible regiments; 100 pts/base beyond
     // Profile p.78: M4 WS3 BS0 S3 T2 W5 I1 A5 Ld10.
@@ -454,14 +454,44 @@ const units: UnitProfile[] = [
       'All Lizard Swarms in the army must be massed into a single unit',
     ],
   },
+  {
+    id: 'lz-lizard-swarms-full',
+    name: 'Lizard Swarms (full price)',
+    nameEs: 'Enjambres de Lagartos (coste normal)',
+    role: 'monster',
+    pointsPerModel: 100,
+    // Profile p.78: M4 WS3 BS0 S3 T2 W5 I1 A5 Ld10.
+    statLine: { M: 4, WS: 3, BS: 0, S: 3, T: 2, W: 5, I: 1, A: 5, Ld: 10 },
+    specialRules: [
+      '50 pts/base (half cost) up to as many as eligible regiments; 100 pts/base beyond that',
+      'No armour save',
+      'Immune to psychology and break tests',
+      'All Lizard Swarms in the army must be massed into a single unit',
+    ],
+  },
 
-  // SERPENT SWARMS (p.78) — 50 pts/base at half cost; max = number of eligible regiments.
+  // SERPENT SWARMS (p.78) — 50 pts/base at half cost, one per eligible regiment; 100 beyond.
   {
     id: 'lz-serpent-swarms',
-    name: 'Serpent Swarms',
-    nameEs: 'Enjambres de Serpientes',
+    name: 'Serpent Swarms (half price)',
+    nameEs: 'Enjambres de Serpientes (mitad de coste)',
     role: 'monster',
     pointsPerModel: 50,
+    // Profile p.78: M3 WS3 BS0 S4 T2 W5 I1 A5 Ld10.
+    statLine: { M: 3, WS: 3, BS: 0, S: 4, T: 2, W: 5, I: 1, A: 5, Ld: 10 },
+    specialRules: [
+      '50 pts/base (half cost) up to as many as eligible regiments; 100 pts/base beyond that',
+      'No armour save',
+      'Immune to psychology and break tests',
+      'All Serpent Swarms in the army must be massed into a single unit',
+    ],
+  },
+  {
+    id: 'lz-serpent-swarms-full',
+    name: 'Serpent Swarms (full price)',
+    nameEs: 'Enjambres de Serpientes (coste normal)',
+    role: 'monster',
+    pointsPerModel: 100,
     // Profile p.78: M3 WS3 BS0 S4 T2 W5 I1 A5 Ld10.
     statLine: { M: 3, WS: 3, BS: 0, S: 4, T: 2, W: 5, I: 1, A: 5, Ld: 10 },
     specialRules: [
@@ -503,11 +533,11 @@ const units: UnitProfile[] = [
     nameEs: 'Enjambres (Ranas / Insectos-Arañas / Escorpiones)',
     role: 'monster',
     pointsPerModel: 100,
-    // Profiles p.78: Frogs M4 S3; Insects/Spiders M4 S2; Scorpions M4 S4.
+    // Profiles p.78: Frogs M4 S3; Insects/Spiders M4 S3; Scorpions M4 S4.
     // All share WS3 BS0 T2 W5 I1 A5 Ld10.
     statLine: { M: 4, WS: 3, BS: 0, S: 3, T: 2, W: 5, I: 1, A: 5, Ld: 10 },
     specialRules: [
-      'Frogs S3 / Insects-Spiders S2 / Scorpions S4 (choose profile when fielded)',
+      'Frogs S3 / Insects-Spiders S3 / Scorpions S4 (choose profile when fielded)',
       'Immune to psychology and break tests',
     ],
   },
@@ -619,7 +649,7 @@ const units: UnitProfile[] = [
     pointsPerModel: 85,
     // Profile p.84: Inxi-Huinzi M6 WS4 BS5 S4 T3 W2 I6 A3 Ld7;
     //               Horned One M8 WS4 BS0 S4 T4 W1 I1 A3 Ld3.
-    statLine: { M: 8, WS: 4, BS: 5, S: 4, T: 3, W: 2, I: 6, A: 3, Ld: 7 },
+    statLine: { M: 6, WS: 4, BS: 5, S: 4, T: 3, W: 2, I: 6, A: 3, Ld: 7 },
     isCharacter: true,
     characterRank: 'hero',
     canBeGeneral: false,
@@ -721,6 +751,9 @@ const units: UnitProfile[] = [
   },
 ]
 
+// Regiments that each allow one half-price Lizard and one Serpent Swarm (p.78).
+const SWARM_REGIMENTS = ['lz-temple-guard', 'lz-saurus-warriors', 'lz-skink-warriors', 'lz-cold-one-riders']
+
 export const LIZARDMEN: Army = {
   id: 'lizardmen',
   name: 'Lizardmen',
@@ -731,6 +764,8 @@ export const LIZARDMEN: Army = {
   magicItems: COMMON_MAGIC_ITEMS,
   selectionRules: {
     ratioCaps: [
+      { unitId: 'lz-serpent-swarms', perUnit: { ids: SWARM_REGIMENTS }, labelEn: 'Serpent Swarms (half price)', labelEs: 'Enjambres de Serpientes (mitad de coste)' },
+      { unitId: 'lz-lizard-swarms', perUnit: { ids: SWARM_REGIMENTS }, labelEn: 'Lizard Swarms (half price)', labelEs: 'Enjambres de Lagartos (mitad de coste)' },
       { unitId: 'lz-temple-guard', perUnit: { ids: ['lz-slann'] }, labelEn: 'Temple Guard', labelEs: 'Guardianes del Templo Saurus' },
       { unitId: 'lz-terradons', perUnit: { ids: ['lz-slann'] }, floor: 1, labelEn: 'Terradons', labelEs: 'Terradones' },
     ],

@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { getArmy } from './index'
+import { ARMIES, getArmy } from './index'
+import { MAGIC_LORES } from '../lores'
 import { validateRoster } from '../../rules/validate'
-import { entryPoints, magicStandardPoints } from '../../rules/points'
+import { effectiveStatLine, entryPoints, magicStandardPoints } from '../../rules/points'
 import { eligibleMagicStandards } from '../../rules/entryView'
 import { RULE_PHRASE_ES } from '../../i18n/rulePhrases'
 import type { MountOption, Roster, RosterEntry, StatLine, UnitProfile } from '../types'
@@ -520,5 +521,147 @@ describe('Dragon Princes: the Standard of Caledor', () => {
   it('warns when the unit has no standard bearer', () => {
     expect(rules(entry({ optionIds: [] }))).toContain('standard-required')
     expect(rules(entry({}))).not.toContain('standard-required')
+  })
+})
+
+// Review of 2026-12-21: every army compared with its scanned book. Each row is the printed
+// value and its printed page.
+describe('review 2026-12-21: corrected prices', () => {
+  const total = (armyId: string, unitId: string, size: number, optionIds: string[] = []) =>
+    entryPoints({ id: 'e', unitId, size, optionIds, magicItemIds: [] }, getArmy(armyId)!)
+
+  it.each([
+    ['empire', 'emp-wizard', 1, ['wizard-l2'], 118, 'Imperio p.58'],
+    ['empire', 'emp-wizard', 1, ['wizard-l3'], 190, 'Imperio p.58'],
+    ['empire', 'emp-wizard', 1, ['wizard-l4'], 287, 'Imperio p.58'],
+    ['empire', 'emp-halflings', 10, ['bow'], 45, 'Imperio p.64'],
+    ['empire', 'emp-halflings', 10, ['spear'], 40, 'Imperio p.64'],
+    ['undead', 'ud-general-great-necromancer', 1, ['wizard-l4'], 410, 'No Muertos p.79'],
+    ['wood-elves', 'we-wild-rider-knights', 5, ['longbow'], 165, 'Elfos Silvanos p.66'],
+    ['wood-elves', 'we-war-chariot', 1, ['spear'], 77, 'Elfos Silvanos p.66'],
+    ['vampire-counts', 'vc-vampire-count', 1, ['nightmare-barding'], 189, 'Condes Vampiro p.62'],
+    ['chaos-dwarfs', 'cd-hobgoblin-archers', 10, [], 55, 'Enanos del Caos p.60'],
+    ['skaven', 'sk-stormvermin', 10, ['shield'], 105, 'Skaven p.63'],
+    ['skaven', 'sk-sewer-runners', 10, ['slings'], 130, 'Skaven p.64'],
+    ['skaven', 'sk-slaves', 10, ['shield', 'slings'], 35, 'Skaven p.65'],
+    ['orcs-and-goblins', 'og-savage-boar-boyz', 5, ['spears', 'bow'], 155, 'Orcos y Goblins p.82'],
+    ['orcs-and-goblins', 'og-orc-boar-boyz', 5, ['spears'], 145, 'Orcos y Goblins p.82'],
+    ['orcs-and-goblins', 'og-goblin-wolf-riders', 5, ['spears', 'light-armour'], 60, 'Orcos y Goblins p.82'],
+    ['orcs-and-goblins', 'og-goblins', 10, ['light-armour'], 35, 'Orcos y Goblins p.84'],
+    ['orcs-and-goblins', 'og-squig-hunters', 6, [], 24, 'Orcos y Goblins p.85'],
+    ['lizardmen', 'lz-skink-warriors', 10, ['javelins'], 55, 'Hombres Lagarto p.76'],
+    ['lizardmen', 'lz-terradons', 2, ['poison-tips'], 82, 'Hombres Lagarto p.77'],
+    ['chaos', 'ch-lord-of-change', 1, [], 525, 'Reino del Caos p.112'],
+    ['chaos', 'ch-lord-of-change', 1, ['master-of-sorcery-4'], 725, 'Reino del Caos p.68'],
+  ] as const)('%s %s x%i %j = %d (%s)', (armyId, unitId, size, optionIds, points) => {
+    expect(total(armyId, unitId, size, [...optionIds])).toBe(points)
+  })
+
+  // Dogs of War pp.31-59: "X and 4 troopers cost a total of N points", then N per extra model.
+  it.each([
+    ['dow-golgfag', 500, 44], ['dow-braganza', 151, 13], ['dow-long-drong', 263, 13],
+    ['dow-voland', 215, 35], ['dow-pirazzo', 96, 10], ['dow-al-muktar', 212, 12],
+    ['dow-leopold', 130, 10], ['dow-marksmen', 136, 11], ['dow-beorg', 231, 11],
+    ['dow-vespero', 115, 9], ['dow-alcatani', 90, 9], ['dow-ricco', 141, 12],
+    ['dow-birdmen', 170, 20],
+  ])('%s: five models cost %d, each extra one %d', (unitId, minimum, extra) => {
+    expect(total('dogs-of-war', unitId, 5)).toBe(minimum)
+    expect(total('dogs-of-war', unitId, 8)).toBe(minimum + 3 * extra)
+  })
+
+  // Skaven p.68, Hombres Lagarto p.78: one half-price base per regiment, 100 for any other.
+  it.each([
+    ['skaven', 'sk-rat-swarms', 'sk-clanrats'],
+    ['lizardmen', 'lz-lizard-swarms', 'lz-skink-warriors'],
+    ['lizardmen', 'lz-serpent-swarms', 'lz-saurus-warriors'],
+  ])('%s %s: half price once per regiment', (armyId, swarmId, regimentId) => {
+    const army = getArmy(armyId)!
+    const ratio = (swarms: string[]) =>
+      validateRoster({
+        id: 'r', name: 'r', armyId, pointsLimit: 0,
+        entries: [...swarms, regimentId].map((unitId, i) => ({ id: `e${i}`, unitId, size: 10, optionIds: [], magicItemIds: [] })),
+      }, army, 'en').filter((v) => v.rule === 'unit-ratio-max')
+    expect(total(armyId, swarmId, 1)).toBe(50)
+    expect(total(armyId, `${swarmId}-full`, 1)).toBe(100)
+    expect(ratio([swarmId])).toEqual([])
+    expect(ratio([swarmId, `${swarmId}-full`])).toEqual([])
+    expect(ratio([swarmId, swarmId])).toHaveLength(1)
+  })
+
+  it('Heartseeker costs 50 (Warhammer Magia p.34)', () => {
+    expect(getArmy('empire')!.magicItems.find((i) => i.id === 'mi-heartseeker')!.points).toBe(50)
+  })
+
+  it('Warp Lightning costs 2 power (Warhammer Magia p.69)', () => {
+    expect(MAGIC_LORES.skaven.spells.find((s) => s.name === 'Warp Lightning')!.castingValue).toBe(2)
+  })
+})
+
+describe('review 2026-12-21: corrected profiles', () => {
+  it.each([
+    ['vampire-counts', 'vc-vampire-count', line(6, 7, 5, 7, 6, 3, 8, 3, 9), 'Condes Vampiro p.62'],
+    ['vampire-counts', 'vc-vampire-neonate', line(6, 6, 4, 6, 5, 2, 7, 2, 8), 'Condes Vampiro p.62'],
+    ['vampire-counts', 'vc-vampire-bsb', line(6, 6, 4, 6, 5, 2, 7, 2, 8), 'Condes Vampiro p.63'],
+    ['vampire-counts', 'vc-melkhior', line(6, 6, 4, 6, 6, 4, 7, 4, 10), 'Condes Vampiro p.74'],
+    ['vampire-counts', 'vc-walach', line(6, 9, 6, 7, 6, 4, 9, 5, 10), 'Condes Vampiro p.79'],
+    ['dwarfs', 'dw-longbeards', line(3, 5, 3, 4, 4, 1, 3, 1, 9), 'Enanos p.85'],
+    ['dwarfs', 'dw-hammerers', line(3, 5, 3, 4, 4, 1, 3, 1, 9), 'Enanos p.85'],
+    ['dwarfs', 'dw-ironbreakers', line(3, 5, 3, 4, 4, 1, 3, 1, 9), 'Enanos p.86'],
+    ['skaven', 'sk-stormvermin', line(5, 4, 3, 4, 3, 1, 5, 1, 5), 'Skaven p.63'],
+    ['skaven', 'sk-sewer-runners', line(6, 4, 4, 4, 3, 1, 5, 1, 7), 'Skaven p.64'],
+    ['skaven', 'sk-assassins', line(6, 5, 4, 4, 3, 1, 5, 2, 7), 'Skaven p.64'],
+    ['skaven', 'sk-plague-monks', line(5, 3, 3, 3, 4, 1, 4, 1, 5), 'Skaven p.65'],
+    ['skaven', 'sk-plague-censer-bearers', line(5, 4, 0, 4, 4, 1, 4, 1, 5), 'Skaven p.65'],
+    ['skaven', 'sk-verminlord', line(8, 8, 8, 8, 7, 7, 10, 8, 10), 'Skaven p.62'],
+    ['skaven', 'sk-skrolk', line(5, 6, 4, 4, 5, 3, 7, 4, 7), 'Skaven p.70'],
+    ['skaven', 'sk-ikit-claw', line(5, 5, 3, 5, 4, 4, 8, 3, 9), 'Skaven p.71'],
+    ['skaven', 'sk-snitch', line(6, 8, 6, 4, 4, 3, 10, 5, 9), 'Skaven p.73'],
+    ['skaven', 'sk-manticore', line(6, 6, 0, 7, 7, 5, 4, 4, 8), 'Skaven p.68'],
+    ['skaven', 'sk-winged-serpent', line(6, 5, 0, 5, 6, 4, 4, 3, 5), 'Skaven p.68'],
+    ['chaos-dwarfs', 'cd-manticore', line(6, 6, 0, 7, 7, 5, 4, 4, 8), 'Enanos del Caos p.62'],
+    ['chaos-dwarfs', 'cd-chimera', line(6, 4, 0, 7, 6, 6, 4, 6, 8), 'Enanos del Caos p.62'],
+    ['chaos-dwarfs', 'cd-winged-serpent', line(6, 5, 0, 5, 6, 4, 4, 3, 5), 'Enanos del Caos p.62'],
+    ['wood-elves', 'we-pegasus', line(8, 3, 0, 4, 4, 3, 4, 2, 5), 'Elfos Silvanos p.69'],
+    ['wood-elves', 'we-unicorn', line(9, 5, 0, 4, 4, 3, 4, 2, 9), 'Elfos Silvanos p.69'],
+    ['bretonnia', 'br-commoner-champion', line(4, 4, 4, 4, 3, 1, 4, 2, 7), 'Bretonia p.61'],
+    ['dogs-of-war', 'dow-golgfag', line(6, 3, 2, 4, 5, 3, 3, 2, 7), 'Mercenarios p.31'],
+    ['lizardmen', 'lz-inxi-huinzi', line(6, 4, 5, 4, 3, 2, 6, 3, 7), 'Hombres Lagarto p.84'],
+  ] as const)('%s %s', (armyId, unitId, expected) => {
+    expect(effectiveStatLine(unitOf(armyId, unitId), [])).toEqual(expected)
+  })
+
+  it('the Screaming Bell shows its carriage, with the Bellringer beneath (Skaven p.67)', () => {
+    const bell = unitOf('skaven', 'sk-screaming-bell')
+    expect(bell.statLine).toEqual({ S: 7, T: 7, W: 6, I: 1 })
+    expect(bell.profiles!.map((p) => p.statLine)).toEqual([line(5, 3, 3, 4, 3, 1, 4, 1, 4)])
+  })
+
+  // Every book that lists them prints the same three Dragon rows.
+  it('Great and Emperor Dragons are the same creature in every army', () => {
+    const rows = (suffix: string) => ARMIES.flatMap((a) => a.units.flatMap((u) => [
+      ...(u.id.endsWith(`-${suffix}`) && !u.isCharacter ? [u.statLine] : []),
+      ...(u.mounts ?? []).filter((m) => m.id === `mount-${suffix}`).map((m) => m.statLine),
+    ]))
+    for (const [suffix, expected] of [
+      ['great-dragon', line(6, 7, 0, 7, 7, 8, 7, 8, 8)],
+      ['emperor-dragon', line(6, 8, 0, 8, 8, 9, 6, 9, 9)],
+    ] as const) {
+      expect(rows(suffix).length).toBeGreaterThan(10)
+      for (const row of rows(suffix)) expect(row).toEqual(expected)
+    }
+  })
+
+  it('mounts share the corrected rows', () => {
+    for (const [armyId, id, expected] of [
+      ['wood-elves', 'mount-pegasus', line(8, 3, 0, 4, 4, 3, 4, 2, 5)],
+      ['wood-elves', 'mount-unicorn', line(9, 5, 0, 4, 4, 3, 4, 2, 9)],
+      ['dark-elves', 'mount-dark-steed', line(9, 3, 0, 3, 3, 1, 4, 1, 5)],
+      ['chaos-dwarfs', 'mount-giant-wolf', line(9, 4, 0, 3, 3, 1, 3, 1, 3)],
+      ['skaven', 'mount-manticore', line(6, 6, 0, 7, 7, 5, 4, 4, 8)],
+    ] as const) {
+      const found = mountsWithId(armyId, id)
+      expect(found.length).toBeGreaterThan(0)
+      for (const m of found) expect(m.statLine).toEqual(expected)
+    }
   })
 })

@@ -23,7 +23,10 @@ const ADD_HAND_WEAPON: EquipmentOption = { id: 'add-hand-weapon', name: 'Additio
 const TWO_HAND_WEAPON: EquipmentOption = { id: 'two-hand', name: 'Two-handed weapon', pointsPerModel: 2 }
 const HALBERD: EquipmentOption = { id: 'halberd', name: 'Halberd', pointsPerModel: 2 }
 const SPEAR: EquipmentOption = { id: 'spear', name: 'Spear', pointsPerModel: 1 }
-const BOW: EquipmentOption = { id: 'bow', name: 'Bow (Long bow)', pointsPerModel: 2 }
+// Halflings pay their own prices (p.64): "arcos por un coste adicional de +1 punto por
+// miniatura, o lanzas por un coste de +0,5 punto por miniatura".
+const HALFLING_BOW: EquipmentOption = { id: 'bow', name: 'Bow', pointsPerModel: 1 }
+const HALFLING_SPEAR: EquipmentOption = { id: 'spear', name: 'Spear', pointsPerModel: 0.5 }
 const CROSSBOW: EquipmentOption = { id: 'crossbow', name: 'Crossbow', pointsPerModel: 3 }
 const SHIELD_1: EquipmentOption = { id: 'shield', name: 'Shields', pointsPerModel: 1 }
 const SHIELD_HALF: EquipmentOption = { id: 'shield', name: 'Shields', pointsPerModel: 0.5 }
@@ -31,7 +34,8 @@ const LIGHT_ARMOUR_2: EquipmentOption = { id: 'light-armour', name: 'Light armou
 const LIGHT_ARMOUR_1: EquipmentOption = { id: 'light-armour', name: 'Light armour', pointsPerModel: 1 }
 
 // Battle Wizard level upgrades (p.58). Costs: Hechicero 56 → Paladín Hechicero 118
-// → Maestro Hechicero 190 → Gran Hechicero 287. Cumulative deltas: +62 / +72 / +97.
+// → Maestro Hechicero 190 → Gran Hechicero 287. The levels are pick-one, so each price is
+// the whole difference from the base 56: +62 / +134 / +231.
 // Magic-item slots: 1 / 2 / 3 / 4.
 //
 // OLD-37 — each level has its OWN profile in the p.58 table (M in cm; 10cm → 4"):
@@ -41,8 +45,8 @@ const LIGHT_ARMOUR_1: EquipmentOption = { id: 'light-armour', name: 'Light armou
 //   Gran Hechicero     10 3 3 4 4 4 6 3 8
 const EMP_WIZARD_LEVELS: EquipmentOption[] = [
   { id: 'wizard-l2', name: 'Wizard Level 2 (Paladín Hechicero)', pointsPerModel: 62, magicItemSlotsDelta: 1, statLine: human({ S: 4, T: 4, W: 2, I: 4 }) },
-  { id: 'wizard-l3', name: 'Wizard Level 3 (Maestro Hechicero)', pointsPerModel: 72, magicItemSlotsDelta: 2, statLine: human({ S: 4, T: 4, W: 3, I: 5, A: 2 }) },
-  { id: 'wizard-l4', name: 'Wizard Level 4 (Gran Hechicero)', pointsPerModel: 97, magicItemSlotsDelta: 3, statLine: human({ S: 4, T: 4, W: 4, I: 6, A: 3, Ld: 8 }) },
+  { id: 'wizard-l3', name: 'Wizard Level 3 (Maestro Hechicero)', pointsPerModel: 134, magicItemSlotsDelta: 2, statLine: human({ S: 4, T: 4, W: 3, I: 5, A: 2 }) },
+  { id: 'wizard-l4', name: 'Wizard Level 4 (Gran Hechicero)', pointsPerModel: 231, magicItemSlotsDelta: 3, statLine: human({ S: 4, T: 4, W: 4, I: 6, A: 3, Ld: 8 }) },
 ]
 
 // --- Character mounts. Empire characters "may ride a Warhorse (+3) or a Monster"
@@ -86,7 +90,7 @@ const DRAGON_MOUNT: MountOption = {
 }
 const GREAT_DRAGON_MOUNT: MountOption = {
   id: 'mount-great-dragon', name: 'Great Dragon', nameEs: 'Gran Dragón',
-  points: 600, statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 8, A: 8, Ld: 8 },
+  points: 600, statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 7, A: 8, Ld: 8 },
   specialRules: ['Large target', 'Terror', 'Flying', 'Breath weapon'],
 }
 const EMPEROR_DRAGON_MOUNT: MountOption = {
@@ -738,7 +742,7 @@ const units: UnitProfile[] = [
     pointsPerModel: 3.5,
     statLine: { M: 4, WS: 2, BS: 4, S: 2, T: 2, W: 1, I: 5, A: 1, Ld: 8 },
     minSize: 5,
-    options: [BOW, SPEAR, LIGHT_ARMOUR_1, SHIELD_HALF],
+    options: [HALFLING_BOW, HALFLING_SPEAR, LIGHT_ARMOUR_1, SHIELD_HALF],
     specialRules: ['Hand weapon'],
   },
   {
@@ -892,7 +896,7 @@ const units: UnitProfile[] = [
     nameEs: 'Gran Dragón',
     role: 'monster',
     pointsPerModel: 600,
-    statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 8, A: 8, Ld: 8 },
+    statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 7, A: 8, Ld: 8 },
     specialRules: ['Large target', 'Terror', 'Flying', 'Breath weapon'],
   },
   {

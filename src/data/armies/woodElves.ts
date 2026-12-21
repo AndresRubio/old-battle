@@ -28,9 +28,9 @@ const SHIELD_1: EquipmentOption = { id: 'shield', name: 'Shields', pointsPerMode
 const SHIELD_2: EquipmentOption = { id: 'shield', name: 'Shields', pointsPerModel: 2 }
 const LIGHT_ARMOUR_2: EquipmentOption = { id: 'light-armour', name: 'Light armour', pointsPerModel: 2 }
 const LIGHT_ARMOUR_4: EquipmentOption = { id: 'light-armour', name: 'Light armour', pointsPerModel: 4 }
-const LONGBOW_2: EquipmentOption = { id: 'longbow', name: 'Longbows', pointsPerModel: 2 }
 const LONGBOW_3: EquipmentOption = { id: 'longbow', name: 'Longbows', pointsPerModel: 3 }
 const LONGBOW_6: EquipmentOption = { id: 'longbow', name: 'Longbows', pointsPerModel: 6 }
+const SPEAR_1: EquipmentOption = { id: 'spear', name: 'Spears', pointsPerModel: 1 }
 const SPEAR_2: EquipmentOption = { id: 'spear', name: 'Spears', pointsPerModel: 2 }
 const CAV_LANCE_4: EquipmentOption = { id: 'cav-lance', name: 'Cavalry lances', pointsPerModel: 4 }
 const JAVELIN_1: EquipmentOption = { id: 'javelin', name: 'Javelins', pointsPerModel: 1 }
@@ -91,12 +91,12 @@ const HUNTING_HOUND_PROFILE: ProfileBlock = {
 }
 const UNICORN_MOUNT: MountOption = {
   id: 'mount-unicorn', name: 'Unicorn', nameEs: 'Unicornio',
-  points: 90, statLine: { M: 9, WS: 4, BS: 0, S: 4, T: 4, W: 3, I: 4, A: 4, Ld: 9 },
+  points: 90, statLine: { M: 9, WS: 5, BS: 0, S: 4, T: 4, W: 3, I: 4, A: 2, Ld: 9 },
   specialRules: ['Magic resistance'],
 }
 const PEGASUS_MOUNT: MountOption = {
   id: 'mount-pegasus', name: 'Pegasus', nameEs: 'Pegaso',
-  points: 50, statLine: { M: 8, WS: 3, BS: 0, S: 4, T: 3, W: 4, I: 4, A: 2, Ld: 5 },
+  points: 50, statLine: { M: 8, WS: 3, BS: 0, S: 4, T: 4, W: 3, I: 4, A: 2, Ld: 5 },
   specialRules: ['Flying'],
 }
 const GRIFFON_MOUNT: MountOption = {
@@ -121,12 +121,12 @@ const DRAGON_MOUNT: MountOption = {
 }
 const GREAT_DRAGON_MOUNT: MountOption = {
   id: 'mount-great-dragon', name: 'Great Dragon', nameEs: 'Gran Dragón',
-  points: 600, statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 8, A: 8, Ld: 8 },
+  points: 600, statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 7, A: 8, Ld: 8 },
   specialRules: ['Flying', 'Terror', 'Large target', 'Breath weapon'],
 }
 const EMPEROR_DRAGON_MOUNT: MountOption = {
   id: 'mount-emperor-dragon', name: 'Emperor Dragon', nameEs: 'Dragón Emperador',
-  points: 750, statLine: { M: 6, WS: 8, BS: 0, S: 8, T: 8, W: 9, I: 9, A: 9, Ld: 9 },
+  points: 750, statLine: { M: 6, WS: 8, BS: 0, S: 8, T: 8, W: 9, I: 6, A: 9, Ld: 9 },
   specialRules: ['Flying', 'Terror', 'Large target', 'Breath weapon'],
 }
 
@@ -552,7 +552,7 @@ const units: UnitProfile[] = [
     statLine: elf({ I: 7 }),
     mount: { name: 'Elven Steed', nameEs: 'Corcel Élfico', statLine: ELVEN_STEED_MOUNT.statLine! },
     minSize: 5,
-    options: [LIGHT_ARMOUR_4, SPEAR_2, CAV_LANCE_4, LONGBOW_2, BARDING_8],
+    options: [LIGHT_ARMOUR_4, SPEAR_2, CAV_LANCE_4, LONGBOW_6, BARDING_8],
     specialRules: [
       'Hand weapon & shield; Elven Steed (5+ save)',
       'May skirmish if armed with bows',
@@ -640,7 +640,7 @@ const units: UnitProfile[] = [
         statLine: ELVEN_STEED_MOUNT.statLine!,
       },
     ],
-    options: [SHIELD_1, LONGBOW_3, JAVELIN_1, SPEAR_2],
+    options: [SHIELD_1, LONGBOW_3, JAVELIN_1, SPEAR_1],
     specialRules: [
       'Drawn by 2 Elven Steeds; 2 crew with light armour (6+ save)',
       'May take Scythed Wheels (+20), extra steeds (+6 each) or barding on steeds (+4 each)',
@@ -687,7 +687,7 @@ const units: UnitProfile[] = [
     nameEs: 'Unicornio',
     role: 'monster',
     pointsPerModel: 90,
-    statLine: { M: 9, WS: 4, BS: 0, S: 4, T: 4, W: 3, I: 4, A: 4, Ld: 9 },
+    statLine: { M: 9, WS: 5, BS: 0, S: 4, T: 4, W: 3, I: 4, A: 2, Ld: 9 },
     specialRules: ['Magic resistance'],
   },
   {
@@ -696,7 +696,7 @@ const units: UnitProfile[] = [
     nameEs: 'Pegaso',
     role: 'monster',
     pointsPerModel: 50,
-    statLine: { M: 8, WS: 3, BS: 0, S: 4, T: 3, W: 4, I: 4, A: 2, Ld: 5 },
+    statLine: { M: 8, WS: 3, BS: 0, S: 4, T: 4, W: 3, I: 4, A: 2, Ld: 5 },
     specialRules: ['Flying'],
   },
   {
@@ -723,7 +723,7 @@ const units: UnitProfile[] = [
     nameEs: 'Gran Dragón',
     role: 'monster',
     pointsPerModel: 600,
-    statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 8, A: 8, Ld: 8 },
+    statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 7, A: 8, Ld: 8 },
     specialRules: ['Flying', 'Terror', 'Large target', 'Breath weapon'],
   },
   {
@@ -732,7 +732,7 @@ const units: UnitProfile[] = [
     nameEs: 'Dragón Emperador',
     role: 'monster',
     pointsPerModel: 750,
-    statLine: { M: 6, WS: 8, BS: 0, S: 8, T: 8, W: 9, I: 9, A: 9, Ld: 9 },
+    statLine: { M: 6, WS: 8, BS: 0, S: 8, T: 8, W: 9, I: 6, A: 9, Ld: 9 },
     specialRules: ['Flying', 'Terror', 'Large target', 'Breath weapon'],
   },
   {

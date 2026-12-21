@@ -129,6 +129,8 @@ const EXCLUSIVE_GROUP_LABEL: Record<string, { scope: 'model' | 'unit'; en: strin
   // OLD-83: a Dragon Ogre takes a two-handed weapon "o" an additional hand weapon
   // (Reino del Caos p.119).
   weapon: { scope: 'model', en: 'one extra weapon', es: 'un arma extra' },
+  // A daemon buys one level of Master of Sorcery (Reino del Caos p.68).
+  'master-of-sorcery': { scope: 'model', en: 'one level of Master of Sorcery', es: 'un nivel de Maestro de la Hechicería' },
 }
 
 const MESSAGES: { [K in RuleId]: MessageBuilder<K> } = {

@@ -460,8 +460,8 @@ export const MAGIC_LORES: Record<string, MagicLore> = {
     spells: [
       {
         name: 'Warp Lightning',
-        nameEs: 'Rayo Bruja',
-        castingValue: 1,
+        nameEs: 'Rayo Disformador',
+        castingValue: 2,
         description: 'Bolt of warp lightning strikes first unit in its path up to 24" away inflicting D6 S5 hits. No armour saves allowed.',
         descEs: 'Un rayo de piedra bruja golpea a la primera unidad en su trayectoria hasta 24" de distancia, infligiendo D6 impactos de F5. No se permiten salvaciones por armadura.',
       },

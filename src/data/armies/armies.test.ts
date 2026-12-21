@@ -1097,15 +1097,14 @@ describe('OLD-25: war-machine crew equipment is a real priced option', () => {
     }
   })
 
-  it('Skaven: the Jezzail has 2 crew at +4/model = +8 flat (book p.67)', () => {
-    // "Cada Mosquete Jezzail tiene una dotación de dos Skaven [...] La dotación
-    // de un Mosquete Jezzail puede equiparse con armaduras ligeras a un coste de
-    // +4 puntos por miniatura." Not the generic 2-pt infantry light armour.
+  it('Skaven: the Jezzail crew armour is +4 for the whole crew, flat (book p.67)', () => {
+    // "La dotación de un Mosquete Jezzail puede equiparse con armaduras ligeras
+    // a un coste de +4 puntos por dotación." Not the generic 2-pt infantry light armour.
     const { unit, opt } = crewOption('skaven', 'sk-jezzail')
     expect(unit.pointsPerModel).toBe(30)
     expect(opt.flat).toBe(true)
-    expect(opt.pointsPerModel).toBe(8)
-    expect(withOption('skaven', 'sk-jezzail')).toBe(38)
+    expect(opt.pointsPerModel).toBe(4)
+    expect(withOption('skaven', 'sk-jezzail')).toBe(34)
   })
 
   it('machines the book gives no options keep none', () => {
@@ -2234,6 +2233,11 @@ describe('OLD-43 — units and mounts print the book\'s own token', () => {
     { army: 'skaven', unit: 'sk-doomwheel', column: 'BS', token: '–', page: 'Skaven printed p.31 and p.67' },
     { army: 'skaven', unit: 'sk-doomwheel', column: 'A', token: '–', page: 'Skaven printed p.31 and p.67' },
     { army: 'skaven', unit: 'sk-doomwheel', column: 'Ld', token: '–', page: 'Skaven printed p.31 and p.67' },
+    { army: 'skaven', unit: 'sk-screaming-bell', column: 'M', token: '–', page: 'Skaven printed p.67' },
+    { army: 'skaven', unit: 'sk-screaming-bell', column: 'WS', token: '–', page: 'Skaven printed p.67' },
+    { army: 'skaven', unit: 'sk-screaming-bell', column: 'BS', token: '–', page: 'Skaven printed p.67' },
+    { army: 'skaven', unit: 'sk-screaming-bell', column: 'A', token: '–', page: 'Skaven printed p.67' },
+    { army: 'skaven', unit: 'sk-screaming-bell', column: 'Ld', token: '–', page: 'Skaven printed p.67' },
 
     // H — OLD-47. Imperio printed p.65 = PDF 67, read at 300 dpi:
     //   "Tanque a Vapor  -  3  3  7  10  5  -  -  10"
