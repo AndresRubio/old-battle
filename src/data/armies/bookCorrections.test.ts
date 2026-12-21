@@ -666,3 +666,64 @@ describe('review 2026-12-21: corrected profiles', () => {
     }
   })
 })
+
+// Read on the scans on 2026-12-21; see CITATIONS.md, "Rule gaps closed after the full review".
+describe('rule gaps closed after the full review', () => {
+  const entry = (unitId: string, extra: Partial<RosterEntry> = {}): RosterEntry => ({ id: `${unitId}-${extra.size ?? 1}`, unitId, size: 1, optionIds: [], magicItemIds: [], ...extra })
+  const found = (armyId: string, entries: RosterEntry[]) =>
+    validateRoster({ id: 'r', name: 't', armyId, pointsLimit: 2000, entries }, getArmy(armyId)!, 'en').map((v) => v.rule)
+
+  it('Magnus carries no magic items (Imperio p.68)', () => {
+    expect(found('empire', [entry('emp-magnus', { isGeneral: true, magicItemIds: ['mi-dispel-scroll'] })])).toContain('magic-items-count')
+  })
+
+  it('every army can buy the Power Wand for 25 points (Magia p.75)', () => {
+    for (const army of ARMIES) expect(army.magicItems.find((i) => i.id === 'mi-power-wand')?.points).toBe(25)
+  })
+
+  it('Kragg is the army\'s one Runesmith (Enanos p.81)', () => {
+    expect(found('dwarfs', [entry('dw-kragg-the-grim')])).not.toContain('unit-group-max')
+    expect(found('dwarfs', [entry('dw-kragg-the-grim'), entry('dw-runesmith')])).toContain('unit-group-max')
+  })
+
+  it('the Anvil of Doom needs a Runesmith (Enanos p.84)', () => {
+    expect(found('dwarfs', [entry('dw-anvil-of-doom')])).toContain('unit-requires')
+    expect(found('dwarfs', [entry('dw-anvil-of-doom'), entry('dw-kragg-the-grim')])).not.toContain('unit-requires')
+  })
+
+  it.each(['lz-stegadon', 'lz-salamander'])('%s is a regiment, one per unit of Saurus or Skinks (Lizardmen pp.77-78)', (id) => {
+    expect(unitOf('lizardmen', id).role).toBe('regiment')
+    expect((unitOf('lizardmen', id).options ?? []).map((o) => o.id)).not.toContain('musician')
+    const skinks = entry('lz-skink-warriors', { size: 10 })
+    expect(found('lizardmen', [skinks, entry(id)])).not.toContain('unit-ratio-max')
+    expect(found('lizardmen', [skinks, entry(id, { size: 2 })])).toContain('unit-ratio-max')
+  })
+
+  it('a Stegadon carries its standard on the howdah, with no bearer', () => {
+    const steg = entry('lz-stegadon', { magicStandardId: eligibleMagicStandards(unitOf('lizardmen', 'lz-stegadon'), getArmy('lizardmen')!)[0].id })
+    expect(found('lizardmen', [steg]).filter((r) => r.startsWith('magic-standard'))).toEqual([])
+  })
+
+  it('Mazdamundi brings a unit of Temple Guard like any Slann (Lizardmen pp.75, 87)', () => {
+    expect(found('lizardmen', [entry('lz-lord-mazdamundi', { isGeneral: true }), entry('lz-temple-guard', { size: 5 })])).not.toContain('unit-ratio-max')
+  })
+
+  // Enanos del Caos p.57, "PALADINES"; Movement 8, 20 and 10 cm.
+  it.each([
+    ['cd-champion', 48, line(3, 5, 4, 4, 4, 1, 3, 2, 9)],
+    ['cd-bull-centaur-champion', 106, line(8, 5, 4, 5, 4, 2, 4, 3, 9)],
+    ['cd-hobgoblin-champion', 27, line(4, 4, 4, 4, 3, 1, 3, 2, 6)],
+    ['cd-orc-champion', 33, line(4, 4, 4, 4, 4, 1, 3, 2, 7)],
+    ['cd-black-orc-champion', 42, line(4, 5, 4, 5, 4, 1, 3, 2, 8)],
+    ['cd-goblin-champion', 15, line(4, 3, 4, 4, 3, 1, 3, 2, 5)],
+  ] as Array<[string, number, StatLine]>)('%s as printed', (id, points, stats) => {
+    expect(unitOf('chaos-dwarfs', id)).toMatchObject({ pointsPerModel: points, statLine: stats, characterRank: 'champion', canBeGeneral: false })
+  })
+
+  it('a Hobgoblin Hero rides a Giant Wolf and needs a Hobgoblin regiment (Enanos del Caos p.57)', () => {
+    expect(found('chaos-dwarfs', [entry('cd-hobgoblin-hero')])).toEqual(expect.arrayContaining(['mount-required', 'unit-requires']))
+    const legal = found('chaos-dwarfs', [entry('cd-hobgoblin-hero', { mountId: 'mount-giant-wolf' }), entry('cd-hobgoblins', { size: 10 })])
+    expect(legal).not.toContain('mount-required')
+    expect(legal).not.toContain('unit-requires')
+  })
+})

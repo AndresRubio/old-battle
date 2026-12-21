@@ -389,7 +389,10 @@ const units: UnitProfile[] = [
     id: 'lz-stegadon',
     name: 'Stegadon & 4 Skinks',
     nameEs: 'Estegadón y 4 Skinks',
-    role: 'monster',
+    // p.77 lists it with the regiments: the Monsters List and its 25% start on p.78. A lone one is
+    // legal, or "units of two or more", with no bearer or musician of their own.
+    role: 'regiment',
+    noCommand: true,
     pointsPerModel: 225,
     // "Any Stegadon in the army may have a magic standard attached to its howdah"
     // (printed p.77). Set explicitly: withMagicStandards only auto-derives the flag
@@ -400,7 +403,7 @@ const units: UnitProfile[] = [
     statLine: { M: 6, WS: 2, BS: 0, S: 7, T: 6, W: 6, I: 2, A: 5, Ld: 6 },
     options: [
       { id: 'extra-skink-crew', name: 'Additional Skink crewman', pointsPerModel: 6 },
-      { id: 'giant-bow', name: 'Giant bow (range 36", S5, crewed by 2 Skinks)', pointsPerModel: 20, flat: true },
+      { id: 'giant-bow', name: 'Giant bow (range 36", S5, crewed by 2 Skinks)', pointsPerModel: 20 },
     ],
     specialRules: [
       'May include as many Stegadons as there are units of Saurus Temple Guards, Saurus Warriors, Skink Warriors or Cold One Riders',
@@ -420,7 +423,9 @@ const units: UnitProfile[] = [
     id: 'lz-salamander',
     name: 'Salamander Hunting Pack',
     nameEs: 'Manada de Salamandras',
-    role: 'monster',
+    // p.78 prints it above the Monsters List, so it is paid for as a regiment.
+    role: 'regiment',
+    noCommand: true,
     pointsPerModel: 90,
     // Profile p.63/78: Salamander M6 WS3 BS3 S4 T4 W3 I2 A3 Ld6;
     //                  Skink Runners M6 WS2 BS3 S3 T2 W1 I4 A1 Ld6.
@@ -751,8 +756,11 @@ const units: UnitProfile[] = [
   },
 ]
 
-// Regiments that each allow one half-price Lizard and one Serpent Swarm (p.78).
-const SWARM_REGIMENTS = ['lz-temple-guard', 'lz-saurus-warriors', 'lz-skink-warriors', 'lz-cold-one-riders']
+/** The units pp.77-78 count when they limit Stegadons, Salamanders and half-price swarms. */
+const CORE_REGIMENTS = ['lz-temple-guard', 'lz-saurus-warriors', 'lz-skink-warriors', 'lz-cold-one-riders']
+
+/** Mazdamundi replaces the General (p.87) and is a Slann Mage-Priest himself. */
+const SLANN = ['lz-slann', 'lz-lord-mazdamundi']
 
 export const LIZARDMEN: Army = {
   id: 'lizardmen',
@@ -764,10 +772,13 @@ export const LIZARDMEN: Army = {
   magicItems: COMMON_MAGIC_ITEMS,
   selectionRules: {
     ratioCaps: [
-      { unitId: 'lz-serpent-swarms', perUnit: { ids: SWARM_REGIMENTS }, labelEn: 'Serpent Swarms (half price)', labelEs: 'Enjambres de Serpientes (mitad de coste)' },
-      { unitId: 'lz-lizard-swarms', perUnit: { ids: SWARM_REGIMENTS }, labelEn: 'Lizard Swarms (half price)', labelEs: 'Enjambres de Lagartos (mitad de coste)' },
-      { unitId: 'lz-temple-guard', perUnit: { ids: ['lz-slann'] }, labelEn: 'Temple Guard', labelEs: 'Guardianes del Templo Saurus' },
-      { unitId: 'lz-terradons', perUnit: { ids: ['lz-slann'] }, floor: 1, labelEn: 'Terradons', labelEs: 'Terradones' },
+      { unitId: 'lz-serpent-swarms', perUnit: { ids: CORE_REGIMENTS }, labelEn: 'Serpent Swarms (half price)', labelEs: 'Enjambres de Serpientes (mitad de coste)' },
+      { unitId: 'lz-lizard-swarms', perUnit: { ids: CORE_REGIMENTS }, labelEn: 'Lizard Swarms (half price)', labelEs: 'Enjambres de Lagartos (mitad de coste)' },
+      { unitId: 'lz-temple-guard', perUnit: { ids: SLANN }, labelEn: 'Temple Guard', labelEs: 'Guardianes del Templo Saurus' },
+      { unitId: 'lz-terradons', perUnit: { ids: SLANN }, floor: 1, labelEn: 'Terradons', labelEs: 'Terradones' },
+      { unitId: 'lz-stegadon', perUnit: { ids: CORE_REGIMENTS }, countModels: true, labelEn: 'Stegadons', labelEs: 'Estegadones' },
+      // p.78 says "units of Saurus or Skinks"; Temple Guards and Cold One Riders are Saurus too.
+      { unitId: 'lz-salamander', perUnit: { ids: CORE_REGIMENTS }, countModels: true, labelEn: 'Salamanders', labelEs: 'Salamandras' },
     ],
   },
 }

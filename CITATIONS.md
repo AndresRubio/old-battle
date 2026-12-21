@@ -2016,6 +2016,15 @@ The Dark Elf Executioners are "12 5 4 4 3 1 6 1 8" in the army list on p.51 and 
 
 Left alone for the owner to decide: the Wood Elf War Hawk on p.67 looks like a misprint.
 
+#### Rule gaps closed after the full review (2026-12-21)
+Read on the scans; page numbers are the printed ones.
+- Empire: Magnus the Pious carries no magic items ("no puede llevar objetos mágicos", p.68). The app printed the rule and still gave him three slots.
+- Common magic items: the Power Wand (Varita del Poder), arcane, 25 points, was missing (Warhammer Magia p.75).
+- Dwarfs: Kragg the Grim counts as the army's one Runesmith (p.81, on special characters: "sólo podrá haber un Herrero Rúnico en el ejército"). The Anvil of Doom needs a Runesmith to ride it (p.84).
+- Lizardmen: Stegadons (p.77) and Salamanders (p.78) are printed with the regiments, above the Monsters List, so they count toward the 25% regiments minimum and no longer toward the monsters' 25%. Both are limited to one per unit of Temple Guard, Saurus, Skinks or Cold One Riders. For the Salamander p.78 says "units of Saurus or Skinks"; Temple Guard and Cold One Riders are Saurus, so they count too.
+- Lizardmen: Lord Mazdamundi, a Slann Mage-Priest (p.87), brings Temple Guard and Terradon units like any other (pp.75, 77).
+- Chaos Dwarfs: the six champions of p.57 were missing: Chaos Dwarf 48, Bull Centaur 106, Hobgoblin 27, Orc 33, Black Orc 42 and Goblin 15, with their printed profiles. The Hobgoblin Hero must ride a Giant Wolf (+4) and needs a Hobgoblin regiment (p.57).
+
 ### Statlines verified against the 5th-edition bestiary
 The following monster statlines were corrected to match the authoritative 5th-edition bestiary
 (per-unit pages under https://5th.whfb.app/unit/...): **Giant** (M6 WS3 BS3 S7 T6 W6 I3 A* Ld6),

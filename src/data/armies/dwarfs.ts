@@ -778,6 +778,9 @@ const units: UnitProfile[] = [
   },
 ]
 
+/** Every Runesmith, special characters included. */
+const RUNESMITHS = ['dw-runesmith', 'dw-master-runesmith', 'dw-rune-lord', 'dw-kragg-the-grim']
+
 export const DWARFS: Army = {
   id: 'dwarfs',
   name: 'Dwarfs',
@@ -787,7 +790,9 @@ export const DWARFS: Army = {
   magicItems: COMMON_MAGIC_ITEMS,
   selectionRules: {
     unitGroupCaps: [
-      { ids: ['dw-runesmith', 'dw-master-runesmith', 'dw-rune-lord'], max: 1, labelEn: 'Runesmiths', labelEs: 'Herreros Rúnicos' },
+      // p.84 "un único Herrero Rúnico"; p.81, on special characters: "sólo podrá haber un
+      // Herrero Rúnico en el ejército", so Kragg fills the place.
+      { ids: RUNESMITHS, max: 1, labelEn: 'Runesmiths', labelEs: 'Herreros Rúnicos' },
     ],
     // Book p.87: an army may not include more Slayer regiments than regiments of
     // normal Dwarf warriors of any other type. Entry-count: Slayers ≤ other warrior regiments.
@@ -802,6 +807,8 @@ export const DWARFS: Army = {
       },
     ],
     dependencies: [
+      // p.84: the Anvil is what a Runesmith goes to war on ("Un Herrero Rúnico puede entrar en combate sobre un Yunque").
+      { unitId: 'dw-anvil-of-doom', requiresAnyOf: RUNESMITHS, labelEn: 'Anvil of Doom', labelEs: 'Yunque del Destino', requiresLabelEn: 'a Runesmith', requiresLabelEs: 'un Herrero Rúnico' },
       { unitId: 'dw-gotrek', requiresAnyOf: ['dw-felix'], labelEn: 'Gotrek Gurnisson', labelEs: 'Gotrek Gurnisson' },
       { unitId: 'dw-felix', requiresAnyOf: ['dw-gotrek'], labelEn: 'Felix Jaeger', labelEs: 'Felix Jaeger' },
     ],
