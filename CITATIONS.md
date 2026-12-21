@@ -203,6 +203,15 @@ the new `requiresGeneral` flag, which is met only when one of the listed charact
 General: the Caudillo (`ch-beastlord`, `ch-beast-chieftain`), the Shaman (`ch-beast-shaman`), and
 Khazrak and Gorthor, the book's named Beastman Lords (Gorthor is a Shaman too).
 
+#### Chaos: limits of the two mortal Battle Standard Bearers (OLD-89, 2026-12-21)
+*Reino del Caos* printed p.102 (`ch-battle-standard`) and p.107 (`ch-beast-battle-standard`) print
+the same two limits: *"puede poseer un sólo objeto mágico"* and *"no puede ser el General del
+ejército"*. Both entries had a Hero's two items and could be named General; they now have
+`magicItemSlots: 1` and `canBeGeneral: false`. p.102 also allows the Chaos one *"sólo si el General
+es un Paladín o un Hechicero del Caos"*, now a `requiresGeneral` dependency. It accepts the Lord,
+Hero and Champion of the Paladines del Caos page, the Sorcerer, and the named mortals who may be
+General (Archaon, Valnir, Dechala, Egrimm). Daemons and Beastmen do not count.
+
 ## Army data (transcribed from the army books)
 Every army in `src/data/armies/` is transcribed from its own book: the 4th/5th-edition army
 books, Spanish except the Bretonnia, Lizardmen and Dogs of War editions, which are English, plus

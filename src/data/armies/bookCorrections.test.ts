@@ -417,6 +417,43 @@ describe('Reino del Caos p.107: Beastman Battle Standard Bearer needs a Beastman
 })
 
 
+// Reino del Caos pp.102 and 107 print the same limits for both bearers: "puede poseer un sólo objeto
+// mágico" and "no puede ser el General del ejército". p.102 adds "sólo si el General es un Paladín o
+// un Hechicero del Caos" for the Chaos one.
+describe('Reino del Caos pp.102 and 107: the Chaos and Beastman Battle Standard Bearers', () => {
+  const chaos = getArmy('chaos')!
+  const entry = (unitId: string, extra: Partial<RosterEntry> = {}): RosterEntry => ({
+    id: `e-${unitId}`, unitId, size: 1, optionIds: [], magicItemIds: [], ...extra,
+  })
+  const findings = (entries: RosterEntry[]) =>
+    validateRoster({ id: 'r', name: 'r', armyId: 'chaos', pointsLimit: 0, entries }, chaos, 'es')
+  const needsGeneral = (general: string) =>
+    findings([entry(general, { isGeneral: true }), entry('ch-battle-standard')])
+      .map((v) => v.message)
+      .filter((m) => m.startsWith('Portaestandarte de Batalla del Caos: el General debe ser'))
+
+  it.each([['ch-battle-standard', 'ch-lord'], ['ch-beast-battle-standard', 'ch-beastlord']])(
+    '%s carries one magic item and is never the General',
+    (id, general) => {
+      const rulesWith = (magicItemIds: string[]) =>
+        findings([entry(general, { isGeneral: true }), entry(id, { magicItemIds })]).map((v) => v.rule)
+      expect(rulesWith(['mi-banner-of-war'])).not.toContain('magic-items-count')
+      expect(rulesWith(['mi-banner-of-war', 'mi-sword-of-hellfire'])).toContain('magic-items-count')
+      expect(findings([entry(id, { isGeneral: true })]).map((v) => v.rule)).toContain('invalid-general')
+    },
+  )
+
+  it.each(['ch-lord', 'ch-hero', 'ch-champion', 'ch-sorcerer', 'ch-archaon', 'ch-valnir', 'ch-dechala', 'ch-egrimm'])(
+    'the Chaos bearer is allowed with %s as the General',
+    (general) => expect(needsGeneral(general)).toEqual([]),
+  )
+
+  it.each(['ch-beastlord', 'ch-daemon-prince', 'ch-bloodthirster', 'ch-azazel'])(
+    'the Chaos bearer is not allowed with %s as the General',
+    (general) => expect(needsGeneral(general)).toHaveLength(1),
+  )
+})
+
 // Army lists that let a regiment take its standard bearer, its musician or both
 // at the price of an ordinary model, where the app charged double.
 describe('command models at the price of an ordinary model', () => {
