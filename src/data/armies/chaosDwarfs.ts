@@ -148,6 +148,27 @@ const GIANT_WOLF_MOUNT: MountOption = {
 /** Mounts available to Chaos Dwarf characters (Great Taurus or Lammasu). */
 const CD_MONSTER_MOUNTS: MountOption[] = [LAMMASU_MOUNT, GREAT_TAURUS_MOUNT]
 
+// Champions, printed p.57: "Cualquier unidad puede incluir a un Paladín (o Jefe Goblinoide) armado
+// y equipado de la misma forma que el resto de la unidad", with one magic item each.
+const champion = (id: string, name: string, nameEs: string, points: number, statLine: StatLine, rules: string[] = []): UnitProfile => ({
+  id, name, nameEs, statLine,
+  role: 'character',
+  pointsPerModel: points,
+  isCharacter: true,
+  characterRank: 'champion',
+  // p.56: the General is "un Comandante Militar Enano del Caos o un Gran Brujo".
+  canBeGeneral: false,
+  specialRules: ['Leads a regiment; armed and equipped as the rest of the unit', 'One magic item', ...rules],
+})
+const CHAMPIONS: UnitProfile[] = [
+  champion('cd-champion', 'Chaos Dwarf Champion', 'Paladín Enano del Caos', 48, chaosDwarf({ WS: 5, BS: 4, S: 4, I: 3, A: 2 }), CD_BESTIARY_RULES),
+  champion('cd-bull-centaur-champion', 'Bull Centaur Champion', 'Paladín Centauro Enano del Caos', 106, bullCentaur({ WS: 5, BS: 4, S: 5, I: 4, A: 3 })),
+  champion('cd-hobgoblin-champion', 'Hobgoblin Boss', 'Jefe Hobgoblin', 27, hobgoblin({ WS: 4, BS: 4, S: 4, I: 3, A: 2 }), ['Animosity']),
+  champion('cd-orc-champion', 'Orc Boss', 'Jefe Orco', 33, hobgoblin({ WS: 4, BS: 4, S: 4, T: 4, I: 3, A: 2, Ld: 7 })),
+  champion('cd-black-orc-champion', 'Black Orc Boss', 'Jefe Orco Negro', 42, hobgoblin({ WS: 5, BS: 4, S: 5, T: 4, I: 3, A: 2, Ld: 8 })),
+  champion('cd-goblin-champion', 'Goblin Boss', 'Jefe Goblin', 15, hobgoblin({ WS: 3, BS: 4, S: 4, I: 3, A: 2, Ld: 5 })),
+]
+
 const units: UnitProfile[] = [
   // ===== Characters (0-50%) =====
   {
@@ -237,7 +258,7 @@ const units: UnitProfile[] = [
   {
     id: 'cd-hobgoblin-hero',
     name: 'Hobgoblin Hero',
-    nameEs: 'Jefe Hobgoblin',
+    nameEs: 'Gran Jefe Hobgoblin',
     role: 'character',
     pointsPerModel: 59,
     statLine: hobgoblin({ WS: 5, BS: 5, S: 4, T: 4, W: 2, I: 4, A: 3, Ld: 7 }),
@@ -245,8 +266,13 @@ const units: UnitProfile[] = [
     characterRank: 'hero',
     canBeGeneral: false,
     options: HOBGOBLIN_CHARACTER_EQUIPMENT,
+    // p.57: "Cualquier Gran Jefe Hobgoblin debe tener como montura a un Lobo Gigante (+4 puntos)."
+    mounts: [GIANT_WOLF_MOUNT],
+    mountRequired: true,
     specialRules: ['Up to 2 magic items', 'Animosity'],
   },
+
+  ...CHAMPIONS,
 
   // ===== Special characters (0-1 each) =====
   {
@@ -657,4 +683,13 @@ export const CHAOS_DWARFS: Army = {
   composition: STANDARD_5E_COMPOSITION,
   units,
   magicItems: COMMON_MAGIC_ITEMS,
+  selectionRules: {
+    dependencies: [
+      // p.57: "Los Grandes Jefes Hobgoblins sólo pueden incluirse si en el ejército hay al menos un regimiento de Hobgoblins".
+      {
+        unitId: 'cd-hobgoblin-hero', requiresAnyOf: ['cd-hobgoblins', 'cd-sneaky-gitz', 'cd-hobgoblin-archers', 'cd-wolf-riders'],
+        labelEn: 'Hobgoblin Hero', labelEs: 'Gran Jefe Hobgoblin', requiresLabelEn: 'a Hobgoblin regiment', requiresLabelEs: 'un regimiento de Hobgoblins',
+      },
+    ],
+  },
 }

@@ -3684,8 +3684,8 @@ describe('special characters bound by their page (OLD-71)', () => {
     expect([...flagged('mustBeGeneral')].sort()).toEqual(['ch-archaon', 'ch-gorthor', 'no-keorl-thunderhand'])
   })
 
-  it('only Imrik and Egrimm must ride a mount: Imrik one of three dragons, Egrimm Baudros', () => {
-    expect([...flagged('mountRequired')].sort()).toEqual(['ch-egrimm', 'he-imrik'])
+  it('only Imrik, Egrimm and the Hobgoblin Hero must ride a mount: Imrik one of three dragons, Egrimm Baudros', () => {
+    expect([...flagged('mountRequired')].sort()).toEqual(['cd-hobgoblin-hero', 'ch-egrimm', 'he-imrik'])
     const egrimm = getArmy('chaos')!.units.find((u) => u.id === 'ch-egrimm')!
     expect(egrimm.mounts!.map((m) => [m.id, m.points])).toEqual([['mount-baudros', 625]])
     const imrik = getArmy('high-elves')!.units.find((u) => u.id === 'he-imrik')!

@@ -248,6 +248,8 @@ const units: UnitProfile[] = [
     statLine: human({ WS: 6, BS: 6, S: 4, T: 4, W: 3, I: 6, A: 4, Ld: 10 }),
     isCharacter: true,
     characterRank: 'lord',
+    // Imperio p.68: "Magnus no puede llevar objetos mágicos".
+    magicItemSlots: 0,
     canBeGeneral: true,
     max: 1,
     mounts: [BARDED_WARHORSE_MOUNT],
