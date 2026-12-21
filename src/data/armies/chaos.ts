@@ -334,6 +334,9 @@ const units: UnitProfile[] = [
     canBeBSB: true,
     isBSB: true,
     max: 1,
+    // p.102: "puede poseer un sólo objeto mágico"; "no puede ser el General del ejército".
+    magicItemSlots: 1,
+    canBeGeneral: false,
     options: [
       ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, CAV_LANCE_2,
       SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3, CHAOS_ARMOUR_10,
@@ -421,6 +424,9 @@ const units: UnitProfile[] = [
     canBeBSB: true,
     isBSB: true,
     max: 1,
+    // p.107: "puede poseer un sólo objeto mágico"; "no puede ser el General del ejército".
+    magicItemSlots: 1,
+    canBeGeneral: false,
     // p.107: same armour list as the Beastman warlords, heavy armour included.
     options: [SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
     specialRules: ['0-1 Army Battle Standard', 'Beast', 'May carry one magic standard'],
@@ -1981,6 +1987,16 @@ export const CHAOS: Army = {
         unitId: 'ch-beast-champion', requiresAnyOf: ['ch-gors', 'ch-ungors', 'ch-beast-hounds', 'ch-khazrak-hounds'],
         labelEn: 'Beastman Champion', labelEs: 'Paladín Hombre Bestia',
         requiresLabelEn: 'Gors, Ungors or Beastman-host Chaos Hounds', requiresLabelEs: 'Gors, Ungors o Mastines del Caos de los Hombres Bestia',
+      },
+      // OLD-89, Reino del Caos p.102: "sólo si el General es un Paladín o un Hechicero del Caos". The named
+      // characters are the mortal ones who may be General.
+      {
+        unitId: 'ch-battle-standard',
+        requiresAnyOf: ['ch-lord', 'ch-hero', 'ch-champion', 'ch-sorcerer', 'ch-archaon', 'ch-valnir', 'ch-dechala', 'ch-egrimm'],
+        requiresGeneral: true,
+        labelEn: 'Chaos Battle Standard Bearer', labelEs: 'Portaestandarte de Batalla del Caos',
+        requiresLabelEn: 'a Chaos Lord, Hero, Champion or Sorcerer',
+        requiresLabelEs: 'un Comandante, Héroe, Paladín o Hechicero del Caos',
       },
       // OLD-87, Reino del Caos p.107: "sólo si el General es un Caudillo o Shaman Hombre Bestia".
       // Khazrak and Gorthor are the book's named Beastman Lords (Gorthor is a Shaman too).
