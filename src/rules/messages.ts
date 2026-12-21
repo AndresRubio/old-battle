@@ -133,6 +133,10 @@ const EXCLUSIVE_GROUP_LABEL: Record<string, { scope: 'model' | 'unit'; en: strin
   'master-of-sorcery': { scope: 'model', en: 'one level of Master of Sorcery', es: 'un nivel de Maestro de la Hechicería' },
 }
 
+/** "sólo se permite 1", "sólo se permiten 2"; none at all is "no se permite ninguno". */
+const onlyAllowedEs = (n: number | undefined): string =>
+  n === 0 ? 'no se permite ninguno' : `sólo se ${n === 1 ? 'permite' : 'permiten'} ${n}`
+
 const MESSAGES: { [K in RuleId]: MessageBuilder<K> } = {
   'points-over': (p, lang) =>
     lang === 'es'
@@ -176,15 +180,15 @@ const MESSAGES: { [K in RuleId]: MessageBuilder<K> } = {
       : `Monsters use ${cap.points} pts, over the ${cap.capPct}% cap (${cap.capPoints} pts).`,
   'unit-max': (p, lang) =>
     lang === 'es'
-      ? `${un(p, lang)}: sólo se permiten ${p.unit.max}, pero hay ${p.count} en la lista.`
+      ? `${un(p, lang)}: ${onlyAllowedEs(p.unit.max)}, pero hay ${p.count} en la lista.`
       : `${un(p, lang)}: only ${p.unit.max} allowed, but ${p.count} are in the list.`,
   'unit-group-max': (p, lang) =>
     lang === 'es'
-      ? `${p.labelEs}: sólo se permiten ${p.max} en el ejército, pero hay ${p.count} en la lista.`
+      ? `${p.labelEs}: ${onlyAllowedEs(p.max)} en el ejército, pero hay ${p.count} en la lista.`
       : `${p.labelEn}: only ${p.max} allowed in the army, but ${p.count} are in the list.`,
   'unit-ratio-max': (p, lang) =>
     lang === 'es'
-      ? `${p.labelEs}: sólo se permiten ${p.allowed} (hay ${p.count} en la lista).`
+      ? `${p.labelEs}: ${onlyAllowedEs(p.allowed)} (hay ${p.count} en la lista).`
       : `${p.labelEn}: only ${p.allowed} allowed (${p.count} in the list).`,
   'unit-requires': (p, lang) => {
     const explicit = lang === 'es' ? p.requiresLabelEs ?? p.requiresLabelEn : p.requiresLabelEn

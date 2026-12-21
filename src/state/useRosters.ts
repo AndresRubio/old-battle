@@ -4,12 +4,15 @@ import { deleteRoster, loadRosters, saveRosters, updateRoster, upsertRoster } fr
 
 /** Manages the collection of saved rosters, persisted to localStorage. */
 export function useRosters() {
-  const [rosters, setRosters] = useState<Roster[]>(() => loadRosters())
+  const [loaded] = useState(loadRosters)
+  const [rosters, setRosters] = useState<Roster[]>(loaded.rosters)
   const [saveFailed, setSaveFailed] = useState(false)
 
   useEffect(() => {
+    // Loading damaged lists must not overwrite the original by itself: only an edit does.
+    if (loaded.damaged && rosters === loaded.rosters) return
     setSaveFailed(!saveRosters(rosters))
-  }, [rosters])
+  }, [rosters, loaded])
 
   const save = useCallback((roster: Roster) => {
     setRosters((prev) => upsertRoster(prev, roster))
@@ -27,5 +30,5 @@ export function useRosters() {
 
   const get = useCallback((id: string) => rosters.find((r) => r.id === id), [rosters])
 
-  return { rosters, save, update, remove, get, saveFailed }
+  return { rosters, save, update, remove, get, saveFailed, damaged: loaded.damaged }
 }

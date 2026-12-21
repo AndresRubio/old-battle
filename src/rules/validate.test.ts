@@ -805,7 +805,7 @@ describe('ratio caps (unit-ratio-max)', () => {
     const en = validateRoster(ros(2000, [e('s', 'slann'), e('1', 'tg'), e('2', 'tg')]), ratioArmy)
     const es = validateRoster(ros(2000, [e('s', 'slann'), e('1', 'tg'), e('2', 'tg')]), ratioArmy, 'es')
     expect(en.find((v) => v.rule === 'unit-ratio-max')?.message).toContain('only 1 allowed')
-    expect(es.find((v) => v.rule === 'unit-ratio-max')?.message).toContain('sólo se permiten 1')
+    expect(es.find((v) => v.rule === 'unit-ratio-max')?.message).toContain('sólo se permite 1 ')
   })
 
   it('sharedWith: a unit sharing the slot counts toward the cap', () => {

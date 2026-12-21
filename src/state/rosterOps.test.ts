@@ -6,6 +6,7 @@ import {
   entryActions,
   moveEntry,
   removeEntry,
+  restoreEntry,
   selectLore,
   selectMagicStandard,
   selectMount,
@@ -207,26 +208,48 @@ describe('rosterOps', () => {
     expect(duplicateEntry(r, 'nope').entries).toHaveLength(1)
   })
 
-  it('moveEntry moves an entry up and down, swapping neighbours', () => {
-    let r = addEntry(createRoster('empire', 'A', 1000, 'r1'), halberdiers, 'e1')
-    r = addEntry(r, general, 'e2')
-    r = addEntry(r, wizard, 'e3')
-    r = moveEntry(r, 'e3', -1)
-    expect(r.entries.map((e) => e.id)).toEqual(['e1', 'e3', 'e2'])
-    r = moveEntry(r, 'e3', 1)
-    expect(r.entries.map((e) => e.id)).toEqual(['e1', 'e2', 'e3'])
+  // The editor lists entries by section, so a move that only crossed another
+  // section changed nothing on screen.
+  it('moveEntry swaps with the nearest entry of the same section', () => {
+    let r = addEntry(createRoster('empire', 'A', 1000, 'r1'), general, 'c1')
+    r = addEntry(r, halberdiers, 'r1')
+    r = addEntry(r, wizard, 'c2')
+    r = moveEntry(r, 'c2', -1, empire)
+    expect(r.entries.map((e) => e.id)).toEqual(['c2', 'r1', 'c1'])
+    r = moveEntry(r, 'c2', 1, empire)
+    expect(r.entries.map((e) => e.id)).toEqual(['c1', 'r1', 'c2'])
   })
 
-  it('moveEntry clamps at the ends (no-op)', () => {
-    let r = addEntry(createRoster('empire', 'A', 1000, 'r1'), halberdiers, 'e1')
-    r = addEntry(r, general, 'e2')
-    expect(moveEntry(r, 'e1', -1).entries.map((e) => e.id)).toEqual(['e1', 'e2'])
-    expect(moveEntry(r, 'e2', 1).entries.map((e) => e.id)).toEqual(['e1', 'e2'])
+  it('moveEntry does nothing at the ends of a section or for a missing entry', () => {
+    let r = addEntry(createRoster('empire', 'A', 1000, 'r1'), halberdiers, 'r1')
+    r = addEntry(r, general, 'c1')
+    expect(moveEntry(r, 'c1', -1, empire)).toBe(r)
+    expect(moveEntry(r, 'r1', 1, empire)).toBe(r)
+    expect(moveEntry(r, 'nope', 1, empire)).toBe(r)
   })
 
-  it('moveEntry is a no-op for a missing entry', () => {
-    const r = addEntry(createRoster('empire', 'A', 1000, 'r1'), halberdiers, 'e1')
-    expect(moveEntry(r, 'nope', 1).entries.map((e) => e.id)).toEqual(['e1'])
+  it('restoreEntry undoes a removal, in the same place and post', () => {
+    let r = addEntry(createRoster('empire', 'A', 1000, 'r1'), general, 'c1')
+    r = setGeneral(addEntry(r, halberdiers, 'r1'), 'c1')
+    const back = restoreEntry(removeEntry(r, 'c1'), r.entries[0], 'r1')
+    expect(back.entries.map((e) => [e.id, Boolean(e.isGeneral)])).toEqual([['c1', true], ['r1', false]])
+    expect(restoreEntry(r, r.entries[0], 'r1')).toBe(r)
+  })
+
+  it('restoreEntry keeps the place after another edit, and falls back to the end', () => {
+    const r = ['a', 'b', 'c'].reduce((acc, id) => addEntry(acc, halberdiers, id), createRoster('empire', 'A', 1000, 'r1'))
+    const edited = duplicateEntry(removeEntry(r, 'c'), 'a', 'a2')
+    expect(restoreEntry(edited, r.entries[2], undefined).entries.map((e) => e.id)).toEqual(['a', 'a2', 'b', 'c'])
+    const without = duplicateEntry(removeEntry(r, 'b'), 'a', 'a2')
+    expect(restoreEntry(without, r.entries[1], 'c').entries.map((e) => e.id)).toEqual(['a', 'a2', 'b', 'c'])
+    expect(restoreEntry(removeEntry(without, 'c'), r.entries[1], 'c').entries.map((e) => e.id)).toEqual(['a', 'a2', 'b'])
+  })
+
+  it('restoreEntry leaves a General named in the meantime in post', () => {
+    let r = addEntry(createRoster('empire', 'A', 1000, 'r1'), general, 'c1')
+    r = setGeneral(addEntry(r, wizard, 'c2'), 'c1')
+    const back = restoreEntry(setGeneral(removeEntry(r, 'c1'), 'c2'), r.entries[0], 'c2')
+    expect(back.entries.filter((e) => e.isGeneral).map((e) => e.id)).toEqual(['c2'])
   })
 
   it('selectMagicStandard sets and clears the unit magic standard', () => {

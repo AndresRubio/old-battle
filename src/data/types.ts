@@ -186,6 +186,12 @@ export interface EquipmentOption {
    * `flat`, `perCrewman` or `timesModelCost` (enforced by `assertArmyIntegrity`).
    */
   counted?: boolean
+  /**
+   * Buying this makes the model a wizard (a daemon's Master of Sorcery, Reino del
+   * Caos p.68). A unit with such options casts nothing until it buys one, so its
+   * lores stay hidden: read them through `availableLores`.
+   */
+  makesWizard?: boolean
   /** Highest count a `counted` option allows. Undefined = no cap. */
   maxCount?: number
   /**

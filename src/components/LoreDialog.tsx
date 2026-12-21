@@ -1,4 +1,5 @@
 import type { MagicLore } from '../data/lores'
+import { Modal } from './Modal'
 import { t, type Lang, loreName, spellName, spellDesc } from '../i18n/lang'
 
 interface Props {
@@ -11,33 +12,22 @@ interface Props {
 export function LoreDialog({ lore, lang, onClose }: Props) {
   const cvLabel = lang === 'es' ? 'Valor de lanzamiento' : 'Casting value'
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal modal-rule modal-lore" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-head">
-          <div>
-            <span className="rule-kicker">{t('loreOfMagic', lang)}</span>
-            <h3>{loreName(lore, lang)}</h3>
-          </div>
-          <button className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Close">
-            ✕
-          </button>
-        </div>
-        <ul className="lore-spells">
-          {lore.spells.map((spell, i) => (
-            <li key={i} className="lore-spell">
-              <div className="lore-spell-head">
-                <span className="lore-spell-name">{spellName(spell, lang)}</span>
-                {spell.castingValue != null && (
-                  <span className="spell-cv" title={cvLabel}>
-                    {spell.castingValue}
-                  </span>
-                )}
-              </div>
-              <p className="rule-body">{spellDesc(spell, lang)}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+    <Modal kicker={t('loreOfMagic', lang)} title={loreName(lore, lang)} className="modal-rule modal-lore" onClose={onClose}>
+      <ul className="lore-spells">
+        {lore.spells.map((spell, i) => (
+          <li key={i} className="lore-spell">
+            <div className="lore-spell-head">
+              <span className="lore-spell-name">{spellName(spell, lang)}</span>
+              {spell.castingValue != null && (
+                <span className="spell-cv" title={cvLabel}>
+                  {spell.castingValue}
+                </span>
+              )}
+            </div>
+            <p className="rule-body">{spellDesc(spell, lang)}</p>
+          </li>
+        ))}
+      </ul>
+    </Modal>
   )
 }

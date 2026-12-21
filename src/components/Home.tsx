@@ -46,7 +46,7 @@ export function Home({ rosters, onNew, onOpen, onDelete }: Props) {
                   <span className="roster-card-name">{r.name}</span>
                   <span className="roster-card-meta">
                     {army ? armyName(army, lang) : r.armyId} · {total}/{r.pointsLimit} {t('pts', lang)} ·{' '}
-                    {r.entries.length} {t('units', lang)}
+                    {r.entries.length} {t(r.entries.length === 1 ? 'unit' : 'units', lang)}
                   </span>
                 </button>
                 <button

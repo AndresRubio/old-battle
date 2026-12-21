@@ -37,48 +37,78 @@ afterEach(() => {
 describe('loadRosters', () => {
   it('returns [] when localStorage is unavailable', () => {
     stubNoStorage()
-    expect(loadRosters()).toEqual([])
+    expect(loadRosters().rosters).toEqual([])
   })
 
   it('returns [] when nothing is stored', () => {
     stubStorage()
-    expect(loadRosters()).toEqual([])
+    expect(loadRosters().rosters).toEqual([])
   })
 
   it('round-trips what saveRosters wrote', () => {
     stubStorage()
     const rosters = [roster('a', { entries: [entry('e1')] }), roster('b', { pointsLimit: 2000 })]
     saveRosters(rosters)
-    expect(loadRosters()).toEqual(rosters)
+    expect(loadRosters().rosters).toEqual(rosters)
   })
 
   it('returns [] on corrupt JSON', () => {
     stubStorage({ [KEY]: '{not json' })
-    expect(loadRosters()).toEqual([])
+    expect(loadRosters().rosters).toEqual([])
   })
 
   it('returns [] when the stored value is not an array', () => {
     stubStorage({ [KEY]: '{"id":"a"}' })
-    expect(loadRosters()).toEqual([])
+    expect(loadRosters().rosters).toEqual([])
   })
 
   it('drops corrupt elements but keeps intact rosters', () => {
     stubStorage({
       [KEY]: JSON.stringify([roster('good'), null, { id: 'half' }, 'junk', roster('also-good')]),
     })
-    expect(loadRosters().map((r) => r.id)).toEqual(['good', 'also-good'])
+    expect(loadRosters().rosters.map((r) => r.id)).toEqual(['good', 'also-good'])
   })
 
-  it('drops a roster whose entries are corrupt (null, truncated, wrong types)', () => {
+  // One bad entry used to take the whole list with it, silently.
+  it('keeps a list whose entries are partly corrupt, without the corrupt ones', () => {
     stubStorage({
       [KEY]: JSON.stringify([
         roster('has-null-entry', { entries: [entry('e1'), null as unknown as RosterEntry] }),
         roster('truncated-entry', { entries: [{ id: 'e1' } as RosterEntry] }),
-        roster('bad-size', { entries: [entry('e1', { size: '5' as unknown as number })] }),
+        roster('bad-size', { entries: [entry('e1', { size: '5' as unknown as number }), entry('e2')] }),
         roster('intact', { entries: [entry('e1')] }),
       ]),
     })
-    expect(loadRosters().map((r) => r.id)).toEqual(['intact'])
+    expect(loadRosters().rosters.map((r) => [r.id, r.entries.map((e) => e.id)])).toEqual([
+      ['has-null-entry', ['e1']],
+      ['truncated-entry', []],
+      ['bad-size', ['e2']],
+      ['intact', ['e1']],
+    ])
+  })
+
+  it.each([
+    ['corrupt JSON', '{not json'],
+    ['a value that is not an array', '{"id":"a"}'],
+    ['a corrupt list', JSON.stringify([roster('a'), null])],
+    ['a corrupt entry', JSON.stringify([roster('a', { entries: [null as unknown as RosterEntry] })])],
+  ])('reports %s and keeps a copy of the original text', (_, raw) => {
+    const store = stubStorage({ [KEY]: raw })
+    expect(loadRosters().damaged).toBe(true)
+    expect(store[`${KEY}.damaged`]).toBe(raw)
+  })
+
+  it('keeps an earlier copy when a second text turns up damaged', () => {
+    const store = stubStorage({ [KEY]: '{second', [`${KEY}.damaged`]: '{first' })
+    loadRosters()
+    loadRosters()
+    expect(store).toEqual({ [KEY]: '{second', [`${KEY}.damaged`]: '{first', [`${KEY}.damaged.2`]: '{second' })
+  })
+
+  it('reports nothing and writes no copy when all is well', () => {
+    const store = stubStorage({ [KEY]: JSON.stringify([roster('a', { entries: [entry('e1')] })]) })
+    expect(loadRosters().damaged).toBe(false)
+    expect(Object.keys(store)).toEqual([KEY])
   })
 })
 
@@ -148,7 +178,7 @@ describe('upsertRoster / updateRoster / deleteRoster', () => {
 })
 
 // OLD-63 — counted options persist in optionCounts; a malformed value drops the
-// roster like any other damaged entry, and a missing one loads unchanged.
+// entry like any other damage, and a missing one loads unchanged.
 describe('loadRosters optionCounts (OLD-63)', () => {
   it('round-trips an entry with counts and still loads one without', () => {
     stubStorage()
@@ -157,17 +187,17 @@ describe('loadRosters optionCounts (OLD-63)', () => {
       roster('b', { entries: [entry('e1')] }),
     ]
     saveRosters(rosters)
-    expect(loadRosters()).toEqual(rosters)
+    expect(loadRosters().rosters).toEqual(rosters)
   })
 
   it('accepts an empty object and a zero or fractional count', () => {
     stubStorage({
       [KEY]: JSON.stringify([roster('ok', { entries: [entry('e1', { optionCounts: {} }), entry('e2', { optionCounts: { h: 0, g: 1.5 } })] })]),
     })
-    expect(loadRosters().map((r) => r.id)).toEqual(['ok'])
+    expect(loadRosters().rosters.map((r) => r.id)).toEqual(['ok'])
   })
 
-  it('drops a roster whose optionCounts is not an object of finite numbers >= 0', () => {
+  it('drops an entry whose optionCounts is not an object of finite numbers >= 0', () => {
     const bad = (id: string, optionCounts: unknown) =>
       roster(id, { entries: [entry('e1', { optionCounts: optionCounts as Record<string, number> })] })
     stubStorage({
@@ -183,7 +213,7 @@ describe('loadRosters optionCounts (OLD-63)', () => {
         roster('intact', { entries: [entry('e1', { optionCounts: { h: 4 } })] }),
       ]),
     })
-    expect(loadRosters().map((r) => r.id)).toEqual(['intact'])
+    expect(loadRosters().rosters.filter((r) => r.entries.length > 0).map((r) => r.id)).toEqual(['intact'])
   })
 })
 
@@ -194,22 +224,22 @@ describe('loadRosters companionMagicItemIds (OLD-72)', () => {
     stubStorage()
     const rosters = [roster('a', { entries: [entry('e1', { unitId: 'og-grom', companionMagicItemIds: ['mi-sword-of-strength'] })] })]
     expect(saveRosters(rosters)).toBe(true)
-    expect(loadRosters()).toEqual(rosters)
+    expect(loadRosters().rosters).toEqual(rosters)
   })
 
   it('loads an entry saved without the field', () => {
     stubStorage({ [KEY]: JSON.stringify([roster('old', { entries: [entry('e1')] })]) })
-    const [r] = loadRosters()
+    const [r] = loadRosters().rosters
     expect(r.entries[0].companionMagicItemIds).toBeUndefined()
   })
 
-  it('drops a roster whose companionMagicItemIds is not an array', () => {
+  it('drops an entry whose companionMagicItemIds is not an array', () => {
     stubStorage({
       [KEY]: JSON.stringify([
         roster('bad', { entries: [entry('e1', { companionMagicItemIds: 'sword' as unknown as string[] })] }),
         roster('intact', { entries: [entry('e1', { companionMagicItemIds: [] })] }),
       ]),
     })
-    expect(loadRosters().map((r) => r.id)).toEqual(['intact'])
+    expect(loadRosters().rosters.filter((r) => r.entries.length > 0).map((r) => r.id)).toEqual(['intact'])
   })
 })

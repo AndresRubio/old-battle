@@ -84,15 +84,17 @@ the heart of the app and is fully unit-tested; keep it pure (no React, no DOM, n
   - (`equipment.ts` was an unwired dead seam — deleted 2026-08; recover from git history if a
     combination validator is ever actually integrated.)
 - **`src/state/`** — `rosterOps.ts` (pure roster transforms), `storage.ts` (localStorage CRUD —
-  shape-validates on load, `saveRosters` returns success and App shows a banner on failure),
+  shape-validates on load: damaged entries are left out, the original text is
+  copied to `whfb5e.rosters.v1.damaged` and App shows a banner; `saveRosters` returns success and App shows a banner on failure),
   `useRosters.ts` (React hook owning the roster collection — the single source of truth the
   editor commits to via its functional `update(id, fn)`; persists via `storage.ts` on change).
 - **`src/i18n/lang.ts`** — bilingual layer. `useLang()` hook + `t(key, lang)` for UI strings,
   `unitName`/`armyName`/`magicItemName`/`optionText`/`ruleText` resolvers (all fall back to the
   English value), and label maps (`ROLE_LABEL`, `STAT_LABEL`, `CATEGORY_LABEL`). `rulePhrases.ts`
   holds Spanish translations of special-rule tags.
-- **`src/components/`** — `App.tsx` is a hand-rolled router (a `useState` view union: home / new /
-  editor — no router library). `Editor.tsx` is the main screen; `SummaryPanel.tsx` shows the live
+- **`src/components/`**: `App.tsx` switches between home / new / editor; `state/useView.ts` keeps the
+  view in the browser history (Back works, a reload stays put; no router library). Every popup is a
+  `Modal` and every whole-number field a `NumberInput`. `Editor.tsx` is the main screen; `SummaryPanel.tsx` shows the live
   Muster Check.
 
 ## Domain rules (5th edition) you must preserve

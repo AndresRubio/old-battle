@@ -806,7 +806,7 @@ h1, h2, h3 {
 }
 .rule-tag-link {
   cursor: pointer;
-  font: inherit;
+  font-family: inherit;
 }
 .rule-tag-link:hover {
   background: #e2d3b0;
@@ -1112,11 +1112,6 @@ h1, h2, h3 {
   font-size: 0.78rem;
   white-space: nowrap;
 }
-.mi-desc {
-  font-size: 0.78rem;
-  color: var(--ink-dim);
-  line-height: 1.3;
-}
 /* Special-character items: shown for reference, not selectable. */
 .mi-checkbox-spacer {
   width: 0.95rem;
@@ -1153,18 +1148,6 @@ h1, h2, h3 {
 
 /* ---- Picker ---- */
 .picker { display: grid; gap: 1rem; }
-.picker-group-title {
-  margin: 0 0 0.5rem;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--ink-dim);
-}
-.picker-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.45rem;
-}
 .picker-unit {
   position: relative;
   text-align: left;
@@ -1194,11 +1177,12 @@ h1, h2, h3 {
 
 /* ---- Responsive ---- */
 @media (max-width: 900px) {
+  /* minmax(0, …): a plain 1fr grows with its widest content, past the screen. */
   .editor-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+  .editor-aside { scroll-margin-top: 80px; }
   .editor-aside { position: static; max-height: none; overflow: visible; }
-  .picker-grid { grid-template-columns: 1fr 1fr; }
 }
 
 /* Phones */
@@ -1224,7 +1208,6 @@ h1, h2, h3 {
   .points-big { font-size: 1.8rem; }
 
   /* Single-column picker / add-grid so long unit names fit */
-  .picker-grid { grid-template-columns: 1fr; }
   .add-grid { grid-template-columns: 1fr; max-height: 62vh; }
 
   /* Roster header: full-width add button under the title */
@@ -1254,6 +1237,10 @@ h1, h2, h3 {
 
 /* Comfortable tap targets on phones */
 @media (max-width: 640px) {
+  /* Name and points on one line, the row's buttons on the next, finger-sized. */
+  .entry-main { flex-wrap: wrap; }
+  .entry-actions { flex-basis: 100%; justify-content: flex-end; }
+  .entry-btn { min-height: 40px; min-width: 44px; }
   .size-stepper .btn {
     min-height: 40px;
     min-width: 40px;
@@ -1302,15 +1289,72 @@ h1, h2, h3 {
   white-space: pre;
 }
 
+/* The same text for paper; hidden on screen. */
+.export-print {
+  display: none;
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 9pt;
+}
+
 /* ---- Print ---- */
 @media print {
   body { background: #fff; color: #000; }
-  .app-header, .app-footer, .editor-top, .editor-aside, .editor-picker, .modal-backdrop .button-row, .modal-head .btn {
+  /* With the export open its text goes on paper; otherwise the units as shown. */
+  .app-header, .app-footer, .editor-top, .editor-aside, .add-unit-btn, .status-bar,
+  .editor-layout:has(.export-print) .editor-grid, .undo-toast,
+  .modal-head, .modal .button-row, .export-text {
     display: none !important;
   }
-  .modal-backdrop { position: static; background: none; padding: 0; }
-  .modal { border: none; box-shadow: none; max-width: none; }
-  .export-text { height: auto; border: none; color: #000; background: #fff; }
+  .app-main { padding: 0; }
+  .editor-grid { display: block; }
+  .modal-backdrop { position: static; display: block; background: none; padding: 0; }
+  .modal { border: none; box-shadow: none; max-width: none; padding: 0; background: none; }
+  .export-print { display: block; }
+}
+
+/* ---- Points and verdict at the foot of narrow screens ---- */
+.status-bar {
+  display: none;
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 20;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  border: none;
+  border-top: 1px solid var(--gold);
+  background: var(--bg-raised);
+  color: var(--ink);
+  font-size: var(--fs-base);
+}
+.status-over { color: var(--error); }
+
+/* ---- Undo for a removed entry ---- */
+.undo-toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-5);
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--space-4));
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-md);
+  background: #2c1410;
+  color: #f4ead0;
+}
+@media screen and (max-width: 900px) {
+  .status-bar { display: flex; }
+  .app-shell:has(.status-bar) { padding-bottom: 3.5rem; }
+  .undo-toast { bottom: 4.5rem; }
 }
 
 .entry-unknown {

@@ -502,3 +502,32 @@ describe('exportRosterText: monsters that form units (Reino del Caos p.118)', ()
     expect(exportRosterText(roster, getArmy('chaos')!)).toContain('3x Chaos Trolls')
   })
 })
+
+describe('exportRosterText: lore of magic', () => {
+  const ros = (loreId?: string): Roster => ({
+    id: 'r', name: 'n', armyId: 'empire', pointsLimit: 1000,
+    entries: [{ id: '1', unitId: 'emp-wizard', size: 1, optionIds: [], magicItemIds: [], loreId }],
+  })
+
+  it('prints the chosen lore in the list and in the unit detail', () => {
+    expect(exportRosterText(ros('battle'), empire).match(/Lore of Magic: Battle Magic/g)).toHaveLength(2)
+    expect(exportRosterText(ros('battle'), empire, 'es')).toContain('Saber de Magia: ')
+  })
+
+  it('prints nothing without a choice, or for a lore the unit cannot use', () => {
+    expect(exportRosterText(ros(), empire)).not.toContain('Lore of Magic')
+    expect(exportRosterText(ros('necromantic'), empire)).not.toContain('Lore of Magic')
+  })
+
+  // Reino del Caos p.68: the Lord of Change is a wizard only with Master of Sorcery.
+  it('prints a daemon\'s lore only once he has bought a level', () => {
+    const chaos = getArmy('chaos')!
+    const text = (optionIds: string[]) =>
+      exportRosterText(
+        { id: 'r', name: 'n', armyId: 'chaos', pointsLimit: 1000, entries: [{ id: '1', unitId: 'ch-lord-of-change', size: 1, optionIds, magicItemIds: [], loreId: 'tzeentch' }] },
+        chaos,
+      )
+    expect(text([])).not.toContain('Lore of Magic')
+    expect(text(['master-of-sorcery-2'])).toContain('Lore of Magic')
+  })
+})

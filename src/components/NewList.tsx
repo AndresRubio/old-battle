@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Roster } from '../data/types'
 import { ARMY_OPTIONS } from '../data/armies'
 import { createRoster } from '../state/rosterOps'
+import { NumberInput } from './NumberInput'
 import { useLang, t } from '../i18n/lang'
 
 interface Props {
@@ -53,13 +54,7 @@ export function NewList({ onCreate, onCancel }: Props) {
 
       <label className="field">
         <span>{t('pointsLimit', lang)}</span>
-        <input
-          type="number"
-          min={0}
-          step={50}
-          value={points}
-          onChange={(e) => setPoints(Math.max(0, Number(e.target.value) || 0))}
-        />
+        <NumberInput min={0} step={50} value={points} onChange={setPoints} />
       </label>
       <div className="preset-row">
         {PRESETS.map((p) => (

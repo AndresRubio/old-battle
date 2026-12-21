@@ -1,15 +1,18 @@
-import { useCallback, useState } from 'react'
-import type { Roster, UnitProfile, UnitRole } from '../data/types'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { Roster, RosterEntry, UnitProfile } from '../data/types'
 import type { useRosters } from '../state/useRosters'
 import { getArmy } from '../data/armies'
-import { addEntry, entryActions, renameRoster, setPointsLimit } from '../state/rosterOps'
+import { addEntry, entryActions, moveTarget, renameRoster, restoreEntry, setPointsLimit } from '../state/rosterOps'
 import { findUnit } from '../rules/points'
+import { ENTRY_SECTIONS, entrySection } from '../rules/entryView'
 import { SummaryPanel } from './SummaryPanel'
 import { MusterCheck } from './MusterCheck'
 import { AddUnitDialog } from './AddUnitDialog'
 import { EntryRow } from './EntryRow'
 import { ExportDialog } from './ExportDialog'
-import { useLang, t, type StringKey } from '../i18n/lang'
+import { NumberInput } from './NumberInput'
+import { StatusBar } from './StatusBar'
+import { useLang, t, unitName } from '../i18n/lang'
 
 interface Props {
   rosterId: string
@@ -17,18 +20,8 @@ interface Props {
   onBack: () => void
 }
 
-/**
- * The roster entry list is grouped into the same four buckets the Muster
- * Check caps use (see rules/summary.ts) — war machines and chariots share a
- * section, matching their combined composition cap. Order here is display
- * order top-to-bottom; a section is only rendered once it has an entry.
- */
-const ENTRY_SECTIONS: { match: (role: UnitRole) => boolean; labelKey: StringKey }[] = [
-  { match: (role) => role === 'character', labelKey: 'characters' },
-  { match: (role) => role === 'regiment', labelKey: 'regiments' },
-  { match: (role) => role === 'warmachine' || role === 'chariot', labelKey: 'warMachinesChariots' },
-  { match: (role) => role === 'monster', labelKey: 'monsters' },
-]
+/** How long a removed entry can be brought back. */
+const UNDO_MS = 8000
 
 export function Editor({ rosterId, store, onBack }: Props) {
   // The store is the single source of truth — the editor renders the stored
@@ -37,6 +30,8 @@ export function Editor({ rosterId, store, onBack }: Props) {
   const roster = store.get(rosterId)
   const [showExport, setShowExport] = useState(false)
   const [showAdd, setShowAdd] = useState(false)
+  const [removed, setRemoved] = useState<{ entry: RosterEntry; nextId?: string } | null>(null)
+  const summary = useRef<HTMLElement>(null)
   const { update } = store
   const [lang] = useLang()
 
@@ -44,6 +39,12 @@ export function Editor({ rosterId, store, onBack }: Props) {
     (fn: (prev: Roster) => Roster) => update(rosterId, fn),
     [update, rosterId],
   )
+
+  useEffect(() => {
+    if (!removed) return
+    const timer = setTimeout(() => setRemoved(null), UNDO_MS)
+    return () => clearTimeout(timer)
+  }, [removed])
 
   if (!roster) {
     return (
@@ -70,6 +71,32 @@ export function Editor({ rosterId, store, onBack }: Props) {
 
   const onAdd = (unit: UnitProfile) => commit((prev) => addEntry(prev, unit))
 
+  const sectionOf = (entry: RosterEntry) => {
+    const unit = findUnit(army, entry.unitId)
+    return unit && entrySection(unit.role)
+  }
+  const unknown = roster.entries.filter((e) => sectionOf(e) === undefined)
+  const renderRow = (entry: RosterEntry) => {
+    const actions = entryActions(commit, army, entry.id)
+    return (
+      <EntryRow
+        key={entry.id}
+        entry={entry}
+        army={army}
+        actions={{
+          ...actions,
+          remove: () => {
+            setRemoved({ entry, nextId: roster.entries[roster.entries.indexOf(entry) + 1]?.id })
+            actions.remove()
+          },
+        }}
+        canMoveUp={moveTarget(roster, entry.id, -1, army) !== undefined}
+        canMoveDown={moveTarget(roster, entry.id, 1, army) !== undefined}
+      />
+    )
+  }
+  const removedUnit = removed && findUnit(army, removed.entry.unitId)
+
   return (
     <div className="editor-layout">
       <div className="editor-top">
@@ -80,16 +107,15 @@ export function Editor({ rosterId, store, onBack }: Props) {
           className="list-name-input"
           value={roster.name}
           onChange={(e) => commit((prev) => renameRoster(prev, e.target.value))}
-          aria-label="List name"
+          aria-label={t('listName', lang)}
         />
         <label className="limit-input">
           <span>{t('limit', lang)}</span>
-          <input
-            type="number"
+          <NumberInput
             min={0}
             step={50}
             value={roster.pointsLimit}
-            onChange={(e) => commit((prev) => setPointsLimit(prev, Number(e.target.value)))}
+            onChange={(n) => commit((prev) => setPointsLimit(prev, n))}
           />
           <span>{t('pts', lang)}</span>
         </label>
@@ -99,7 +125,7 @@ export function Editor({ rosterId, store, onBack }: Props) {
       </div>
 
       <div className="editor-grid">
-        <aside className="editor-aside">
+        <aside className="editor-aside" ref={summary}>
           <SummaryPanel roster={roster} army={army} />
           {roster.entries.length > 0 && <MusterCheck roster={roster} army={army} />}
         </aside>
@@ -115,54 +141,46 @@ export function Editor({ rosterId, store, onBack }: Props) {
             <p className="muted">{t('noUnitsYet', lang)}</p>
           ) : (
             <div className="entry-list">
-              {(() => {
-                // Index against the FULL roster before splitting into sections
-                // — moveUp/moveDown act on the underlying roster order, so
-                // canMoveUp/canMoveDown must reflect that order, not the
-                // entry's position within its visual section.
-                const indexed = roster.entries.map((entry, i) => ({ entry, i }))
-                const renderRow = ({ entry, i }: (typeof indexed)[number]) => (
-                  <EntryRow
-                    key={entry.id}
-                    entry={entry}
-                    army={army}
-                    actions={entryActions(commit, army, entry.id)}
-                    canMoveUp={i > 0}
-                    canMoveDown={i < roster.entries.length - 1}
-                  />
-                )
-                const grouped = new Set<string>()
-                const sections = ENTRY_SECTIONS.map(({ match, labelKey }) => {
-                  const items = indexed.filter(({ entry }) => {
-                    const unit = findUnit(army, entry.unitId)
-                    return unit ? match(unit.role) : false
-                  })
-                  items.forEach(({ entry }) => grouped.add(entry.id))
-                  if (items.length === 0) return null
-                  return (
-                    <div key={labelKey} className="entry-group">
-                      <div className="entry-group-title">{t(labelKey, lang)}</div>
-                      <ul className="entry-group-list">{items.map(renderRow)}</ul>
+              {ENTRY_SECTIONS.map((section) => {
+                const entries = roster.entries.filter((e) => sectionOf(e) === section)
+                return (
+                  entries.length > 0 && (
+                    <div key={section} className="entry-group">
+                      <div className="entry-group-title">{t(section, lang)}</div>
+                      <ul className="entry-group-list">{entries.map(renderRow)}</ul>
                     </div>
                   )
-                })
-                // An entry whose unit no longer exists in the army data has no
-                // role to group by — EntryRow still renders it (a removable
-                // "unknown unit" row), so it can't just be dropped.
-                const ungrouped = indexed.filter(({ entry }) => !grouped.has(entry.id))
-                return (
-                  <>
-                    {sections}
-                    {ungrouped.length > 0 && (
-                      <ul className="entry-group-list">{ungrouped.map(renderRow)}</ul>
-                    )}
-                  </>
                 )
-              })()}
+              })}
+              {/* An entry whose unit no longer exists in the army data has no
+                  section. EntryRow still renders it as a removable "unknown
+                  unit" row, so it can't just be dropped. */}
+              {unknown.length > 0 && <ul className="entry-group-list">{unknown.map(renderRow)}</ul>}
             </div>
           )}
         </div>
       </div>
+
+      {roster.entries.length > 0 && (
+        <StatusBar roster={roster} army={army} onOpen={() => summary.current?.scrollIntoView({ behavior: 'smooth' })} />
+      )}
+
+      {removed && (
+        <div className="undo-toast" role="status">
+          <span>
+            {t('removed', lang)} {removedUnit ? unitName(removedUnit, lang) : t('unknownUnit', lang)}
+          </span>
+          <button
+            className="btn btn-sm"
+            onClick={() => {
+              commit((prev) => restoreEntry(prev, removed.entry, removed.nextId))
+              setRemoved(null)
+            }}
+          >
+            {t('undo', lang)}
+          </button>
+        </div>
+      )}
 
       {showAdd && (
         <AddUnitDialog
