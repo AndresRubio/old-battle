@@ -4,6 +4,7 @@ import { MAGIC_LORES, getLore, type MagicLore, type Spell } from '../data/lores'
 import { carriedMagicItems, companionCarriedItems, countedOptionCount, effectiveStatLine, entryPoints, findUnit, magicStandardPoints, mountOptionCost, unitOptionCost, unmetRequirement } from '../rules/points'
 import { canCarryMagicBanner, isMagicItemAllowed, magicItemAllowance, usedMagicItemSlots } from '../rules/magicItems'
 import {
+  availableLores,
   companionMountProfile,
   eligibleMagicStandards,
   filterMagicItems,
@@ -23,6 +24,7 @@ import { findRule, type RuleDef } from '../data/rules'
 import { RuleDialog } from './RuleDialog'
 import { InfoDialog } from './InfoDialog'
 import { LoreDialog } from './LoreDialog'
+import { NumberInput } from './NumberInput'
 import { MountSelector } from './MountSelector'
 
 /** One M/WS/BS/S/T/W/I/A/Ld row, optionally labelled (mount / chariot profile).
@@ -118,7 +120,7 @@ export function EntryRow({ entry, army, actions, canMoveUp, canMoveDown }: Props
   const statLine = effectiveStatLine(unit, entry.optionIds)
   const { levelOptions, toggleOptions, countedOptions } = partitionOptions(unit)
   const currentLevel = entry.optionIds.find((id) => levelOptions.some((o) => o.id === id)) ?? ''
-  const loreIds = unit.lores ?? []
+  const loreIds = availableLores(unit, entry.optionIds)
   const selectedLore = entry.loreId ? getLore(entry.loreId) : undefined
   const allowance = unit.isCharacter ? magicItemAllowance(entry, unit) : 0
   // Fixed items (OLD-63) first, then the user's picks: what the entry carries.
@@ -396,16 +398,11 @@ export function EntryRow({ entry, army, actions, canMoveUp, canMoveDown }: Props
           {sized && (
             <div className="size-stepper">
               <span>{t('models', lang)}</span>
-              <button className="btn btn-sm" onClick={() => actions.changeSize(Math.max(1, entry.size - 1))}>
+              <button className="btn btn-sm" aria-label={t('fewerModels', lang)} onClick={() => actions.changeSize(Math.max(1, entry.size - 1))}>
                 −
               </button>
-              <input
-                type="number"
-                min={1}
-                value={entry.size}
-                onChange={(e) => actions.changeSize(Math.max(1, Number(e.target.value) || 1))}
-              />
-              <button className="btn btn-sm" onClick={() => actions.changeSize(entry.size + 1)}>
+              <NumberInput min={1} value={entry.size} label={t('models', lang)} onChange={actions.changeSize} />
+              <button className="btn btn-sm" aria-label={t('moreModels', lang)} onClick={() => actions.changeSize(entry.size + 1)}>
                 +
               </button>
               {unit.minSize && <span className="muted small">{t('min', lang)} {unit.minSize}</span>}
@@ -564,14 +561,13 @@ export function EntryRow({ entry, army, actions, canMoveUp, canMoveDown }: Props
                       <label key={o.id} className="counted-option">
                         <span className="counted-name">{optionText(o.name, lang)}</span>
                         <span className="counted-each">(+{o.pointsPerModel} {t('each', lang)})</span>
-                        <input
-                          type="number"
+                        <NumberInput
                           min={0}
+                          empty={0}
                           max={o.maxCount}
-                          step={1}
                           value={n}
                           disabled={n === 0 && Boolean(unmetRequirement(unit, o, entry.optionIds, entry.optionCounts))}
-                          onChange={(e) => actions.setOptionCount(o.id, e.target.valueAsNumber)}
+                          onChange={(count) => actions.setOptionCount(o.id, count)}
                         />
                         <span className="counted-subtotal">{o.pointsPerModel * n} {t('pts', lang)}</span>
                         {optionInfo(o, lang) && (
@@ -726,7 +722,8 @@ export function EntryRow({ entry, army, actions, canMoveUp, canMoveDown }: Props
             </div>
           )}
 
-          {unit.isCharacter && (
+          {/* A character with no slots gets no list, only what he still holds, to take it off. */}
+          {unit.isCharacter && (allowance > 0 || selectedItems.length > 0) && (
             <div className="opt-group">
               <span className="opt-label">
                 {t('magicItems', lang)} <span className="muted small">({usedSlots}/{allowance})</span>
@@ -737,28 +734,32 @@ export function EntryRow({ entry, army, actions, canMoveUp, canMoveDown }: Props
                   {selectedItems.map((item) => renderMagicItem(item))}
                 </div>
               )}
-              {itemFilter}
-              <div className="magic-items">
-                {(() => {
-                  const groups = CATEGORY_ORDER.map((cat) => {
-                  const items = filterMagicItems(
-                    army.magicItems.filter((i) => i.category === cat),
-                    itemQuery,
-                    maxPts,
-                  )
-                  if (items.length === 0) return null
-                  return (
-                    <div key={cat} className="mi-group">
-                      <div className="mi-group-title">{CATEGORY_LABEL[lang][cat]}</div>
-                      {items.map((item) => renderMagicItem(item))}
-                    </div>
-                  )
-                  })
-                  return groups.some(Boolean)
-                    ? groups
-                    : <p className="muted small">{t('noItemsMatch', lang)}</p>
-                })()}
-              </div>
+              {allowance > 0 && (
+                <>
+                  {itemFilter}
+                  <div className="magic-items">
+                    {(() => {
+                      const groups = CATEGORY_ORDER.map((cat) => {
+                      const items = filterMagicItems(
+                        army.magicItems.filter((i) => i.category === cat),
+                        itemQuery,
+                        maxPts,
+                      )
+                      if (items.length === 0) return null
+                      return (
+                        <div key={cat} className="mi-group">
+                          <div className="mi-group-title">{CATEGORY_LABEL[lang][cat]}</div>
+                          {items.map((item) => renderMagicItem(item))}
+                        </div>
+                      )
+                      })
+                      return groups.some(Boolean)
+                        ? groups
+                        : <p className="muted small">{t('noItemsMatch', lang)}</p>
+                    })()}
+                  </div>
+                </>
+              )}
             </div>
           )}
 

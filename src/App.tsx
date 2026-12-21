@@ -1,21 +1,25 @@
-import { useState } from 'react'
+import { useEffect } from 'react'
 import { useRosters } from './state/useRosters'
+import { useView } from './state/useView'
 import { Home } from './components/Home'
 import { NewList } from './components/NewList'
 import { Editor } from './components/Editor'
 import { useLang, t } from './i18n/lang'
 
-type View = { name: 'home' } | { name: 'new' } | { name: 'editor'; rosterId: string }
-
 export default function App() {
-  const [view, setView] = useState<View>({ name: 'home' })
+  const { view, open, goHome } = useView()
   const store = useRosters()
   const [lang, setLang] = useLang()
+
+  // Screen readers and the browser's translator read the page in this language.
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
 
   return (
     <div className="app-shell">
       <header className="app-header">
-        <button className="brand" onClick={() => setView({ name: 'home' })}>
+        <button className="brand" onClick={goHome}>
           <span className="brand-mark">⚔</span>
           <span className="brand-text">
             <span className="brand-title">{t('appTitle', lang)}</span>
@@ -47,21 +51,27 @@ export default function App() {
         </div>
       )}
 
+      {store.damaged && (
+        <div className="save-warning" role="alert">
+          {t('listsDamaged', lang)}
+        </div>
+      )}
+
       <main className="app-main">
         {view.name === 'home' && (
           <Home
             rosters={store.rosters}
-            onNew={() => setView({ name: 'new' })}
-            onOpen={(id) => setView({ name: 'editor', rosterId: id })}
+            onNew={() => open({ name: 'new' })}
+            onOpen={(id) => open({ name: 'editor', rosterId: id })}
             onDelete={store.remove}
           />
         )}
         {view.name === 'new' && (
           <NewList
-            onCancel={() => setView({ name: 'home' })}
+            onCancel={goHome}
             onCreate={(roster) => {
               store.save(roster)
-              setView({ name: 'editor', rosterId: roster.id })
+              open({ name: 'editor', rosterId: roster.id })
             }}
           />
         )}
@@ -70,7 +80,7 @@ export default function App() {
             key={view.rosterId}
             rosterId={view.rosterId}
             store={store}
-            onBack={() => setView({ name: 'home' })}
+            onBack={goHome}
           />
         )}
       </main>

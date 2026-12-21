@@ -164,6 +164,12 @@ const STRINGS = {
     en: 'Could not save your lists — device storage is full or unavailable. Changes will be lost when you close the app.',
     es: 'No se pudieron guardar tus listas: el almacenamiento del dispositivo está lleno o no disponible. Los cambios se perderán al cerrar la aplicación.',
   },
+  listsDamaged: {
+    en: 'Part of your saved lists was damaged and could not be read. Everything readable was kept; check your lists for missing units.',
+    es: 'Parte de tus listas guardadas estaba dañada y no se pudo leer. Se ha conservado todo lo legible; revisa si falta alguna unidad.',
+  },
+  // Dialogs
+  close: { en: 'Close', es: 'Cerrar' },
   // Home
   yourLists: { en: 'Your Army Lists', es: 'Tus Listas de Ejército' },
   homeBlurb: {
@@ -173,10 +179,11 @@ const STRINGS = {
   newList: { en: '+ New Army List', es: '+ Nueva Lista de Ejército' },
   noLists: { en: 'No army lists yet.', es: 'Aún no hay listas de ejército.' },
   musterFirst: { en: 'Muster your first army', es: 'Recluta tu primer ejército' },
+  unit: { en: 'unit', es: 'unidad' },
   units: { en: 'units', es: 'unidades' },
   deleteList: { en: 'Delete list', es: 'Eliminar lista' },
   delete: { en: 'Delete', es: 'Eliminar' },
-  confirmDelete: { en: 'Delete', es: 'Eliminar' }, // used as `${confirmDelete} "name"?`
+  confirmDelete: { en: 'Delete', es: '¿Eliminar' }, // used as `${confirmDelete} "name"?`
   // Support / donate
   supportTitle: { en: 'Support this project', es: 'Apoya este proyecto' },
   supportBlurb: {
@@ -199,8 +206,8 @@ const STRINGS = {
   export: { en: 'Export', es: 'Exportar' },
   yourArmy: { en: 'Your Army', es: 'Tu Ejército' },
   noUnitsYet: {
-    en: 'No units yet — add some from the roster on the right.',
-    es: 'Aún no hay unidades: añade algunas desde el listado de la derecha.',
+    en: 'No units yet. Press “+ Add unit” to choose the first one.',
+    es: 'Aún no hay unidades. Pulsa «+ Añadir unidad» para elegir la primera.',
   },
   addUnits: { en: 'Add Units', es: 'Añadir Unidades' },
   addUnit: { en: '+ Add unit', es: '+ Añadir unidad' },
@@ -233,6 +240,8 @@ const STRINGS = {
   removeBSB: { en: 'Remove Battle Standard Bearer', es: 'Quitar Portaestandarte de Batalla' },
   specialAbilities: { en: 'Special Abilities', es: 'Habilidades Especiales' },
   models: { en: 'Models', es: 'Miniaturas' },
+  fewerModels: { en: 'One model fewer', es: 'Una miniatura menos' },
+  moreModels: { en: 'One model more', es: 'Una miniatura más' },
   min: { en: 'min', es: 'mín' },
   wizardLevel: { en: 'Wizard Level', es: 'Nivel de Hechicero' },
   loreOfMagic: { en: 'Lore of Magic', es: 'Saber de Magia' },
@@ -265,6 +274,8 @@ const STRINGS = {
   noItemsMatch: { en: 'No items match the filter.', es: 'Ningún objeto coincide con el filtro.' },
   noOptions: { en: 'No options for this unit.', es: 'Esta unidad no tiene opciones.' },
   remove: { en: 'Remove', es: 'Quitar' },
+  removed: { en: 'Removed:', es: 'Se ha quitado:' },
+  undo: { en: 'Undo', es: 'Deshacer' },
   duplicate: { en: 'Duplicate', es: 'Duplicar' },
   moveUp: { en: 'Move up', es: 'Subir' },
   moveDown: { en: 'Move down', es: 'Bajar' },
@@ -431,9 +442,12 @@ const OPTION_ES: Record<string, string> = {
 export const optionText = (name: string, lang: Lang): string =>
   lang === 'es' ? OPTION_ES[name] ?? name : name
 
-/** Case-insensitive EN+ES name match for the unit / magic-item pickers. `q` must already be lowercased. */
+/** EN+ES name match for the unit / magic-item pickers, ignoring case and accents. */
 export const matchesQuery = (x: { name: string; nameEs?: string }, q: string): boolean =>
-  q === '' || `${x.name} ${x.nameEs ?? ''}`.toLowerCase().includes(q)
+  fold(`${x.name} ${x.nameEs ?? ''}`).includes(fold(q.trim()))
+
+/** Lower case without accents, so "heroe" finds "Héroe". */
+const fold = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 /** Short label for a wizard-level option ("Level 3" / "Nivel 3"). */
 export const wizardLevelLabel = (optionId: string, lang: Lang): string =>

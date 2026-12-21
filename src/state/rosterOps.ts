@@ -3,6 +3,7 @@ import { STANDARD_BEARER_ID, isWizardLevelId } from '../data/unitOptions'
 import { hasUnitSize } from '../data/unitSize'
 import { clampOptionCount, defaultMount, findMagicItem, findUnit, isFixedMagicItem } from '../rules/points'
 import { isMagicItemAllowed } from '../rules/magicItems'
+import { entrySection } from '../rules/entryView'
 
 let counter = 0
 /**
@@ -93,12 +94,46 @@ export function duplicateEntry(roster: Roster, entryId: string, id?: string): Ro
   return { ...roster, entries }
 }
 
-/** Move an entry one slot up (`dir === -1`) or down (`dir === 1`); clamped at the ends. */
-export function moveEntry(roster: Roster, entryId: string, dir: -1 | 1): Roster {
+/**
+ * Put back a removed entry (the undo), before the entry that followed it, or at
+ * the end when none did or that one is gone too. The General and the Battle
+ * Standard Bearer named in the meantime keep their post.
+ */
+export function restoreEntry(roster: Roster, entry: RosterEntry, nextId: string | undefined): Roster {
+  if (roster.entries.some((e) => e.id === entry.id)) return roster
+  const restored: RosterEntry = {
+    ...entry,
+    isGeneral: entry.isGeneral && !roster.entries.some((e) => e.isGeneral),
+    isBSB: entry.isBSB && !roster.entries.some((e) => e.isBSB),
+  }
+  const entries = [...roster.entries]
+  const next = entries.findIndex((e) => e.id === nextId)
+  entries.splice(next === -1 ? entries.length : next, 0, restored)
+  return { ...roster, entries }
+}
+
+/**
+ * The slot `entryId` moves to going up (`-1`) or down (`1`): the nearest entry
+ * shown in the same section of the editor, or undefined at the section's end.
+ */
+export function moveTarget(roster: Roster, entryId: string, dir: -1 | 1, army: Army): number | undefined {
+  const sectionAt = (i: number) => {
+    const unit = findUnit(army, roster.entries[i].unitId)
+    return unit && entrySection(unit.role)
+  }
   const idx = roster.entries.findIndex((e) => e.id === entryId)
-  if (idx === -1) return roster
-  const target = idx + dir
-  if (target < 0 || target >= roster.entries.length) return roster
+  if (idx === -1) return undefined
+  for (let i = idx + dir; i >= 0 && i < roster.entries.length; i += dir) {
+    if (sectionAt(i) === sectionAt(idx)) return i
+  }
+  return undefined
+}
+
+/** Move an entry one place up or down within its section; a no-op at the ends. */
+export function moveEntry(roster: Roster, entryId: string, dir: -1 | 1, army: Army): Roster {
+  const idx = roster.entries.findIndex((e) => e.id === entryId)
+  const target = moveTarget(roster, entryId, dir, army)
+  if (target === undefined) return roster
   const entries = [...roster.entries]
   ;[entries[idx], entries[target]] = [entries[target], entries[idx]]
   return { ...roster, entries }
@@ -306,8 +341,8 @@ export function entryActions(
     setGeneral: () => commit((prev) => setGeneral(prev, entryId)),
     toggleBSB: () => commit((prev) => toggleBSB(prev, entryId)),
     duplicate: () => commit((prev) => duplicateEntry(prev, entryId)),
-    moveUp: () => commit((prev) => moveEntry(prev, entryId, -1)),
-    moveDown: () => commit((prev) => moveEntry(prev, entryId, 1)),
+    moveUp: () => commit((prev) => moveEntry(prev, entryId, -1, army)),
+    moveDown: () => commit((prev) => moveEntry(prev, entryId, 1, army)),
     remove: () => commit((prev) => removeEntry(prev, entryId)),
   }
 }

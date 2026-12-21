@@ -1,6 +1,7 @@
 import type { Roster, RosterEntry } from '../data/types'
 
 const STORAGE_KEY = 'whfb5e.rosters.v1'
+const BACKUP_KEY = 'whfb5e.rosters.v1.damaged'
 
 function hasStorage(): boolean {
   try {
@@ -35,37 +36,76 @@ function isEntry(x: unknown): x is RosterEntry {
   )
 }
 
-/**
- * Minimal shape check for one stored roster, including each entry. Guards app
- * boot against a corrupt element (a null, a truncated object, a mangled entry)
- * crashing every screen — a roster with any damaged entry is dropped whole,
- * intact rosters survive.
- */
-function isRoster(x: unknown): x is Roster {
-  if (typeof x !== 'object' || x === null) return false
-  const r = x as Record<string, unknown>
-  return (
-    typeof r.id === 'string' &&
-    typeof r.name === 'string' &&
-    typeof r.armyId === 'string' &&
-    typeof r.pointsLimit === 'number' &&
-    Array.isArray(r.entries) &&
-    r.entries.every(isEntry)
-  )
+export interface LoadResult {
+  rosters: Roster[]
+  /** Something stored could not be read; `keepCopy` puts its raw text aside. */
+  damaged: boolean
 }
 
-/** Load all saved rosters. Returns [] on any error (corrupt data, no storage). */
-export function loadRosters(): Roster[] {
-  if (!hasStorage()) return []
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return []
-    return parsed.filter(isRoster)
-  } catch {
-    return []
+/**
+ * One stored roster, checked. Guards app boot against a corrupt element (a
+ * null, a truncated object, a mangled entry) crashing every screen: damaged
+ * entries are left out, and a list without a readable header is undefined.
+ */
+function readRoster(x: unknown): Roster | undefined {
+  if (typeof x !== 'object' || x === null) return undefined
+  const r = x as Record<string, unknown>
+  if (
+    typeof r.id !== 'string' ||
+    typeof r.name !== 'string' ||
+    typeof r.armyId !== 'string' ||
+    typeof r.pointsLimit !== 'number' ||
+    !Array.isArray(r.entries)
+  ) {
+    return undefined
   }
+  const roster = x as Roster
+  return r.entries.every(isEntry) ? roster : { ...roster, entries: r.entries.filter(isEntry) }
+}
+
+/**
+ * Copy the raw text aside, never over an earlier copy: BACKUP_KEY, then
+ * BACKUP_KEY.2 and so on. The same text is kept once however often it loads.
+ */
+function keepCopy(raw: string) {
+  try {
+    for (let n = 1; ; n++) {
+      const key = n === 1 ? BACKUP_KEY : `${BACKUP_KEY}.${n}`
+      const kept = localStorage.getItem(key)
+      if (kept === raw) return
+      if (kept === null) return localStorage.setItem(key, raw)
+    }
+  } catch {
+    // No room for the copy: the original stays in place until the next edit.
+  }
+}
+
+/**
+ * Load all saved rosters, never throwing. The next save overwrites the stored
+ * text, so when part of it is unreadable the original is copied aside first.
+ */
+export function loadRosters(): LoadResult {
+  const none: LoadResult = { rosters: [], damaged: false }
+  if (!hasStorage()) return none
+  let raw: string | null
+  try {
+    raw = localStorage.getItem(STORAGE_KEY)
+  } catch {
+    return none
+  }
+  if (!raw) return none
+
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    parsed = undefined
+  }
+  const stored = Array.isArray(parsed) ? parsed : []
+  const read = stored.map(readRoster)
+  const damaged = !Array.isArray(parsed) || read.some((r, i) => r !== stored[i])
+  if (damaged) keepCopy(raw)
+  return { rosters: read.filter((r) => r !== undefined), damaged }
 }
 
 /**

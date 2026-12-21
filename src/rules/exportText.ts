@@ -16,14 +16,16 @@ import {
   magicItemName,
   magicItemDesc,
   fixedExtraName,
+  loreName,
   companionName,
   ruleText,
   wizardLevelLabel,
   t,
 } from '../i18n/lang'
+import { getLore } from '../data/lores'
 import { isWizardLevelId } from '../data/unitOptions'
 import { hasUnitSize } from '../data/unitSize'
-import { companionMountProfile, partitionOptions, resolveStatNotes, shownProfiles, signedPoints, statCell } from './entryView'
+import { availableLores, companionMountProfile, partitionOptions, resolveStatNotes, shownProfiles, signedPoints, statCell } from './entryView'
 
 /**
  * An option's label with its price, formatted exactly as the editor shows it:
@@ -71,6 +73,12 @@ function countedOptionLabels(unit: UnitProfile, entry: RosterEntry, lang: Lang):
 /** The unit's options the entry toggled on. A counted option is never one, even as a stale id in optionIds. */
 const toggledOptions = (unit: UnitProfile, optionIds: string[]): EquipmentOption[] =>
   (unit.options ?? []).filter((o) => optionIds.includes(o.id) && !o.counted)
+
+/** "Lore of Magic: Battle Magic" for an entry whose wizard has chosen one. */
+function loreLabels(unit: UnitProfile, entry: RosterEntry, lang: Lang): string[] {
+  const lore = entry.loreId && availableLores(unit, entry.optionIds).includes(entry.loreId) ? getLore(entry.loreId) : undefined
+  return lore ? [`${t('loreOfMagic', lang)}: ${loreName(lore, lang)}`] : []
+}
 
 /** The unit's fixed extras (OLD-63), one `+ <name> (+N pts)` label each. */
 function fixedExtraLabels(unit: UnitProfile, lang: Lang): string[] {
@@ -163,6 +171,8 @@ function unitDetailBlock(entry: RosterEntry, army: Army, lang: Lang): string[] {
     lines.push(`  ${t('options', lang)}: ${labels.join(', ')}`)
   }
 
+  for (const l of loreLabels(unit, entry, lang)) lines.push(`  ${l}`)
+
   if (unit.specialRules && unit.specialRules.length > 0) {
     const rules = unit.specialRules.map((r) => ruleText(r, lang))
     lines.push(`  ${t('specialAbilities', lang)}: ${rules.join(', ')}`)
@@ -236,6 +246,7 @@ export function exportRosterText(roster: Roster, army: Army, lang: Lang = 'en'):
         lines.push(`    + ${optionLabel(unit, o, e.optionIds, e.optionCounts, lang)}`)
       }
       for (const c of countedOptionLabels(unit, e, lang)) lines.push(`    + ${c}`)
+      for (const l of loreLabels(unit, e, lang)) lines.push(`    + ${l}`)
       const bsb = bsbPoints(unit, e)
       if (bsb > 0) lines.push(`    + ${t('battleStandard', lang)} (+${bsb} ${t('pts', lang)})`)
       const mount = e.mountId ? (unit.mounts ?? []).find((m) => m.id === e.mountId) : undefined

@@ -1,4 +1,4 @@
-import type { Army, EquipmentOption, MagicItem, MountOption, ProfileBlock, RosterEntry, StatLine, StatNotes, UnitProfile } from '../data/types'
+import type { Army, EquipmentOption, MagicItem, MountOption, ProfileBlock, RosterEntry, StatLine, StatNotes, UnitProfile, UnitRole } from '../data/types'
 import { isWizardLevelId, STANDARD_BEARER_ID } from '../data/unitOptions'
 import { MOVEMENT_CM } from '../data/movement'
 import { matchesQuery, type Lang } from '../i18n/lang'
@@ -114,12 +114,20 @@ export function partitionOptions(unit: UnitProfile): {
   }
 }
 
+/** The lores the entry may draw from now: none while it still has to buy its magic. */
+export function availableLores(unit: UnitProfile, optionIds: string[]): string[] {
+  const makers = (unit.options ?? []).filter((o) => o.makesWizard)
+  const casts = makers.length === 0 || makers.some((o) => optionIds.includes(o.id))
+  return casts ? unit.lores ?? [] : []
+}
+
 /** Whether the expanded entry has ANY configurable choice to offer. */
 export function hasAnyOptions(unit: UnitProfile): boolean {
   return (
     (unit.options?.length ?? 0) > 0 ||
     (unit.mounts?.length ?? 0) > 0 ||
-    !!unit.isCharacter ||
+    (!!unit.isCharacter && unit.magicItemSlots !== 0) ||
+    !!unit.companionMagicItems ||
     (unit.lores?.length ?? 0) > 0 ||
     !!unit.magicStandard
   )
@@ -137,9 +145,8 @@ export function filterMagicItems(
   maxPts: string,
   price: (item: MagicItem) => number = (item) => item.points,
 ): MagicItem[] {
-  const q = query.trim().toLowerCase()
   const cap = maxPts.trim() === '' ? Infinity : Number(maxPts)
-  return items.filter((i) => price(i) <= cap && matchesQuery(i, q))
+  return items.filter((i) => price(i) <= cap && matchesQuery(i, query))
 }
 
 /**
@@ -184,4 +191,19 @@ export function shownProfiles(unit: UnitProfile, entry: RosterEntry): ProfileBlo
     o.counted ? countedOptionCount(o, entry) > 0 : entry.optionIds.includes(o.id),
   )
   return [...(unit.profiles ?? []), ...bought.flatMap((o) => o.profiles ?? [])]
+}
+
+/** The four sections of the entry list, in display order. */
+export const ENTRY_SECTIONS = ['characters', 'regiments', 'warMachinesChariots', 'monsters'] as const
+export type EntrySection = (typeof ENTRY_SECTIONS)[number]
+
+/**
+ * The section an entry is listed under: the same four buckets as the Muster
+ * Check caps (summary.ts), so war machines and chariots share one.
+ */
+export function entrySection(role: UnitRole): EntrySection {
+  if (role === 'character') return 'characters'
+  if (role === 'regiment') return 'regiments'
+  if (role === 'monster') return 'monsters'
+  return 'warMachinesChariots'
 }

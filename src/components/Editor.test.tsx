@@ -27,6 +27,7 @@ function makeStore(roster: Roster): ReturnType<typeof useRosters> {
     remove: () => {},
     get: () => roster,
     saveFailed: false,
+    damaged: false,
   }
 }
 
@@ -102,5 +103,28 @@ describe('Editor entry-list grouping', () => {
     render(<Editor rosterId="r1" store={makeStore(r)} onBack={() => {}} />)
     expect(groupTitles()).toEqual(['Characters', 'Regiments'])
     expect(namesInGroup(1)).toEqual(['5× Spearmen', '5× Halberdiers'])
+  })
+})
+
+describe('magic items of a character with no slots', () => {
+  const character = getArmy('skaven')!.units.find((u) => u.isCharacter && u.magicItemSlots === 0)!
+  const open = (items: string[]) => {
+    let r = createRoster('skaven', 'Test', 2000, 'r1')
+    r = addEntry(r, character, 'e1')
+    r = { ...r, entries: r.entries.map((e) => ({ ...e, magicItemIds: items })) }
+    render(<Editor rosterId="r1" store={makeStore(r)} onBack={() => {}} />)
+    const expand = container.querySelector<HTMLButtonElement>('.entry-expand')!
+    if (expand.getAttribute('aria-expanded') !== 'true') act(() => expand.click())
+  }
+
+  it('offers no list of items', () => {
+    open([])
+    expect(container.querySelector('.magic-items')).toBeNull()
+  })
+
+  it('still shows an item saved before the limit, so it can be removed', () => {
+    open(['mi-dispel-scroll'])
+    expect(container.querySelector('.mi-selected')).not.toBeNull()
+    expect(container.querySelector('.magic-items')).toBeNull()
   })
 })

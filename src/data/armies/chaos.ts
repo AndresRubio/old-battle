@@ -271,6 +271,7 @@ const MASTER_OF_SORCERY: EquipmentOption[] = [1, 2, 3, 4].map((level) => ({
   pointsPerModel: 50 * level,
   flat: true,
   exclusiveGroup: 'master-of-sorcery',
+  makesWizard: true,
 }))
 
 const units: UnitProfile[] = [
