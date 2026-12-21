@@ -167,7 +167,6 @@ const units: UnitProfile[] = [
     lores: ['necromantic'],
     canBeGeneral: true,
     max: 1,
-    options: UD_WIZARD_LEVELS.slice(2), // already a level-4 wizard
     mounts: UNDEAD_MOUNTS,
     specialRules: [
       'Army General (choose one General profile)',

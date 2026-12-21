@@ -261,7 +261,9 @@ export function assertArmyIntegrity(army: Army): Army {
       if (runes && !u.isCharacter) {
         fail(`${u.id}/${runes.id}: magic-item fixed extra on a unit that is not a character`)
       }
-      if (!u.isCharacter) fail(`${u.id}: has fixed extras but is not a character`)
+      // A Regiment of Renown's minimum unit costs more than its troopers alone: the
+      // captain is a fixed extra of the regiment (Dogs of War pp.31-59).
+      if (!u.isCharacter && !hasUnitSize(u)) fail(`${u.id}: has fixed extras but is neither a character nor a unit with a size`)
       for (const x of u.fixedExtras) {
         if (x.points < 0) fail(`${u.id}/${x.id}: negative fixed extra points`)
         if (!x.name.trim()) fail(`${u.id}/${x.id}: fixed extra has no name`)

@@ -383,9 +383,14 @@ describe('fixed magic items and fixed extras', () => {
     expect(() => assertArmyIntegrity(withUnit(regiment))).toThrow(/r: has fixed magic items but is not a character/)
   })
 
-  it('throws when fixed extras sit on a non-character', () => {
-    const regiment = unit({ id: 'r', fixedExtras: [{ id: 'x', name: 'X', points: 40 }] })
-    expect(() => assertArmyIntegrity(withUnit(regiment))).toThrow(/r: has fixed extras but is not a character/)
+  it('throws when fixed extras sit on neither a character nor a unit with a size', () => {
+    const machine = unit({ id: 'm', role: 'warmachine', fixedExtras: [{ id: 'x', name: 'X', points: 40 }] })
+    expect(() => assertArmyIntegrity(withUnit(machine))).toThrow(/m: has fixed extras but is neither a character nor a unit with a size/)
+  })
+
+  it('accepts the captain of a regiment as a fixed extra', () => {
+    const regiment = unit({ id: 'r', role: 'regiment', fixedExtras: [{ id: 'captain', name: 'Captain', points: 40 }] })
+    expect(assertArmyIntegrity(withUnit(regiment))).toBeTruthy()
   })
 
   // OLD-73: a magic-item extra (a Dwarf rune group) counts as an item, and a

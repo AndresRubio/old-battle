@@ -262,6 +262,17 @@ const BEAST_SHAMAN_LEVELS: EquipmentOption[] = [
   { id: 'wizard-l4', name: 'Wizard Level 4 (Great Shaman)', pointsPerModel: 268, magicItemSlotsDelta: 3, statLine: statline({ WS: 4, BS: 3, S: 4, T: 5, W: 5, I: 6, A: 3, Ld: 8 }) },
 ]
 
+// Maestro de la Hechicería (Reino del Caos p.68): a Daemonic Reward that makes the daemon "un
+// Hechicero de cualquier nivel de magia por un coste de 50 puntos por nivel, hasta un nivel
+// máximo de cuatro". The Lord of Change's own pages (pp.86, 112) give him no magic for his 525.
+const MASTER_OF_SORCERY: EquipmentOption[] = [1, 2, 3, 4].map((level) => ({
+  id: `master-of-sorcery-${level}`,
+  name: `Master of Sorcery (Level ${level})`,
+  pointsPerModel: 50 * level,
+  flat: true,
+  exclusiveGroup: 'master-of-sorcery',
+}))
+
 const units: UnitProfile[] = [
   // ===================================================================
   // CHARACTERS (0-50%)
@@ -1179,13 +1190,14 @@ const units: UnitProfile[] = [
     pointsPerModel: 525,
     statLine: statline({ M: 8, WS: 9, BS: 10, S: 7, T: 7, W: 7, I: 10, A: 6, Ld: 10 }),
     isCharacter: true,
-    characterRank: 'wizard4',
+    characterRank: 'lord',
     lores: ['tzeentch'],
     canBeGeneral: true,
     max: 1,
+    options: MASTER_OF_SORCERY,
     specialRules: [
       'Greater Daemon of Tzeentch',
-      'Wizard Level 4',
+      'Wizard only with Master of Sorcery',
       'Daemonic (4+ daemonic aura save)',
       'Causes terror',
       'Flying',

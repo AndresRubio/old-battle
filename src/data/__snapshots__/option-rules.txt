@@ -8,7 +8,6 @@ barding	barding	Barding for warhorse
 barding	mount-chaos-steed-barding	Barding
 barding	nightmare-barding	Nightmare barding
 bow	bow	Bow
-bow	bow	Bow (Long bow)
 bow	bow	Bows
 bow	bows	Bow
 bow	bows	Bows
@@ -52,6 +51,7 @@ poisoned-attacks	poison-tips	Poisoned arrows / javelin tips (S4)
 poisoned-attacks	poison-tips	Poisoned arrows / javelins (S4)
 shield	bodyguard-shields	Bodyguard shields
 shield	crew-shields	Shields for the crew
+shield	javelins	Javelins and shields
 shield	mount-boar-chariot-shields	Shields for crew
 shield	mount-wolf-chariot-shields	Shields for crew
 shield	officer-shield	Officer: shield
@@ -99,7 +99,6 @@ wizard	wizard-l4	Wizard Level 4 (Gran Hechicero)
 wizard	wizard-l4	Wizard Level 4 (Gran Shaman)
 wizard	wizard-l4	Wizard Level 4 (Great Mage / Gran Mago)
 wizard	wizard-l4	Wizard Level 4 (Great Mage)
-wizard	wizard-l4	Wizard Level 4 (Great Necromancer)
 wizard	wizard-l4	Wizard Level 4 (Great Shaman)
 wizard	wizard-l4	Wizard Level 4 (Great Sorcerer)
 wizard	wizard-l4	Wizard Level 4 (Supreme Sorcerer)

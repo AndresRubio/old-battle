@@ -524,7 +524,8 @@ export interface UnitProfile {
   fixedMagicItems?: FixedMagicItem[]
   /**
    * Priced extras the page always charges that are not magic items: a chariot,
-   * a monster always ridden, a companion, a rune group (OLD-63). Characters only.
+   * a monster always ridden, a companion, a rune group (OLD-63), or the captain of
+   * a Regiment of Renown. Characters and units with a size only.
    */
   fixedExtras?: FixedExtra[]
   /**

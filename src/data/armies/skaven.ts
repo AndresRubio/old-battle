@@ -21,30 +21,30 @@ const skaven = (over: Partial<StatLine> = {}): StatLine => ({
 //     slot reused across units at the unit's own price (cf. Dark Elves). ---
 const SPEARS_HALF: EquipmentOption = { id: 'spears', name: 'Spears', pointsPerModel: 0.5 }
 const SHIELD_SK: EquipmentOption = { id: 'shield', name: 'Shields', pointsPerModel: 0.5 }
+// Stormvermin pay a full point (p.63); the Slaves pay half (p.65).
+const SHIELD_1: EquipmentOption = { id: 'shield', name: 'Shields', pointsPerModel: 1 }
 const HALBERD_2: EquipmentOption = { id: 'halberd', name: 'Halberds', pointsPerModel: 2 }
 const TWO_HAND_2: EquipmentOption = { id: 'two-hand', name: 'Weapons with two hands', pointsPerModel: 2 }
 const ADD_HAND_WEAPON: EquipmentOption = { id: 'add-hand-weapon', name: 'Additional hand weapon', pointsPerModel: 1 }
 const LIGHT_ARMOUR_1: EquipmentOption = { id: 'light-armour', name: 'Light armour', pointsPerModel: 1 }
 const LIGHT_ARMOUR_2: EquipmentOption = { id: 'light-armour', name: 'Light armour', pointsPerModel: 2 }
 
-// OLD-25: the Jezzail's crew armour is NOT the generic 2-pt infantry light
-// armour above. Book p.67: "Cada Mosquete Jezzail tiene una dotación de dos
-// Skaven que manejan y transportan el arma [...] La dotación de un Mosquete
-// Jezzail puede equiparse con armaduras ligeras a un coste de +4 puntos por
-// miniatura" — 2 x 4 = 8 points, stored flat because a war machine is a
-// single-model entry to `entryPoints`. The entry used to point at LIGHT_ARMOUR_2
-// and so charged 2 points for both Skaven. Neither the Jezzail nor the Warpfire
-// Thrower (whose heavy armour is standard equipment, not an option) may buy
-// extra crew.
+// The Jezzail's crew armour (p.67): "La dotación de un Mosquete Jezzail puede equiparse con
+// armaduras ligeras a un coste de +4 puntos por dotación". One price for both Skaven, stored
+// flat because a war machine is a single-model entry to `entryPoints`. OLD-25 had read "por
+// miniatura" and charged 8. Neither the Jezzail nor the Warpfire Thrower (whose heavy armour
+// is standard equipment) may buy extra crew.
 const JEZZAIL_CREW_LIGHT_ARMOUR: EquipmentOption = {
   id: 'light-armour',
   name: 'Crew light armour',
-  pointsPerModel: 8,
+  pointsPerModel: 4,
   flat: true,
-  description: 'Light armour for the Jezzail\'s two Skaven crew (book p.67: +4 pts per crew model).',
-  descEs: 'Armaduras ligeras para los dos Skavens de la dotación del Jezzail (libro p.67: +4 ptos por miniatura de la dotación).',
+  description: 'Light armour for the Jezzail\'s two Skaven crew (book p.67: +4 pts per crew).',
+  descEs: 'Armaduras ligeras para los dos Skavens de la dotación del Jezzail (libro p.67: +4 ptos por dotación).',
 }
 const SLINGS_HALF: EquipmentOption = { id: 'slings', name: 'Slings', pointsPerModel: 0.5 }
+// Sewer Runners pay a full point (p.64); the Slaves pay half (p.65).
+const SLINGS_1: EquipmentOption = { id: 'slings', name: 'Slings', pointsPerModel: 1 }
 const THROWING_STARS_1: EquipmentOption = { id: 'throwing-stars', name: 'Throwing stars', pointsPerModel: 1 }
 const NETS_1: EquipmentOption = { id: 'nets', name: 'Nets', pointsPerModel: 1 }
 
@@ -86,12 +86,12 @@ const HYDRA_MOUNT: MountOption = {
 }
 const MANTICORE_MOUNT: MountOption = {
   id: 'mount-manticore', name: 'Manticore', nameEs: 'Mantícora',
-  points: 200, statLine: { M: 6, WS: 6, BS: 0, S: 7, T: 5, W: 5, I: 4, A: 4, Ld: 8 },
+  points: 200, statLine: { M: 6, WS: 6, BS: 0, S: 7, T: 7, W: 5, I: 4, A: 4, Ld: 8 },
   specialRules: ['Large target'],
 }
 const WINGED_SERPENT_MOUNT: MountOption = {
   id: 'mount-winged-serpent', name: 'Winged Serpent', nameEs: 'Serpiente Alada',
-  points: 180, statLine: { M: 6, WS: 5, BS: 0, S: 5, T: 6, W: 4, I: 3, A: 3, Ld: 5 },
+  points: 180, statLine: { M: 6, WS: 5, BS: 0, S: 5, T: 6, W: 4, I: 4, A: 3, Ld: 5 },
   specialRules: ['Flying'],
 }
 
@@ -158,7 +158,7 @@ const units: UnitProfile[] = [
     nameEs: 'Señor Sabandija',
     role: 'character',
     pointsPerModel: 600,
-    statLine: skaven({ WS: 8, BS: 8, S: 8, T: 7, W: 7, I: 10, A: 8, Ld: 10 }),
+    statLine: skaven({ M: 8, WS: 8, BS: 8, S: 8, T: 7, W: 7, I: 10, A: 8, Ld: 10 }),
     isCharacter: true,
     characterRank: 'wizard4',
     // Skaven p.62 (OLD-69): the Doom Glaive is his only magic item, and it is not a pool card.
@@ -254,7 +254,7 @@ const units: UnitProfile[] = [
     nameEs: 'Lord Skrolk, Señor de la Plaga del Clan Pestilens',
     role: 'character',
     pointsPerModel: 225,
-    statLine: skaven({ WS: 6, BS: 4, S: 5, T: 4, W: 3, I: 7, A: 4, Ld: 7 }),
+    statLine: skaven({ WS: 6, BS: 4, S: 4, T: 5, W: 3, I: 7, A: 4, Ld: 7 }),
     isCharacter: true,
     characterRank: 'wizard2',
     // Skaven p.70 (OLD-69): up to three items, two of them always the Staff and the Liber.
@@ -283,7 +283,7 @@ const units: UnitProfile[] = [
     nameEs: 'Ikit Garra, Brujo Jefe del Clan Skryre',
     role: 'character',
     pointsPerModel: 315,
-    statLine: skaven({ WS: 5, BS: 3, S: 4, T: 5, W: 4, I: 8, A: 3, Ld: 9 }),
+    statLine: skaven({ WS: 5, BS: 3, S: 5, T: 4, W: 4, I: 8, A: 3, Ld: 9 }),
     isCharacter: true,
     characterRank: 'wizard4',
     // Skaven p.71 (OLD-73): "puede elegir libremente sus hechizos de cualquier mazo de Hechizos
@@ -333,7 +333,7 @@ const units: UnitProfile[] = [
     nameEs: 'Maestro de la Muerte Snikch, Asesino Jefe del Clan Eshin',
     role: 'character',
     pointsPerModel: 230,
-    statLine: skaven({ WS: 8, BS: 6, S: 4, T: 4, W: 3, I: 10, A: 5, Ld: 9 }),
+    statLine: skaven({ M: 6, WS: 8, BS: 6, S: 4, T: 4, W: 3, I: 10, A: 5, Ld: 9 }),
     isCharacter: true,
     characterRank: 'hero',
     // Skaven p.73 (OLD-69): up to three items, the first two the Brazaletes and the Capa.
@@ -387,10 +387,10 @@ const units: UnitProfile[] = [
     nameEs: 'Guerreros Alimaña',
     role: 'regiment',
     pointsPerModel: 9.5,
-    statLine: skaven({ WS: 4, BS: 3, S: 4, Ld: 5 }),
+    statLine: skaven({ WS: 4, BS: 3, S: 4, I: 5, Ld: 5 }),
     minSize: 5,
     max: 1,
-    options: [HALBERD_2, TWO_HAND_2, SHIELD_SK],
+    options: [HALBERD_2, TWO_HAND_2, SHIELD_1],
     specialRules: [
       '0-1 regiment',
       'Light armour (6+ save)',
@@ -420,10 +420,10 @@ const units: UnitProfile[] = [
     nameEs: 'Correalcantarillas del Clan Eshin',
     role: 'regiment',
     pointsPerModel: 12,
-    statLine: skaven({ WS: 4, BS: 4, Ld: 7 }),
+    statLine: skaven({ M: 6, WS: 4, BS: 4, S: 4, I: 5, Ld: 7 }),
     minSize: 5,
     max: 1,
-    options: [ADD_HAND_WEAPON, LIGHT_ARMOUR_2, THROWING_STARS_1, SLINGS_HALF, NETS_1],
+    options: [ADD_HAND_WEAPON, LIGHT_ARMOUR_2, THROWING_STARS_1, SLINGS_1, NETS_1],
     specialRules: [
       '0-1 regiment',
       'Swords & hand weapons; no save unless armour bought',
@@ -437,7 +437,7 @@ const units: UnitProfile[] = [
     nameEs: 'Asesinos del Clan Eshin',
     role: 'regiment',
     pointsPerModel: 30,
-    statLine: skaven({ WS: 5, BS: 4, T: 3, I: 5, A: 2, Ld: 7 }),
+    statLine: skaven({ M: 6, WS: 5, BS: 4, S: 4, T: 3, I: 5, A: 2, Ld: 7 }),
     minSize: 1,
     // Bought to hide inside another regiment, never fielded as a rank and file
     // of their own — so no standard bearer or musician to buy, as with the
@@ -470,7 +470,7 @@ const units: UnitProfile[] = [
     nameEs: 'Monjes de la Plaga del Clan Pestilens',
     role: 'regiment',
     pointsPerModel: 6,
-    statLine: skaven(),
+    statLine: skaven({ T: 4 }),
     minSize: 5,
     options: [ADD_HAND_WEAPON, LIGHT_ARMOUR_2],
     specialRules: [
@@ -486,7 +486,7 @@ const units: UnitProfile[] = [
     nameEs: 'Portaincensarios de la Plaga',
     role: 'regiment',
     pointsPerModel: 15,
-    statLine: skaven({ WS: 4, BS: 0, T: 4, Ld: 5 }),
+    statLine: skaven({ WS: 4, BS: 0, S: 4, T: 4, Ld: 5 }),
     minSize: 1,
     // They accompany a Plague Monk regiment rather than forming one, so the
     // command models belong to the regiment they escort.
@@ -615,7 +615,13 @@ const units: UnitProfile[] = [
     nameEs: 'Campana Gritona',
     role: 'warmachine',
     pointsPerModel: 200,
-    statLine: { M: 5, WS: 3, BS: 3, S: 4, T: 4, W: 4, I: 4, A: 4, Ld: 4 },
+    // p.67 prints two rows: "Carruaje de la Campana - - - 7 7 6 1 - -" and
+    // "Campanero 12 3 3 4 3 1 4 1 4".
+    statLine: { S: 7, T: 7, W: 6, I: 1 },
+    statNotes: { M: '–', WS: '–', BS: '–', A: '–', Ld: '–' },
+    profiles: [
+      { name: 'Bellringer', nameEs: 'Campanero', statLine: { M: 5, WS: 3, BS: 3, S: 4, T: 3, W: 1, I: 4, A: 1, Ld: 4 } },
+    ],
     specialRules: [
       'Mount for a Grey Seer (one per Grey Seer taken from Characters)',
       'Belltower carriage (T7 W6); Bellringer crew (Campanero)',
@@ -624,12 +630,28 @@ const units: UnitProfile[] = [
   },
 
   // ===== Monsters (0-25%) =====
+  // p.68: one Rat Swarm at 50 pts per Skaven regiment (the ratio cap below), any more at the
+  // usual 100. Two entries, so each base shows and charges its own price.
   {
     id: 'sk-rat-swarms',
-    name: 'Rat Swarms',
-    nameEs: 'Enjambres de Ratas',
+    name: 'Rat Swarms (half price)',
+    nameEs: 'Enjambres de Ratas (mitad de coste)',
     role: 'monster',
     pointsPerModel: 50,
+    statLine: { M: 6, WS: 3, BS: 0, S: 3, T: 2, W: 5, I: 1, A: 5, Ld: 10 },
+    specialRules: [
+      'Cost is 50 pts/base (half normal); one base per Skaven regiment at this price, then 100 pts each',
+      'All Rat Swarms form a single unit',
+      'Immune to psychology & break tests',
+      'No armour save',
+    ],
+  },
+  {
+    id: 'sk-rat-swarms-full',
+    name: 'Rat Swarms (full price)',
+    nameEs: 'Enjambres de Ratas (coste normal)',
+    role: 'monster',
+    pointsPerModel: 100,
     statLine: { M: 6, WS: 3, BS: 0, S: 3, T: 2, W: 5, I: 1, A: 5, Ld: 10 },
     specialRules: [
       'Cost is 50 pts/base (half normal); one base per Skaven regiment at this price, then 100 pts each',
@@ -698,7 +720,7 @@ const units: UnitProfile[] = [
     nameEs: 'Mantícora',
     role: 'monster',
     pointsPerModel: 200,
-    statLine: { M: 6, WS: 6, BS: 0, S: 7, T: 5, W: 5, I: 4, A: 4, Ld: 8 },
+    statLine: { M: 6, WS: 6, BS: 0, S: 7, T: 7, W: 5, I: 4, A: 4, Ld: 8 },
     specialRules: ['Large target'],
   },
   {
@@ -707,7 +729,7 @@ const units: UnitProfile[] = [
     nameEs: 'Serpiente Alada',
     role: 'monster',
     pointsPerModel: 180,
-    statLine: { M: 6, WS: 5, BS: 0, S: 5, T: 6, W: 4, I: 3, A: 3, Ld: 5 },
+    statLine: { M: 6, WS: 5, BS: 0, S: 5, T: 6, W: 4, I: 4, A: 3, Ld: 5 },
     specialRules: ['Flying'],
   },
   {
@@ -734,6 +756,8 @@ export const SKAVEN: Army = {
   magicItems: COMMON_MAGIC_ITEMS,
   selectionRules: {
     ratioCaps: [
+      // p.68: Giant Rats, Rat Ogres, Censer Bearers and Globadiers do not count.
+      { unitId: 'sk-rat-swarms', perUnit: { ids: ['sk-stormvermin', 'sk-clanrats', 'sk-sewer-runners', 'sk-slaves', 'sk-plague-monks'] }, labelEn: 'Rat Swarms (half price)', labelEs: 'Enjambres de Ratas (mitad de coste)' },
       { unitId: 'sk-plague-priest', perUnit: { ids: ['sk-plague-monks'] }, labelEn: 'Plague Priest of Clan Pestilens', labelEs: 'Sacerdote de la Plaga del Clan Pestilens' },
       {
         unitId: 'sk-plague-censer-bearers',

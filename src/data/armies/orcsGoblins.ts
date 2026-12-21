@@ -16,8 +16,10 @@ import { COMMON_MAGIC_ITEMS } from '../magicItems'
 //     lines, pp.82-88; same `id` = mutually exclusive slot reused at the unit's price). ---
 const SHIELD_HALF: EquipmentOption = { id: 'shield', name: 'Shields', pointsPerModel: 0.5 }
 const SHIELD_1: EquipmentOption = { id: 'shield', name: 'Shields', pointsPerModel: 1 }
+const LIGHT_ARMOUR_1: EquipmentOption = { id: 'light-armour', name: 'Light armour', pointsPerModel: 1 }
 const LIGHT_ARMOUR_2: EquipmentOption = { id: 'light-armour', name: 'Light armour', pointsPerModel: 2 }
 const SPEARS_1: EquipmentOption = { id: 'spears', name: 'Spears', pointsPerModel: 1 }
+const SPEARS_2: EquipmentOption = { id: 'spears', name: 'Spears', pointsPerModel: 2 }
 const SPEARS_HALF: EquipmentOption = { id: 'spears', name: 'Spears', pointsPerModel: 0.5 }
 const TWO_HAND_2: EquipmentOption = { id: 'two-hand', name: 'Two-handed weapon', pointsPerModel: 2 }
 const TWO_HAND_1: EquipmentOption = { id: 'two-hand', name: 'Two-handed weapon', pointsPerModel: 1 }
@@ -25,6 +27,7 @@ const HALBERD_2: EquipmentOption = { id: 'halberd', name: 'Halberds', pointsPerM
 const HALBERD_1: EquipmentOption = { id: 'halberd', name: 'Halberds', pointsPerModel: 1 }
 const ADD_HAND_WEAPON_1: EquipmentOption = { id: 'add-hand-weapon', name: 'Additional hand weapon', pointsPerModel: 1 }
 const BOW_2: EquipmentOption = { id: 'bow', name: 'Bow', pointsPerModel: 2 }
+const BOW_4: EquipmentOption = { id: 'bow', name: 'Bow', pointsPerModel: 4 }
 const SHORTBOW_1: EquipmentOption = { id: 'short-bow', name: 'Short bow', pointsPerModel: 1 }
 const SHORTBOW_HALF: EquipmentOption = { id: 'short-bow', name: 'Short bow', pointsPerModel: 0.5 }
 const CROSSBOW_1: EquipmentOption = { id: 'crossbow', name: 'Crossbow (instead of Bow)', pointsPerModel: 1 }
@@ -985,7 +988,7 @@ const units: UnitProfile[] = [
     statLine: { M: 4, WS: 3, BS: 3, S: 3, T: 4, W: 1, I: 2, A: 1, Ld: 7 },
     mount: WAR_BOAR_PROFILE,
     minSize: 5,
-    options: [SPEARS_1, BOW_2],
+    options: [SPEARS_2, BOW_4],
     specialRules: ['Animosity', 'Frenzy (Savage Orcs)', 'War Boar mount (save 3+)', 'Boar charge (S+2)', 'Obstinate boar (-1 Ld to rider)', '6+ ward save (war paint)', 'May carry a magic standard'],
   },
   {
@@ -998,7 +1001,7 @@ const units: UnitProfile[] = [
     statLine: { M: 4, WS: 4, BS: 3, S: 3, T: 4, W: 1, I: 2, A: 1, Ld: 7 },
     mount: WAR_BOAR_PROFILE,
     minSize: 5,
-    options: [SPEARS_1],
+    options: [SPEARS_2],
     specialRules: ['Animosity', 'War Boar mount (save 3+)', 'Boar charge (S+2)', 'Obstinate boar (-1 Ld to rider)', 'Light armour & shield', 'May carry a magic standard'],
   },
   {
@@ -1100,7 +1103,7 @@ const units: UnitProfile[] = [
     // PDF p.84: M10 HA2 HP3 F3 R3 H1 I2 A1 L5
     statLine: { M: 4, WS: 2, BS: 3, S: 3, T: 3, W: 1, I: 2, A: 1, Ld: 5 },
     minSize: 5,
-    options: [SHIELD_HALF, LIGHT_ARMOUR_2, TWO_HAND_1, HALBERD_1, SPEARS_HALF, SHORTBOW_HALF],
+    options: [SHIELD_HALF, LIGHT_ARMOUR_1, TWO_HAND_1, HALBERD_1, SPEARS_HALF, SHORTBOW_HALF],
     specialRules: ['Animosity', 'Fear Elves', 'Hand weapon', 'May carry a magic standard'],
   },
   {
@@ -1132,8 +1135,9 @@ const units: UnitProfile[] = [
     name: 'Night Goblin Squig Hunters',
     nameEs: 'Cazadores de Garrapatos Goblins Nocturnos',
     role: 'regiment',
-    pointsPerModel: 8,
-    // PDF p.85: 8 pts per pair of Hunters / 20 pts per Cave Squig
+    pointsPerModel: 4,
+    // PDF p.85: 8 pts per pair of Hunters, and a pair "cuenta como dos miniaturas", so 4 per
+    // model of the size. The Cave Squigs (20 pts each) cannot be bought here yet.
     // Goblin Nocturno: M10 HA2 HP3 F3 R3 H1 I2 A1 L5; Squig: M5D6 HA4 HP0 F5 R3 H1 I5 A2 L2
     statLine: { M: 4, WS: 2, BS: 3, S: 3, T: 3, W: 1, I: 2, A: 1, Ld: 5 },
     minSize: 5,
@@ -1581,7 +1585,7 @@ const units: UnitProfile[] = [
     role: 'monster',
     pointsPerModel: 600,
     // PDF p.89: M15 HA7 HP0 F7 R7 H8 I8 A8 L8
-    statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 8, A: 8, Ld: 8 },
+    statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 7, A: 8, Ld: 8 },
     specialRules: ['Flying', 'Causes terror', 'Large target', 'Breath weapon'],
   },
   {
