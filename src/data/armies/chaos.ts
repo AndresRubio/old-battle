@@ -274,6 +274,14 @@ const MASTER_OF_SORCERY: EquipmentOption[] = [1, 2, 3, 4].map((level) => ({
   makesWizard: true,
 }))
 
+/** The units a Daemonic Paladin or Battle Standard Bearer of each god may lead (Reino del Caos pp.113-117). */
+const DAEMON_REGIMENTS = {
+  Khorne: ['ch-bloodletters', 'ch-bloodletters-juggernaut'],
+  Nurgle: ['ch-plaguebearers', 'ch-plague-riders'],
+  Tzeentch: ['ch-pink-horrors'],
+  Slaanesh: ['ch-daemonettes', 'ch-mounted-daemonettes'],
+}
+
 const units: UnitProfile[] = [
   // ===================================================================
   // CHARACTERS (0-50%)
@@ -458,6 +466,8 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 4, WS: 5, BS: 4, S: 4, T: 4, W: 2, I: 4, A: 2, Ld: 7 }),
     isCharacter: true,
     characterRank: 'champion',
+    // OLD-80, pp.108-110: each of these units "puede estar al mando de un Paladín Hombre Bestia".
+    leads: ['ch-gors', 'ch-ungors', 'ch-beast-hounds', 'ch-khazrak-hounds'],
     options: [ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
     specialRules: ['Beast', 'Leads a unit of Gors, Ungors or Beastman-host Chaos Hounds, equipped like his unit'],
   },
@@ -472,6 +482,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 4, WS: 5, BS: 4, S: 4, T: 4, W: 2, I: 4, A: 2, Ld: 7 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['ch-bestigors'],
     max: 1,
     options: [SHIELD_1],
     specialRules: ['Beast', 'Leads the Bestigors', 'Halberd & heavy armour (5+ save)'],
@@ -1309,6 +1320,7 @@ const units: UnitProfile[] = [
     characterRank: 'hero',
     canBeBSB: true,
     isBSB: true,
+    leads: DAEMON_REGIMENTS[b.god],
     // p.113: its only permitted item is its god's War Standard (p.60 limits
     // those standards to it). They are not in the item data yet, so nothing is
     // allowed. Their cards came in the Reino del Caos box and are in no source
@@ -1335,8 +1347,8 @@ const units: UnitProfile[] = [
   // "Los Paladines Demoníacos no pueden poseer objetos mágicos." The mounted unit's
   // Paladin costs the foot price plus the unit's mount: Compañía Infernal 130 = 60 +
   // Juggernaut 70, Jinete de Plaga 145 = 70 + Bestia 75, mounted Diablilla 100 = 75 +
-  // Corcel 25. So one entry per god with that mount as an option. A ratioCap below
-  // allows one per unit he may lead, shared with the Daemonic Battle Standard Bearer,
+  // Corcel 25. So one entry per god with that mount as an option. Each unit takes one
+  // officer: this Paladin or its god's Daemonic Battle Standard Bearer (same `leads`),
   // who "sustituye al oficial habitual de la unidad" (p.113).
   ...([
     {
@@ -1377,6 +1389,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 4, ...c.stats }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: DAEMON_REGIMENTS[c.god],
     magicItemSlots: 0,
     allowedMagicItems: [],
     ...(c.mounts.length ? { mounts: [...c.mounts] } : {}),
@@ -1918,40 +1931,6 @@ const DAEMON_DEPS = [
   { unitId: 'ch-fiends-of-slaanesh', g: SLAANESH, labelEn: 'Fiends of Slaanesh', labelEs: 'Diablos de Slaanesh' },
 ]
 
-// Reino del Caos pp.113-117: each daemon regiment may have one officer, its Paladin
-// or the Daemonic Battle Standard Bearer of its god, "pero no a ambos" (p.113). Both
-// must lead a unit of their own daemon type.
-const DAEMON_OFFICERS = [
-  {
-    champion: 'ch-bloodletter-champion', bsb: 'ch-daemon-bsb', units: ['ch-bloodletters', 'ch-bloodletters-juggernaut'],
-    labelEn: 'Bloodletter Champion or Daemonic Battle Standard Bearer', labelEs: 'Desangrador Paladín o Portaestandarte de Batalla Demoníaco',
-    championEn: 'Bloodletter Champion', championEs: 'Desangrador Paladín',
-    bsbEn: 'Daemonic Battle Standard Bearer (Bloodletter)', bsbEs: 'Portaestandarte de Batalla Demoníaco (Desangrador)',
-    unitsEn: 'Bloodletters or Bloodletters on Juggernauts', unitsEs: 'Desangradores o Compañía Infernal',
-  },
-  {
-    champion: 'ch-plaguebearer-champion', bsb: 'ch-daemon-bsb-nurgle', units: ['ch-plaguebearers', 'ch-plague-riders'],
-    labelEn: 'Plaguebearer Champion or Daemonic Battle Standard Bearer', labelEs: 'Portador de Plaga Paladín o Portaestandarte de Batalla Demoníaco',
-    championEn: 'Plaguebearer Champion', championEs: 'Portador de Plaga Paladín',
-    bsbEn: 'Daemonic Battle Standard Bearer (Plaguebearer)', bsbEs: 'Portaestandarte de Batalla Demoníaco (Portador de Plaga)',
-    unitsEn: 'Plaguebearers or Plague Riders', unitsEs: 'Portadores de Plaga o Jinetes de Plaga',
-  },
-  {
-    champion: 'ch-pink-horror-champion', bsb: 'ch-daemon-bsb-tzeentch', units: ['ch-pink-horrors'],
-    labelEn: 'Pink Horror Champion or Daemonic Battle Standard Bearer', labelEs: 'Horror Rosa Paladín o Portaestandarte de Batalla Demoníaco',
-    championEn: 'Pink Horror Champion', championEs: 'Horror Rosa Paladín',
-    bsbEn: 'Daemonic Battle Standard Bearer (Pink Horror)', bsbEs: 'Portaestandarte de Batalla Demoníaco (Horror Rosa)',
-    unitsEn: 'Pink Horrors', unitsEs: 'Horrores Rosa',
-  },
-  {
-    champion: 'ch-daemonette-champion', bsb: 'ch-daemon-bsb-slaanesh', units: ['ch-daemonettes', 'ch-mounted-daemonettes'],
-    labelEn: 'Daemonette Champion or Daemonic Battle Standard Bearer', labelEs: 'Diablilla Paladín o Portaestandarte de Batalla Demoníaco',
-    championEn: 'Daemonette Champion', championEs: 'Diablilla Paladín',
-    bsbEn: 'Daemonic Battle Standard Bearer (Daemonette)', bsbEs: 'Portaestandarte de Batalla Demoníaco (Diablilla)',
-    unitsEn: 'Daemonettes or Mounted Daemonettes', unitsEs: 'Diablillas o Diablillas montadas',
-  },
-]
-
 export const CHAOS: Army = {
   id: 'chaos',
   name: 'Chaos',
@@ -1960,17 +1939,6 @@ export const CHAOS: Army = {
   units,
   magicItems: COMMON_MAGIC_ITEMS,
   selectionRules: {
-    // OLD-80, pp.108-110: each of these units "puede estar al mando de un Paladín Hombre Bestia",
-    // so one Beastman Champion per unit he may lead.
-    ratioCaps: [
-      {
-        unitId: 'ch-beast-champion', perUnit: { ids: ['ch-gors', 'ch-ungors', 'ch-beast-hounds', 'ch-khazrak-hounds'] },
-        labelEn: 'Beastman Champion', labelEs: 'Paladín Hombre Bestia',
-      },
-      ...DAEMON_OFFICERS.map((o) => ({
-        unitId: o.champion, sharedWith: [o.bsb], perUnit: { ids: o.units }, labelEn: o.labelEn, labelEs: o.labelEs,
-      })),
-    ],
     // Paladines del Caos p.17: ONE regiment of his host may be the Swords of Chaos.
     unitGroupCaps: [
       { ids: ['ch-swords-of-chaos-warriors', 'ch-swords-of-chaos-knights'], max: 1, labelEn: 'Swords of Chaos', labelEs: 'Espadas del Caos' },
@@ -1995,12 +1963,6 @@ export const CHAOS: Army = {
       { unitId: 'ch-swords-of-chaos-knights', requiresAnyOf: ['ch-archaon'], labelEn: 'Swords of Chaos (Chaos Knights)', labelEs: 'Espadas del Caos (Caballeros del Caos)' },
       { unitId: 'ch-khazrak-hounds', requiresAnyOf: ['ch-khazrak'], labelEn: "Chaos Hounds (Khazrak's host)", labelEs: 'Mastines del Caos (hueste de Khazrak)' },
       { unitId: 'ch-khazrak', requiresAnyOf: ['ch-khazrak-hounds'], labelEn: 'Khazrak the One-Eye', labelEs: 'Khazrak el Tuerto' },
-      // OLD-80, Reino del Caos pp.108-110: the Beastman Champion is the officer of one of these units.
-      {
-        unitId: 'ch-beast-champion', requiresAnyOf: ['ch-gors', 'ch-ungors', 'ch-beast-hounds', 'ch-khazrak-hounds'],
-        labelEn: 'Beastman Champion', labelEs: 'Paladín Hombre Bestia',
-        requiresLabelEn: 'Gors, Ungors or Beastman-host Chaos Hounds', requiresLabelEs: 'Gors, Ungors o Mastines del Caos de los Hombres Bestia',
-      },
       // OLD-89, Reino del Caos p.102: "sólo si el General es un Paladín o un Hechicero del Caos". The named
       // characters are the mortal ones who may be General.
       {
@@ -2021,14 +1983,6 @@ export const CHAOS: Army = {
         requiresLabelEn: 'a Beastman Chieftain or Shaman',
         requiresLabelEs: 'un Caudillo o Shaman Hombre Bestia',
       },
-      {
-        unitId: 'ch-bestigor-champion', requiresAnyOf: ['ch-bestigors'],
-        labelEn: 'Bestigor Champion', labelEs: 'Paladín Hombre Bestia de los Bestigors',
-      },
-      ...DAEMON_OFFICERS.flatMap((o) => [
-        { unitId: o.champion, labelEn: o.championEn, labelEs: o.championEs },
-        { unitId: o.bsb, labelEn: o.bsbEn, labelEs: o.bsbEs },
-      ].map((d) => ({ ...d, requiresAnyOf: o.units, requiresLabelEn: o.unitsEn, requiresLabelEs: o.unitsEs }))),
     ],
   },
 }

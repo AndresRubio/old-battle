@@ -286,7 +286,7 @@ describe('assertArmyIntegrity', () => {
     ).toThrow(/unitGroupCap "C" references unknown unit ghost/)
     expect(() =>
       assertArmyIntegrity(
-        army({ selectionRules: { ratioCaps: [{ unitId: 'a', sharedWith: ['ghost'], labelEn: 'G', labelEs: 'G' }] } }),
+        army({ selectionRules: { ratioCaps: [{ unitId: 'a', perUnit: { ids: ['ghost'] }, labelEn: 'G', labelEs: 'G' }] } }),
       ),
     ).toThrow(/ratioCap for a references unknown unit ghost/)
   })
@@ -311,12 +311,14 @@ describe('assertArmyIntegrity', () => {
     expect(() => assertArmyIntegrity(lifted({ max: 1, maxLiftedByGeneral: ['b'] }))).not.toThrow()
   })
 
-  it('throws on a ratioCap that shares its slot and counts models', () => {
-    expect(() =>
-      assertArmyIntegrity(
-        army({ selectionRules: { ratioCaps: [{ unitId: 'a', sharedWith: ['a'], countModels: true, labelEn: 'G', labelEs: 'G' }] } }),
-      ),
-    ).toThrow(/sets both sharedWith and countModels/)
+  it('throws on a champion who leads nothing, a missing unit or a character, or who is not a character', () => {
+    const champion = (over: Partial<UnitProfile>) => army({ units: [unit({ id: 'a' }), unit({ id: 'c', role: 'character', isCharacter: true, ...over })] })
+    expect(() => assertArmyIntegrity(champion({ leads: ['a'] }))).not.toThrow()
+    expect(() => assertArmyIntegrity(champion({ leads: [] }))).toThrow(/c: leads nothing/)
+    expect(() => assertArmyIntegrity(champion({ leads: ['ghost'] }))).toThrow(/c: leads unknown unit ghost/)
+    expect(() => assertArmyIntegrity(champion({ leads: ['c'] }))).toThrow(/c: leads c, which is a character/)
+    expect(() => assertArmyIntegrity(champion({ sharesRegiment: true }))).toThrow(/c: sharesRegiment needs leads/)
+    expect(() => assertArmyIntegrity(army({ units: [unit({ id: 'a', leads: ['a'] })] }))).toThrow(/a: only a character leads a regiment/)
   })
 })
 

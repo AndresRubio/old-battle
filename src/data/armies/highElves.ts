@@ -265,6 +265,12 @@ const MALHANDIR_PROFILE: ProfileBlock = {
   specialRules: ['Barding (Tyrion saves on 1+ when mounted)'],
 }
 
+/** p.74: "Cualquier regimiento puede incluir un Paladín", the Maidens too (p.86) and the Tiranoc Chariots. */
+const PALADIN_REGIMENTS = [
+  'he-maidens', 'he-dragon-princes', 'he-silver-helms', 'he-ellyrian-reavers', 'he-white-lions', 'he-phoenix-guard',
+  'he-sword-masters', 'he-sea-guard', 'he-spearmen', 'he-shadow-warriors', 'he-archers', 'he-tiranoc-chariot',
+]
+
 const units: UnitProfile[] = [
   // ===== Characters (0-50%) =====
   {
@@ -330,6 +336,7 @@ const units: UnitProfile[] = [
     statLine: elf({ WS: 5, BS: 5, S: 4, T: 3, W: 1, I: 7, A: 2, Ld: 8 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: PALADIN_REGIMENTS,
     // Printed p.74 = PDF 76, Reglas Especiales: "Si forma parte de un regimiento
     // de Carruajes de Guerra de Tiranoc, el Paladín también monta en un carruaje
     // […] sustituirá a un tripulante y el coste del carruaje se sumará al suyo."

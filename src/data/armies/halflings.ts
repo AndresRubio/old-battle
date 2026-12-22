@@ -103,6 +103,12 @@ const HF_WIZARD_LEVELS: EquipmentOption[] = [
   { id: 'wizard-l2', name: 'Wizard Champion (Level 2)', pointsPerModel: 62, magicItemSlotsDelta: 1 },
 ]
 
+/** PDF p.8: "Any regiment may include a single Champion". Not the Crazed Cooks, who hide inside the Pantry Guards. */
+const CHAMPION_REGIMENTS = [
+  'hf-militia', 'hf-gatherers', 'hf-poachers', 'hf-archers', 'hf-lords-of-the-harvest', 'hf-pantry-guards', 'hf-housewives',
+  'hf-war-sheep-riders', 'hf-battle-ram-riders', 'hf-goat-riders', 'hf-swan-riders', 'hf-eagle-riders',
+]
+
 const units: UnitProfile[] = [
   // ===== Characters (0-50%) =====
   {
@@ -202,6 +208,7 @@ const units: UnitProfile[] = [
     statLine: { M: 4, WS: 3, BS: 5, S: 3, T: 2, W: 1, I: 5, A: 2, Ld: 8 },
     isCharacter: true,
     characterRank: 'champion',
+    leads: CHAMPION_REGIMENTS,
     mounts: [MOUNT_BATTLE_RAM, MOUNT_GOAT, MOUNT_WAR_SHEEP],
     specialRules: [
       'Any regiment may include a single Champion, armed and equipped as the rest of the unit',
@@ -217,6 +224,7 @@ const units: UnitProfile[] = [
     statLine: { M: 4, WS: 4, BS: 4, S: 4, T: 2, W: 1, I: 6, A: 2, Ld: 8 },
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['hf-pantry-guards'],
     specialRules: [
       'Cooks (Pantry Guards) may include a single Halfling Chef',
       'Up to 1 magic item',
@@ -231,6 +239,7 @@ const units: UnitProfile[] = [
     statLine: { M: 4, WS: 4, BS: 3, S: 3, T: 3, W: 1, I: 7, A: 2, Ld: 8 },
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['hf-housewives'],
     specialRules: [
       'Housewives may include a single Housewife Matron',
       "Women's Wrath — subject to Frenzy if any male Halflings die within 8\"",

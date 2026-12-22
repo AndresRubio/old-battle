@@ -222,6 +222,8 @@ const units: UnitProfile[] = [
     statLine: skaven({ WS: 4, BS: 4, S: 4, T: 3, W: 1, I: 5, A: 2, Ld: 5 }),
     isCharacter: true,
     characterRank: 'champion',
+    // p.62: "Cualquier regimiento puede incluir un Paladín". The five that p.68 counts as Skaven regiments.
+    leads: ['sk-stormvermin', 'sk-clanrats', 'sk-sewer-runners', 'sk-slaves', 'sk-plague-monks'],
     specialRules: ['Leads a Skaven regiment', 'Armed as the rest of his unit', 'One magic item'],
   },
 

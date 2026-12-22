@@ -24,6 +24,21 @@ const unaccountedStats = (
 ): Array<keyof StatLine> =>
   STAT_KEYS.filter((k) => statLine[k] === undefined && statNotes?.[k] === undefined)
 
+/** Regiment champions (`UnitProfile.leads`) must name real units that are not characters. */
+function checkLeads(army: Army, fail: (msg: string) => void) {
+  for (const u of army.units) {
+    if (u.sharesRegiment && !u.leads) fail(`${u.id}: sharesRegiment needs leads`)
+    if (!u.leads) continue
+    if (!u.isCharacter) fail(`${u.id}: only a character leads a regiment`)
+    if (u.leads.length === 0) fail(`${u.id}: leads nothing`)
+    for (const id of u.leads) {
+      const led = army.units.find((x) => x.id === id)
+      if (!led) fail(`${u.id}: leads unknown unit ${id}`)
+      else if (led.isCharacter) fail(`${u.id}: leads ${id}, which is a character`)
+    }
+  }
+}
+
 /**
  * Construction-time integrity for assembled armies. Runs once per army at
  * module load (armies/index.ts) and THROWS on a malformed army, so a bad id,
@@ -318,12 +333,12 @@ export function assertArmyIntegrity(army: Army): Army {
       else if (!general.isCharacter) fail(`${u.id}: maxLiftedByGeneral unit ${id} is not a character`)
     }
   }
+  checkLeads(army, fail)
   for (const cap of army.selectionRules?.ratioCaps ?? []) {
     if (!unitIds.has(cap.unitId)) fail(`ratioCap references unknown unit ${cap.unitId}`)
-    for (const id of [...(cap.perUnit?.ids ?? []), ...(cap.sharedWith ?? [])]) {
+    for (const id of cap.perUnit?.ids ?? []) {
       if (!unitIds.has(id)) fail(`ratioCap for ${cap.unitId} references unknown unit ${id}`)
     }
-    if (cap.sharedWith?.length && cap.countModels) fail(`ratioCap for ${cap.unitId} sets both sharedWith and countModels`)
   }
   for (const group of army.selectionRules?.unitGroupCaps ?? []) {
     for (const id of group.ids) {

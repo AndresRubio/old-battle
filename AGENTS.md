@@ -75,6 +75,8 @@ the heart of the app and is fully unit-tested; keep it pure (no React, no DOM, n
   - `magicItems.ts` — the whole magic-item concept: `MAGIC_ITEM_ALLOWANCE` chart (with the
     Wight/Slann special-case doc), `RESTRICTED_CATEGORIES`, `magicItemAllowance`, and the
     per-entry / army-wide item checks. EntryRow and validate consume the same interface.
+  - `champions.ts`: one regiment per champion. It pairs every character with `leads` with a unit of
+    his own. A new regiment champion declares `leads`; don't write a ratioCap or a dependency for it.
   - `points.ts` — points maths (`entryPoints`, `rosterTotalPoints`, `pointsByRole`)
     and the `findUnit`/`findMagicItem` lookups.
   - `summary.ts` — `summarize()` owns the four composition caps (`CapStatus`); `validateRoster`
@@ -86,7 +88,7 @@ the heart of the app and is fully unit-tested; keep it pure (no React, no DOM, n
 - **`src/state/`** — `rosterOps.ts` (pure roster transforms), `storage.ts` (localStorage CRUD —
   shape-validates on load: damaged entries are left out, the original text is
   copied to `whfb5e.rosters.v1.damaged` and App shows a banner; with no room for that copy,
-  `useRosters` holds every save until the user agrees to lose the damaged part; `saveRosters` returns success and App shows a banner on failure),
+  `useRosters` holds every save until the user agrees to lose the damaged part, and it never saves when the stored text could not be read at all (`unreadable`); `saveRosters` returns success and App shows a banner on failure),
   `useRosters.ts` (React hook owning the roster collection — the single source of truth the
   editor commits to via its functional `update(id, fn)`; persists via `storage.ts` on change).
 - **`src/i18n/lang.ts`** — bilingual layer. `useLang()` hook + `t(key, lang)` for UI strings,

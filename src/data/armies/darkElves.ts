@@ -162,6 +162,8 @@ const units: UnitProfile[] = [
     statLine: elf({ WS: 5, BS: 5, S: 4, T: 3, W: 1, I: 7, A: 2, Ld: 8 }),
     isCharacter: true,
     characterRank: 'champion',
+    // p.50: "Cualquier regimiento de Elfos Oscuros puede incluir un Paladín Elfo Oscuro, y cualquier regimiento de Elfas Brujas puede incluir un Paladín Elfa Bruja". Harpies never have one.
+    leads: ['de-warriors', 'de-spearmen', 'de-crossbowmen', 'de-corsairs', 'de-city-guard', 'de-scouts', 'de-cold-one-knights', 'de-dark-riders', 'de-executioners', 'de-black-guard'],
     specialRules: ['Leads a Dark Elf regiment'],
   },
   {
@@ -173,6 +175,7 @@ const units: UnitProfile[] = [
     statLine: elf({ WS: 5, BS: 5, S: 4, T: 3, W: 1, I: 7, A: 2, Ld: 8 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['de-witch-elves'],
     specialRules: ['Leads a Witch Elf regiment', 'Frenzy'],
   },
   {

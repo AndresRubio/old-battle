@@ -218,6 +218,8 @@ const units: UnitProfile[] = [
     statLine: human({ WS: 4, BS: 4, S: 4, I: 4, A: 2 }),
     isCharacter: true,
     characterRank: 'champion',
+    // p.61: "A regiment always has a Champion of the same type as the rest of the unit". Bertrand leads the Bowmen of Bergerac (p.71).
+    leads: ['br-mounted-squires', 'br-squires', 'br-men-at-arms', 'br-bowmen'],
     specialRules: ['Leads a Commoner regiment', 'Equipped as his unit', 'No knightly virtue'],
   },
   {
@@ -229,6 +231,8 @@ const units: UnitProfile[] = [
     statLine: human({ WS: 4, BS: 4, S: 4, T: 3, I: 4, A: 2 }),
     isCharacter: true,
     characterRank: 'champion',
+    // p.61: "Knights of the Realm and Knights Errant may have Knightly Champions".
+    leads: ['br-knights-of-the-realm', 'br-knights-errant'],
     profiles: [WARHORSE_PROFILE],
     specialRules: ['Leads a Knight regiment', 'Always rides a Bretonnian Warhorse (+3)', "Knight's Virtue"],
   },
@@ -241,6 +245,7 @@ const units: UnitProfile[] = [
     statLine: human({ WS: 4, BS: 4, S: 4, T: 3, I: 4, A: 2, Ld: 8 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['br-questing-knights'],
     profiles: [WARHORSE_PROFILE],
     specialRules: ['Leads a Questing Knight regiment', 'Always rides a Bretonnian Warhorse (+3)', 'Questing Virtue'],
   },
@@ -253,6 +258,7 @@ const units: UnitProfile[] = [
     statLine: human({ WS: 5, BS: 4, S: 4, T: 3, I: 4, A: 2, Ld: 9 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['br-grail-knights'],
     profiles: [WARHORSE_PROFILE],
     specialRules: ['Leads a Grail Knight regiment', 'Always rides a Bretonnian Warhorse (+3)', 'Grail Virtue — immune to psychology'],
   },

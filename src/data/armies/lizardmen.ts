@@ -221,6 +221,8 @@ const units: UnitProfile[] = [
     statLine: saurus({ WS: 4, S: 5, A: 3 }),
     isCharacter: true,
     characterRank: 'champion',
+    // p.70: "A champion always belongs to the same race as the rest of the unit".
+    leads: ['lz-temple-guard', 'lz-saurus-warriors', 'lz-cold-one-riders'],
     canBeGeneral: false,
     mounts: [COLD_ONE_MOUNT],
     specialRules: [
@@ -241,6 +243,8 @@ const units: UnitProfile[] = [
     statLine: skink({ WS: 3, BS: 4, S: 4, T: 2, I: 5, A: 2 }),
     isCharacter: true,
     characterRank: 'champion',
+    // p.70: Terradons, Salamanders and Stegadons "can include champions as individual crew members or riders".
+    leads: ['lz-skink-warriors', 'lz-terradons', 'lz-stegadon', 'lz-salamander'],
     canBeGeneral: false,
     mounts: SKINK_MOUNTS,
     specialRules: [

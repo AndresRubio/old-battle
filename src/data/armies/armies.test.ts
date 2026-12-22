@@ -3912,8 +3912,7 @@ describe('OLD-80: the Beastman Champion leads Gors, Ungors, Bestigors and Chaos 
   })
   const requires = (entries: RosterEntry[]) => {
     const roster: Roster = { id: 'r', name: 'r', armyId: 'chaos', pointsLimit: 0, entries }
-    // Only the champions' own findings: Khazrak's hounds raise one of their own.
-    return validateRoster(roster, chaos, 'en').filter((v) => v.rule === 'unit-requires' && /Champion/.test(v.message))
+    return validateRoster(roster, chaos, 'en').filter((v) => v.rule === 'champion-no-regiment')
   }
   const BEAST_CHAMPION = { M: 4, WS: 5, BS: 4, S: 4, T: 4, W: 2, I: 4, A: 2, Ld: 7 }
 
@@ -3969,7 +3968,7 @@ describe('OLD-80: the Beastman Champion leads Gors, Ungors, Bestigors and Chaos 
       id: 'r', name: 'r', armyId: 'chaos', pointsLimit: 0,
       entries: [entry('ch-gors', [], 5), ...Array.from({ length: n }, (_, i) => ({ ...entry('ch-beast-champion'), id: `c${i}` }))],
     })
-    const capped = (n: number) => validateRoster(roster(n), chaos, 'en').filter((v) => v.rule === 'unit-ratio-max')
+    const capped = (n: number) => validateRoster(roster(n), chaos, 'en').filter((v) => v.rule === 'champion-shares-regiment')
     expect(capped(1)).toEqual([])
     expect(capped(2).length).toBe(1)
   })

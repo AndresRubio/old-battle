@@ -172,6 +172,11 @@ const STRINGS = {
     en: 'Part of your saved lists is damaged, and there is no room to keep a copy of the original. Your changes are not being saved, so that the original is not lost.',
     es: 'Parte de tus listas guardadas está dañada y no hay espacio para guardar una copia del original. Tus cambios no se están guardando, para no perder el original.',
   },
+  listsUnreadable: {
+    en: 'Your browser did not let the app read your saved lists. Nothing you do now is saved, so that they are not overwritten. Reload the page to try again.',
+    es: 'El navegador no ha dejado leer tus listas guardadas. Nada de lo que hagas ahora se guarda, para no sobrescribirlas. Recarga la página para volver a intentarlo.',
+  },
+  reload: { en: 'Reload', es: 'Recargar' },
   discardDamaged: { en: 'Save without the damaged part', es: 'Guardar sin la parte dañada' },
   // Dialogs
   close: { en: 'Close', es: 'Cerrar' },

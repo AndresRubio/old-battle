@@ -421,6 +421,16 @@ export interface UnitProfile {
    * Beastman Warlord). Needs `max` (integrity.ts).
    */
   maxLiftedByGeneral?: string[]
+  /**
+   * A regiment champion: the units he may lead. He needs one of them to himself,
+   * whoever else could lead it (`rules/champions.ts`).
+   */
+  leads?: string[]
+  /**
+   * With `leads`: any number may lead the same regiment. Slayer Paladins only,
+   * "una excepción a la regla normal" (Enanos p.84).
+   */
+  sharesRegiment?: true
   /** When true, the regiment may NOT take a command group (e.g. Harpies). */
   noCommand?: boolean
   /**
@@ -648,12 +658,6 @@ export interface SelectionRules {
     labelEs: string
     /** When true, sum entry sizes (models) instead of counting entries. */
     countModels?: boolean
-    /**
-     * Other units that fill the same slot, so their entries count toward the
-     * capped quantity too. A Daemonic Battle Standard Bearer replaces his unit's
-     * Paladin (Reino del Caos p.113: "pero no a ambos"). Not with `countModels`.
-     */
-    sharedWith?: string[]
     /** Adds floor(pointsLimit / perPoints) to the limit. Inactive when pointsLimit === 0. */
     perPoints?: number
     /** Adds multiplier × (qualifying entry count) to the limit. */

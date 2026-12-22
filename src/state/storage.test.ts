@@ -112,7 +112,17 @@ describe('loadRosters', () => {
         throw new DOMException('quota', 'QuotaExceededError')
       },
     })
-    expect(loadRosters()).toEqual({ rosters: [], damaged: true, copied: false })
+    expect(loadRosters()).toEqual({ rosters: [], damaged: true, copied: false, unreadable: false })
+  })
+
+  it('says so when the browser refuses to read, instead of reporting no lists', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.stubGlobal('localStorage', {
+      getItem: () => {
+        throw new DOMException('denied', 'SecurityError')
+      },
+    })
+    expect(loadRosters()).toEqual({ rosters: [], damaged: false, copied: false, unreadable: true })
   })
 
   it('reports nothing and writes no copy when all is well', () => {
