@@ -1,0 +1,47 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "error" },
+  "rules": {
+    "eslint/complexity": ["error", { "max": 20 }],
+    "eslint/max-lines-per-function": ["error", { "max": 100 }]
+  },
+  "overrides": [
+    // A describe() block is one long function, so its length says nothing.
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx"],
+      "rules": { "eslint/max-lines-per-function": "off" }
+    },
+    // Already over the limits when the linter arrived (2026-12-22). Each maximum is
+    // that day's size: lower it as the function is split, never raise it, and
+    // delete the entry once the function fits the limits above.
+    {
+      "files": ["src/components/EntryRow.tsx"],
+      "rules": {
+        "eslint/complexity": ["error", { "max": 68 }],
+        "eslint/max-lines-per-function": ["error", { "max": 750 }]
+      }
+    },
+    {
+      "files": ["src/components/Editor.tsx"],
+      "rules": { "eslint/max-lines-per-function": ["error", { "max": 174 }] }
+    },
+    {
+      "files": ["src/rules/validate.ts"],
+      "rules": {
+        "eslint/complexity": ["error", { "max": 123 }],
+        "eslint/max-lines-per-function": ["error", { "max": 342 }]
+      }
+    },
+    {
+      "files": ["src/data/armies/integrity.ts"],
+      "rules": {
+        "eslint/complexity": ["error", { "max": 178 }],
+        "eslint/max-lines-per-function": ["error", { "max": 306 }]
+      }
+    },
+    {
+      "files": ["src/rules/exportText.ts"],
+      "rules": { "eslint/complexity": ["error", { "max": 36 }] }
+    }
+  ]
+}

@@ -1274,7 +1274,7 @@ describe('OLD-32 — High Elves profiles match the book', () => {
     // above were wrong precisely because they never overrode it. The General
     // (p.73: "Comandante  12  7  7  4  4  3  9  4  10") always did — this test
     // guards the one that was already right.
-    expect(unit('he-general').statLine.BS).toBe(7)
+    expect(unit('he-general').statLine!.BS).toBe(7)
     expect(unit('he-general').statLine).toEqual({
       M: 5, WS: 7, BS: 7, S: 4, T: 4, W: 3, I: 9, A: 4, Ld: 10,
     })
@@ -1285,7 +1285,7 @@ describe('OLD-32 — High Elves profiles match the book', () => {
     // book states is BS = WS for High Elf characters. Special characters are
     // transcribed individually and are out of this check's scope.
     for (const id of ['he-general', 'he-battle-standard', 'he-hero', 'he-paladin']) {
-      const s = unit(id).statLine
+      const s = unit(id).statLine!
       expect(s.BS, `${id}: High Elf characters have BS equal to WS`).toBe(s.WS)
     }
   })
@@ -1312,7 +1312,7 @@ describe('OLD-32 — High Elves profiles match the book', () => {
     // 6 1 8" (S3), but the bestiary (p.67) and the army list (p.76) both print
     // S4. Two to one — the code keeps S4. Recorded in CITATIONS.md so nobody
     // "corrects" it off the reference table later.
-    expect(unit('he-white-lions').statLine.S).toBe(4)
+    expect(unit('he-white-lions').statLine!.S).toBe(4)
   })
 })
 

@@ -65,12 +65,13 @@ describe("OLD-73 — the Paymaster's bodyguard command group is twice a trooper"
 
 describe('OLD-73 — bodyguard options need the bodyguard retinue (option-requires-option)', () => {
   it('flags a standard bearer, a musician, shields or extra bodyguards without the retinue', () => {
-    for (const patch of [
+    const patches: Partial<RosterEntry>[] = [
       { optionIds: ['bodyguard-standard'] },
       { optionIds: ['bodyguard-musician'] },
       { optionCounts: { 'bodyguard-shields': 3 } },
       { optionCounts: { 'extra-bodyguards': 2 } },
-    ]) {
+    ]
+    for (const patch of patches) {
       const vs = found([entry('dow-paymaster', patch)], 'option-requires-option')
       expect(vs.length, JSON.stringify(patch)).toBe(1)
       expect(vs[0].severity).toBe('warning')

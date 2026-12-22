@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { assertArmyIntegrity } from './integrity'
 import { ARMIES } from './index'
-import { STANDARD_5E_COMPOSITION, type Army, type EquipmentOption, type UnitProfile } from '../types'
+import { STANDARD_5E_COMPOSITION, type Army, type EquipmentOption, type MagicItem, type UnitProfile } from '../types'
 
 const unit = (over: Partial<UnitProfile> & { id: string }): UnitProfile => ({
   name: over.id,
@@ -652,7 +652,7 @@ describe('assertArmyIntegrity — page requirements and option profiles (OLD-71)
 describe("assertArmyIntegrity: gods' standards", () => {
   const MARK: EquipmentOption = { id: 'mark-x', name: 'Mark of X', pointsPerModel: 10 }
   const lord = unit({ id: 'lord', role: 'character', isCharacter: true, options: [MARK] })
-  const banner = { id: 'mi-x', name: 'X Banner', category: 'banner' as const, points: 50, godMark: 'mark-x' }
+  const banner: MagicItem = { id: 'mi-x', name: 'X Banner', category: 'banner', points: 50, godMark: 'mark-x' }
   const withData = (units: UnitProfile[], items = [banner]) => army({ units: [lord, ...units], magicItems: items })
 
   it('accepts a god standard, a fixed-god character and a daemon unit that name a real Mark', () => {

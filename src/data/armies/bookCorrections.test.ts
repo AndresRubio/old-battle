@@ -553,7 +553,7 @@ describe('review 2026-12-21: corrected prices', () => {
     ['lizardmen', 'lz-terradons', 2, ['poison-tips'], 82, 'Hombres Lagarto p.77'],
     ['chaos', 'ch-lord-of-change', 1, [], 525, 'Reino del Caos p.112'],
     ['chaos', 'ch-lord-of-change', 1, ['master-of-sorcery-4'], 725, 'Reino del Caos p.68'],
-  ] as const)('%s %s x%i %j = %d (%s)', (armyId, unitId, size, optionIds, points) => {
+  ] as const)('%s %s x%i %j = %d (%s)', (armyId, unitId, size, optionIds, points, _page) => {
     expect(total(armyId, unitId, size, [...optionIds])).toBe(points)
   })
 
@@ -627,7 +627,7 @@ describe('review 2026-12-21: corrected profiles', () => {
     ['bretonnia', 'br-commoner-champion', line(4, 4, 4, 4, 3, 1, 4, 2, 7), 'Bretonia p.61'],
     ['dogs-of-war', 'dow-golgfag', line(6, 3, 2, 4, 5, 3, 3, 2, 7), 'Mercenarios p.31'],
     ['lizardmen', 'lz-inxi-huinzi', line(6, 4, 5, 4, 3, 2, 6, 3, 7), 'Hombres Lagarto p.84'],
-  ] as const)('%s %s', (armyId, unitId, expected) => {
+  ] as const)('%s %s', (armyId, unitId, expected, _page) => {
     expect(effectiveStatLine(unitOf(armyId, unitId), [])).toEqual(expected)
   })
 

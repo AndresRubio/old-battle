@@ -16,7 +16,9 @@ Unofficial fan project; not affiliated with Games Workshop.
 
 ```bash
 npm run dev          # Vite dev server (http://localhost:5173)
-npm run check        # the gate: typecheck + full suite; CI and every deploy run it too
+npm run check        # the gate: lint + typecheck + full suite; CI and every deploy run it too
+npm run lint         # Oxlint: likely bugs, function length and complexity
+npm run typecheck    # tsc -b: app, tests and Vite config
 npm test             # vitest run — full suite (rules engine + data integrity + state)
 npm run test:watch   # vitest watch mode
 npm run build        # tsc -b && vite build (type-check THEN bundle → dist/)
@@ -30,7 +32,9 @@ npx vitest run src/rules/validate.test.ts -t "characters over 50%"
 npm run android      # build + cap sync android + cap open android
 ```
 
-There is **no linter** configured — don't assume ESLint commands work. This IS a git repo
+The linter is **Oxlint** (`.oxlintrc.json`), not ESLint. A function may have at most 100 lines and
+complexity 20. Five files that were already over have their own maximum there: lower it when you
+split the function, never raise it. This IS a git repo
 (GitHub remote `old-battle`; work in feature branches, merge to `main`). Vitest skips
 `.claude/**`, so the suite at the root ignores agent worktrees.
 

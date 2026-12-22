@@ -1,6 +1,6 @@
 name: CI
 
-# Type-checks, tests and builds on every push to main and on every PR.
+# Lints, type-checks, tests and builds on every push to main and on every PR.
 # The rules engine is the heart of the app and fully unit-tested, so a red
 # gate here means a roster would validate incorrectly — never merge on red.
 
@@ -28,5 +28,5 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - run: npm run check # type check + full test suite
+      - run: npm run check # lint + type check + full test suite
       - run: npm run build
