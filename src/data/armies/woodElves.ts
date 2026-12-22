@@ -215,6 +215,8 @@ const units: UnitProfile[] = [
     statLine: elf({ WS: 5, BS: 5, S: 4, T: 3, W: 1, I: 7, A: 2, Ld: 8 }),
     isCharacter: true,
     characterRank: 'champion',
+    // p.65: "Un regimiento siempre tiene un Paladín del mismo tipo que el resto de la unidad", so not the Wardancers or Dryads.
+    leads: ['we-archers', 'we-glade-guard', 'we-wild-rider-knights', 'we-warhawk-riders', 'we-scouts', 'we-waywatchers', 'we-war-chariot'],
     specialRules: ['Leads a regiment (same equipment as the unit)', 'One magic item'],
   },
   {
@@ -226,6 +228,7 @@ const units: UnitProfile[] = [
     statLine: elf({ WS: 6, BS: 6, S: 4, T: 3, W: 1, I: 7, A: 2, Ld: 8 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['we-wardancers'],
     specialRules: ['Leads a Wardancer regiment', 'Two hand weapons', 'One magic item'],
   },
   {

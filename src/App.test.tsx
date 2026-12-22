@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import App from './App'
@@ -41,6 +41,7 @@ beforeEach(() => {
   document.body.appendChild(container)
 })
 afterEach(() => {
+  vi.restoreAllMocks()
   act(() => root.unmount())
   container.remove()
   localStorage.clear()
@@ -126,5 +127,60 @@ describe('Editor', () => {
       box.dispatchEvent(new Event('input', { bubbles: true }))
     })
     expect(Array.from(container.querySelectorAll('.picker-unit-name')).some((e) => e.textContent!.includes('Héroe'))).toBe(true)
+  })
+})
+
+describe('saved-list warnings', () => {
+  const KEY = 'whfb5e.rosters.v1'
+  const alerts = () => Array.from(container.querySelectorAll('[role="alert"]')).map((e) => e.textContent)
+  const remove = () => {
+    click(button('My list'))
+    click(container.querySelector('[aria-label="Remove"]')!)
+  }
+  const damage = () => {
+    const raw = localStorage.getItem(KEY)!.replace('"size":1', '"size":"x"')
+    localStorage.setItem(KEY, raw)
+    return raw
+  }
+
+  it('shows none when all is well', () => {
+    mount()
+    expect(alerts()).toEqual([])
+  })
+
+  it('says part of a list was damaged, and offers no choice when a copy was kept', () => {
+    damage()
+    mount()
+    expect(alerts()).toHaveLength(1)
+    expect(alerts()[0]).toContain('Everything readable was kept')
+    expect(button('Save without the damaged part')).toBeUndefined()
+  })
+
+  it('with no room for a copy, saves nothing until the user presses the button', () => {
+    const raw = damage()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const write = Storage.prototype.setItem
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
+      if (k !== KEY) throw new DOMException('quota', 'QuotaExceededError')
+      write.call(this, k, v)
+    })
+    mount()
+    expect(alerts()[0]).toContain('Your changes are not being saved')
+    remove()
+    expect(localStorage.getItem(KEY)).toBe(raw)
+    click(button('Save without the damaged part'))
+    expect(localStorage.getItem(KEY)).not.toBe(raw)
+    expect(button('Save without the damaged part')).toBeUndefined()
+  })
+
+  it('says the lists could not be read, and offers to reload', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('denied', 'SecurityError')
+    })
+    mount()
+    expect(alerts()).toHaveLength(1)
+    expect(alerts()[0]).toContain('did not let the app read your saved lists')
+    expect(button('Reload')).toBeDefined()
   })
 })

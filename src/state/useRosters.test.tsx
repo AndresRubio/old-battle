@@ -116,6 +116,20 @@ describe('useRosters', () => {
     })
   })
 
+  it('never saves over lists it could not read', () => {
+    const stored = JSON.stringify([roster('a')])
+    localStorage.setItem(KEY, stored)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const read = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('denied', 'SecurityError')
+    })
+    mount()
+    act(() => store.save(roster('b')))
+    read.mockRestore()
+    expect(store.unreadable).toBe(true)
+    expect(localStorage.getItem(KEY)).toBe(stored)
+  })
+
   it('keeps the original after loading, and the copy after an edit', () => {
     const damaged = JSON.stringify([roster('a'), null])
     localStorage.setItem(KEY, damaged)

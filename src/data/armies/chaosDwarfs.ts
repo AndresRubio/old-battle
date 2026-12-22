@@ -153,29 +153,22 @@ const CD_MONSTER_MOUNTS: MountOption[] = [LAMMASU_MOUNT, GREAT_TAURUS_MOUNT]
 // y equipado de la misma forma que el resto de la unidad. Consulta la Lista de Equipo para los
 // detalles acerca del valor en puntos", with one magic item each. So each buys, at the p.55
 // prices, the kit of the units he may lead. The blunderbuss has no price in that list.
-interface Champion {
-  unit: UnitProfile
-  /** The regiments he may lead: he needs one of them, and each takes one of him. */
-  leads: string[]
-}
 const champion = (
   leads: string[],
   unit: Pick<UnitProfile, 'id' | 'name' | 'nameEs' | 'pointsPerModel' | 'statLine' | 'options' | 'mounts'>,
   rules: string[] = [],
-): Champion => ({
+): UnitProfile => ({
+  ...unit,
   leads,
-  unit: {
-    ...unit,
-    role: 'character',
-    isCharacter: true,
-    characterRank: 'champion',
-    // p.56: the General is "un Comandante Militar Enano del Caos o un Gran Brujo".
-    canBeGeneral: false,
-    specialRules: ['Leads a regiment; armed and equipped as the rest of the unit', 'One magic item', ...rules],
-  },
+  role: 'character',
+  isCharacter: true,
+  characterRank: 'champion',
+  // p.56: the General is "un Comandante Militar Enano del Caos o un Gran Brujo".
+  canBeGeneral: false,
+  specialRules: ['Leads a regiment; armed and equipped as the rest of the unit', 'One magic item', ...rules],
 })
 const HOBGOBLIN_REGIMENTS = ['cd-hobgoblins', 'cd-sneaky-gitz', 'cd-hobgoblin-archers', 'cd-wolf-riders']
-const CHAMPIONS: Champion[] = [
+const CHAMPIONS: UnitProfile[] = [
   champion(['cd-warriors', 'cd-blunderbusses'], {
     id: 'cd-champion', name: 'Chaos Dwarf Champion', nameEs: 'Paladín Enano del Caos', pointsPerModel: 48,
     statLine: chaosDwarf({ WS: 5, BS: 4, S: 4, I: 3, A: 2 }),
@@ -314,7 +307,7 @@ const units: UnitProfile[] = [
     specialRules: ['Up to 2 magic items', 'Animosity'],
   },
 
-  ...CHAMPIONS.map((c) => c.unit),
+  ...CHAMPIONS,
 
   // ===== Special characters (0-1 each) =====
   {
@@ -731,13 +724,7 @@ export const CHAOS_DWARFS: Army = {
   units,
   magicItems: COMMON_MAGIC_ITEMS,
   selectionRules: {
-    ratioCaps: CHAMPIONS.map(({ unit, leads }) => ({
-      unitId: unit.id, perUnit: { ids: leads }, labelEn: unit.name, labelEs: unit.nameEs ?? unit.name,
-    })),
     dependencies: [
-      ...CHAMPIONS.map(({ unit, leads }) => ({
-        unitId: unit.id, requiresAnyOf: leads, labelEn: unit.name, labelEs: unit.nameEs ?? unit.name,
-      })),
       // p.57: "Los Grandes Jefes Hobgoblins sólo pueden incluirse si en el ejército hay al menos un regimiento de Hobgoblins".
       {
         unitId: 'cd-hobgoblin-hero', requiresAnyOf: HOBGOBLIN_REGIMENTS,

@@ -51,6 +51,15 @@ export default function App() {
         </div>
       )}
 
+      {store.unreadable && (
+        <div className="save-warning" role="alert">
+          {t('listsUnreadable', lang)}{' '}
+          <button className="btn" onClick={() => window.location.reload()}>
+            {t('reload', lang)}
+          </button>
+        </div>
+      )}
+
       {store.damaged && (
         <div className="save-warning" role="alert">
           {t(store.savingHeld ? 'savingHeld' : 'listsDamaged', lang)}{' '}

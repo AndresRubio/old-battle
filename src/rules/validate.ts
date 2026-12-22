@@ -7,6 +7,57 @@ import { isValidMagicStandard, magicStandardNeedsBearer } from './entryView'
 import { toViolation, type Finding, type RuleId, type RuleParams } from './messages'
 import type { Lang } from '../i18n/lang'
 import { effectiveMax } from './availability'
+import { championFindings } from './champions'
+
+/**
+ * Ratio caps: a unit's max derived from the points limit and/or the number of
+ * other qualifying entries (or their models, when countModels is set on either
+ * side). See army.selectionRules.ratioCaps.
+ */
+function ratioCapFindings(roster: Roster, army: Army): Finding[] {
+  const findings: Finding[] = []
+  const limit = roster.pointsLimit
+  for (const cap of army.selectionRules?.ratioCaps ?? []) {
+    // Capped quantity: summed models (entry sizes) when countModels, else entry count.
+    const count = cap.countModels
+      ? roster.entries.filter((e) => e.unitId === cap.unitId).reduce((s, e) => s + e.size, 0)
+      : roster.entries.filter((e) => e.unitId === cap.unitId).length
+    if (count === 0) continue
+
+    const pointsTermActive = cap.perPoints !== undefined && limit > 0
+    const unitTermActive = cap.perUnit !== undefined
+    // A points-only cap with no points limit cannot be computed — skip it,
+    // consistent with the composition-% checks gated on `limit > 0`.
+    if (!pointsTermActive && !unitTermActive && cap.floor === undefined) continue
+
+    let computed = 0
+    if (pointsTermActive) computed += Math.floor(limit / cap.perPoints!)
+    if (unitTermActive) {
+      const pu = cap.perUnit!
+      const matching = roster.entries.filter(
+        (e) => pu.ids.includes(e.unitId) && (pu.minSize === undefined || e.size >= pu.minSize),
+      )
+      // Basis: summed models (entry sizes) when countModels, else qualifying entry count.
+      const basis = pu.countModels ? matching.reduce((s, e) => s + e.size, 0) : matching.length
+      computed += (pu.multiplier ?? 1) * basis
+    }
+    // A fractional multiplier (e.g. "half the unit, rounding down") can produce a
+    // non-integer limit — round down before any clamps (no-op on integer terms).
+    computed = Math.floor(computed)
+    // floor raises, then absoluteMax caps (absoluteMax applied last → wins).
+    if (cap.floor !== undefined) computed = Math.max(computed, cap.floor)
+    if (cap.absoluteMax !== undefined) computed = Math.min(computed, cap.absoluteMax)
+
+    if (count > computed) {
+      findings.push({
+        severity: 'warning',
+        rule: 'unit-ratio-max',
+        params: { labelEn: cap.labelEn, labelEs: cap.labelEs, allowed: computed, count },
+      })
+    }
+  }
+  return findings
+}
 
 /**
  * Validate a roster against 5th edition army-composition and
@@ -128,50 +179,8 @@ export function validateRoster(roster: Roster, army: Army, lang: Lang = 'en'): R
     }
   }
 
-  // Ratio caps: a unit's max derived from the points limit and/or the number of
-  // other qualifying entries (or their models, when countModels is set on either
-  // side). See army.selectionRules.ratioCaps.
-  for (const cap of army.selectionRules?.ratioCaps ?? []) {
-    // Capped quantity: summed models (entry sizes) when countModels, else entry
-    // count, including the units that share its slot.
-    const count = cap.countModels
-      ? roster.entries.filter((e) => e.unitId === cap.unitId).reduce((s, e) => s + e.size, 0)
-      : [cap.unitId, ...(cap.sharedWith ?? [])].reduce((s, id) => s + (countByUnit.get(id) ?? 0), 0)
-    if (count === 0) continue
-
-    const pointsTermActive = cap.perPoints !== undefined && limit > 0
-    const unitTermActive = cap.perUnit !== undefined
-    // A points-only cap with no points limit cannot be computed — skip it,
-    // consistent with the composition-% checks gated on `limit > 0`.
-    if (!pointsTermActive && !unitTermActive && cap.floor === undefined) continue
-
-    let computed = 0
-    if (pointsTermActive) computed += Math.floor(limit / cap.perPoints!)
-    if (unitTermActive) {
-      const pu = cap.perUnit!
-      const matching = roster.entries.filter(
-        (e) => pu.ids.includes(e.unitId) && (pu.minSize === undefined || e.size >= pu.minSize),
-      )
-      // Basis: summed models (entry sizes) when countModels, else qualifying entry count.
-      const basis = pu.countModels ? matching.reduce((s, e) => s + e.size, 0) : matching.length
-      computed += (pu.multiplier ?? 1) * basis
-    }
-    // A fractional multiplier (e.g. "half the unit, rounding down") can produce a
-    // non-integer limit — round down before any clamps (no-op on integer terms).
-    computed = Math.floor(computed)
-    // floor raises, then absoluteMax caps (absoluteMax applied last → wins).
-    if (cap.floor !== undefined) computed = Math.max(computed, cap.floor)
-    if (cap.absoluteMax !== undefined) computed = Math.min(computed, cap.absoluteMax)
-
-    if (count > computed) {
-      raise('warning', 'unit-ratio-max', {
-        labelEn: cap.labelEn,
-        labelEs: cap.labelEs,
-        allowed: computed,
-        count,
-      })
-    }
-  }
+  const listRules = [...ratioCapFindings(roster, army), ...championFindings(roster, army)]
+  for (const finding of listRules) violations.push(toViolation(finding, lang))
 
   // Dependencies: a unit may only be included when a prerequisite is present.
   // See army.selectionRules.dependencies.
