@@ -15,13 +15,6 @@
     // that day's size: lower it as the function is split, never raise it, and
     // delete the entry once the function fits the limits above.
     {
-      "files": ["src/components/EntryRow.tsx"],
-      "rules": {
-        "eslint/complexity": ["error", { "max": 68 }],
-        "eslint/max-lines-per-function": ["error", { "max": 750 }]
-      }
-    },
-    {
       "files": ["src/components/Editor.tsx"],
       "rules": { "eslint/max-lines-per-function": ["error", { "max": 174 }] }
     },

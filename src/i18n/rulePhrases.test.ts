@@ -44,7 +44,7 @@ function everyTag(): Map<string, Set<string>> {
 describe('OLD-44 — the Spanish rule phrases cover every tag, and only real tags', () => {
   it('every special-rule tag in every army has a Spanish phrase', () => {
     // Mounts and extra profiles count: they render through `ruleText` too, via
-    // RuleTags in EntryRow. The original audit only counted unit tags and so
+    // ProfileRow in components/entry. The original audit only counted unit tags and so
     // missed 18 of the 49; this walk missed `unit.mount` and cost another 3.
     const missing = [...everyTag()]
       .filter(([tag]) => !RULE_PHRASE_ES[tag])

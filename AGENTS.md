@@ -33,7 +33,7 @@ npm run android      # build + cap sync android + cap open android
 ```
 
 The linter is **Oxlint** (`.oxlintrc.json`), not ESLint. A function may have at most 100 lines and
-complexity 20. Five files that were already over have their own maximum there: lower it when you
+complexity 20. Four files that were already over have their own maximum there: lower it when you
 split the function, never raise it. This IS a git repo
 (GitHub remote `old-battle`; work in feature branches, merge to `main`). Vitest skips
 `.claude/**`, so the suite at the root ignores agent worktrees.
@@ -99,7 +99,8 @@ the heart of the app and is fully unit-tested; keep it pure (no React, no DOM, n
   holds Spanish translations of special-rule tags.
 - **`src/components/`**: `App.tsx` switches between home / new / editor; `state/useView.ts` keeps the
   view in the browser history (Back works, a reload stays put; no router library). Every popup is a
-  `Modal` and every whole-number field a `NumberInput`. `Editor.tsx` is the main screen; `SummaryPanel.tsx` shows the live
+  `Modal` and every whole-number field a `NumberInput`. `EntryRow.tsx` holds one entry's state; the
+  parts of its card (profiles, options, magic-item pickers, popup) live in `entry/`. `Editor.tsx` is the main screen; `SummaryPanel.tsx` shows the live
   Muster Check.
 
 ## Domain rules (5th edition) you must preserve
