@@ -33,7 +33,7 @@ npm run android      # build + cap sync android + cap open android
 ```
 
 The linter is **Oxlint** (`.oxlintrc.json`), not ESLint. A function may have at most 100 lines and
-complexity 20. Four files that were already over have their own maximum there: lower it when you
+complexity 20. Three files that were already over have their own maximum there: lower it when you
 split the function, never raise it. This IS a git repo
 (GitHub remote `old-battle`; work in feature branches, merge to `main`). Vitest skips
 `.claude/**`, so the suite at the root ignores agent worktrees.
@@ -72,10 +72,13 @@ the heart of the app and is fully unit-tested; keep it pure (no React, no DOM, n
 - **`src/rules/`** — pure functions only.
   - `validate.ts` — `validateRoster(roster, army, lang): RuleViolation[]`. The core. Checks points
     limit, General, the four percentage caps, 0-X unit limits, `unitGroupCaps`, unit size, and all
-    magic-item rules. Rule logic is language-free: checks raise typed findings and `messages.ts`
-    renders the prose.
+    magic-item rules. It only lists the checks, in display order; they live in `armyChecks.ts`
+    (points, leaders, composition), `selectionChecks.ts` (0-X, group and ratio caps, dependencies),
+    `entryChecks.ts` (one entry on its own) and `magicItems.ts`. Rule logic is language-free: each
+    check returns typed findings and `messages.ts` renders the prose.
   - `messages.ts` — ALL bilingual violation messages, keyed by rule id with typed params
-    (`RuleParams`, `Finding`, `toViolation`). New rule = new key here + a `raise()` in validate.
+    (`RuleParams`, `Finding`, `toViolation`). New rule = new key here + a check that returns `finding(...)`,
+    listed in `validate.ts` or `ENTRY_CHECKS`.
   - `magicItems.ts` — the whole magic-item concept: `MAGIC_ITEM_ALLOWANCE` chart (with the
     Wight/Slann special-case doc), `RESTRICTED_CATEGORIES`, `magicItemAllowance`, and the
     per-entry / army-wide item checks. EntryRow and validate consume the same interface.

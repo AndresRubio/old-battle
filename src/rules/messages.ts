@@ -22,7 +22,7 @@ import {
 /**
  * The bilingual prose of every Muster Check violation, keyed by rule id.
  *
- * Rule logic (validate.ts, magicItems.ts) produces typed `Finding`s and never
+ * Rule logic (the checks validate.ts lists) produces typed `Finding`s and never
  * sees the language; this table turns a finding into the user-facing sentence.
  * All EN/ES phrasing and all name resolution (units, mounts, items, category
  * labels) lives HERE — one naming path, one place to test the wording.
@@ -102,6 +102,16 @@ export type RuleId = keyof RuleParams
 export type Finding = {
   [K in RuleId]: { severity: Severity; rule: K; params: RuleParams[K]; entryId?: string }
 }[RuleId]
+
+/** Build a finding, with its params checked against its rule. */
+export function finding<K extends RuleId>(
+  severity: Severity,
+  rule: K,
+  params: RuleParams[K],
+  entryId?: string,
+): Finding {
+  return { severity, rule, params, entryId } as Finding
+}
 
 type MessageBuilder<K extends RuleId> = (p: RuleParams[K], lang: Lang) => string
 

@@ -19,13 +19,6 @@
       "rules": { "eslint/max-lines-per-function": ["error", { "max": 174 }] }
     },
     {
-      "files": ["src/rules/validate.ts"],
-      "rules": {
-        "eslint/complexity": ["error", { "max": 123 }],
-        "eslint/max-lines-per-function": ["error", { "max": 342 }]
-      }
-    },
-    {
       "files": ["src/data/armies/integrity.ts"],
       "rules": {
         "eslint/complexity": ["error", { "max": 178 }],
