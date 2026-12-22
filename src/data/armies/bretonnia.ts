@@ -214,7 +214,7 @@ const units: UnitProfile[] = [
     nameEs: 'Campeón Plebeyo',
     role: 'character',
     pointsPerModel: 30,
-    // Army list, Champions: "Commoner Champion 4 4 4 4 3 1 4 2 7".
+    // Army list p.61, Champions: "Commoner Champion 4 4 4 4 3 1 4 2 7".
     statLine: human({ WS: 4, BS: 4, S: 4, I: 4, A: 2 }),
     isCharacter: true,
     characterRank: 'champion',
@@ -439,6 +439,7 @@ const units: UnitProfile[] = [
     nameEs: 'Gran Dragón',
     role: 'monster',
     pointsPerModel: 600,
+    // Profile p.65.
     statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 7, A: 8, Ld: 8 },
     specialRules: ['Flying', 'Terror', 'Large target', 'Breath weapon'],
   },

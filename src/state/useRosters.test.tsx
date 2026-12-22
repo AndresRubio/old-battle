@@ -85,4 +85,44 @@ describe('useRosters', () => {
     act(() => store.save(roster('b')))
     expect(store.saveFailed).toBe(false)
   })
+
+  describe('when a damaged list cannot be copied aside', () => {
+    const damaged = JSON.stringify([roster('a'), null])
+
+    beforeEach(() => {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      localStorage.setItem(KEY, damaged)
+      const write = Storage.prototype.setItem
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
+        if (k !== KEY) throw new DOMException('quota', 'QuotaExceededError')
+        write.call(this, k, v)
+      })
+    })
+
+    it('an edit leaves the original text alone', () => {
+      mount()
+      act(() => store.update('a', (prev) => ({ ...prev, name: 'Renamed' })))
+      expect(store.get('a')?.name).toBe('Renamed')
+      expect(localStorage.getItem(KEY)).toBe(damaged)
+      expect(store.savingHeld).toBe(true)
+    })
+
+    it('saves once the user gives up the damaged part', () => {
+      mount()
+      act(() => store.update('a', (prev) => ({ ...prev, name: 'Renamed' })))
+      act(() => store.discardDamaged())
+      expect(store.savingHeld).toBe(false)
+      expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual([roster('a', { name: 'Renamed' })])
+    })
+  })
+
+  it('keeps the original after loading, and the copy after an edit', () => {
+    const damaged = JSON.stringify([roster('a'), null])
+    localStorage.setItem(KEY, damaged)
+    mount()
+    expect(localStorage.getItem(KEY)).toBe(damaged)
+    act(() => store.update('a', (prev) => ({ ...prev, name: 'Renamed' })))
+    expect(localStorage.getItem(`${KEY}.damaged`)).toBe(damaged)
+    expect(JSON.parse(localStorage.getItem(KEY)!)[0].name).toBe('Renamed')
+  })
 })

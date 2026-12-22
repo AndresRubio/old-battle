@@ -1986,6 +1986,7 @@ The General bears a Mark he bought or the one his profile fixes (`godMark` on th
 
 #### Values corrected in the full review of the books (2026-12-21)
 Every army was compared with its scanned book. Page numbers are the printed ones. Movement is in inches.
+The comparison was split between several readers, and not every value was read twice. Read a second time on the scans on 2026-12-22, all as listed here: the thirteen Dogs of War regiments, Melkhior and Walach.
 
 Prices:
 - Empire: Wizard levels 3 and 4 cost 190 and 287 in total (p.58; were 128 and 153). Halfling regiment bow +1 and spear +0.5 (p.64).
@@ -2003,12 +2004,12 @@ Prices:
 
 Profiles:
 - Great Dragon I7 and Emperor Dragon I6 in every army that had 8 or 9 (Imperio p.66, Elfos Silvanos p.69, Enanos p.89, Enanos del Caos p.62, Orcos y Goblins p.89, Bretonnia p.65).
-- Vampire Counts: Count S7 T6, Neonate S6 (p.62), Vampire Battle Standard Bearer S6 (p.63), Melkhior and Walach M6 (their own pages).
+- Vampire Counts: Count S7 T6, Neonate S6 (p.62), Vampire Battle Standard Bearer S6 (p.63), Melkhior (p.74) and Walach (p.79) M6.
 - Dwarfs: Longbeards and Hammerers S4 I3 (p.85), Ironbreakers S4 I3 (p.86).
 - Chaos Dwarfs: Manticore T7, Chimera S7, Winged Serpent S5 T6 (p.62), Giant Wolf WS4 (pp.57, 60).
 - Skaven: Stormvermin I5 (p.63); Sewer Runners M6 S4 I5 and Assassins M6 S4 (p.64); Plague Monks T4 and Censer Bearers S4 (p.65); Verminlord M8 (p.62); Skrolk S4 T5 (p.70); Ikit Claw S5 T4 (p.71); Snikch M6 (p.73); Manticore T7 and Winged Serpent I4 (p.68). The Screaming Bell now shows the carriage row "- - - 7 7 6 1 - -" with the Bellringer "12 3 3 4 3 1 4 1 4" beneath it (p.67).
 - Wood Elves: Unicorn WS5 A2, Pegasus T4 W3 (p.69).
-- Dark Elves: Dark Steed I4 (p.51). Bretonnia: Commoner Champion S4. Dogs of War: Golgfag's Ogres A2, only Skaff has 3 (p.31). Lizardmen: Insects/Spiders S3 (p.78), Inxi-Huinzi M6 (p.84).
+- Dark Elves: Dark Steed I4 (p.51). Bretonnia: Commoner Champion S4 (p.61). Dogs of War: Golgfag's Ogres A2, only Skaff has 3 (p.31). Lizardmen: Insects/Spiders S3 (p.78), Inxi-Huinzi M6 (p.84).
 
 Rule texts: the Banner of the Spider and the Banner of Sorcery had each other's effect (Warhammer Magia p.43). The Forbidden Rod costs one wound (p.75).
 
@@ -2021,9 +2022,10 @@ Read on the scans; page numbers are the printed ones.
 - Empire: Magnus the Pious carries no magic items ("no puede llevar objetos mágicos", p.68). The app printed the rule and still gave him three slots.
 - Common magic items: the Power Wand (Varita del Poder), arcane, 25 points, was missing (Warhammer Magia p.75).
 - Dwarfs: Kragg the Grim counts as the army's one Runesmith (p.81, on special characters: "sólo podrá haber un Herrero Rúnico en el ejército"). The Anvil of Doom needs a Runesmith to ride it (p.84).
-- Lizardmen: Stegadons (p.77) and Salamanders (p.78) are printed with the regiments, above the Monsters List, so they count toward the 25% regiments minimum and no longer toward the monsters' 25%. Both are limited to one per unit of Temple Guard, Saurus, Skinks or Cold One Riders. For the Salamander p.78 says "units of Saurus or Skinks"; Temple Guard and Cold One Riders are Saurus, so they count too.
+- Lizardmen: Stegadons (p.77) and Salamanders (p.78) are printed with the regiments, above the Monsters List, so they count toward the 25% regiments minimum and no longer toward the monsters' 25%. Both are limited to one per unit of Temple Guard, Saurus, Skinks or Cold One Riders. For the Salamander p.78 says "units of Saurus or Skinks"; The app also counts Temple Guard and Cold One Riders, because they are Saurus. That is a reading of the text, not printed there.
 - Lizardmen: Lord Mazdamundi, a Slann Mage-Priest (p.87), brings Temple Guard and Terradon units like any other (pp.75, 77).
 - Chaos Dwarfs: the six champions of p.57 were missing: Chaos Dwarf 48, Bull Centaur 106, Hobgoblin 27, Orc 33, Black Orc 42 and Goblin 15, with their printed profiles. The Hobgoblin Hero must ride a Giant Wolf (+4) and needs a Hobgoblin regiment (p.57).
+- Chaos Dwarfs, added 2026-12-22: each champion needs a regiment of his to lead, one champion per regiment ("Cualquier unidad puede incluir a un Paladín", p.57). He is equipped like his unit and pays for it from the equipment list ("Consulta la Lista de Equipo para el valor en puntos", p.57; prices p.55), so his kit is not in his printed cost. The Black Orc Boss may also lead Orcs or Goblins (p.12). The list has no price for the blunderbuss. The Hobgoblin Boss may take a Giant Wolf to ride with the Wolf Riders, at the +4 the same page prints for the Hobgoblin Heroes; no price is printed for his own.
 
 ### Statlines verified against the 5th-edition bestiary
 The following monster statlines were corrected to match the authoritative 5th-edition bestiary

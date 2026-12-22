@@ -85,7 +85,8 @@ the heart of the app and is fully unit-tested; keep it pure (no React, no DOM, n
     combination validator is ever actually integrated.)
 - **`src/state/`** — `rosterOps.ts` (pure roster transforms), `storage.ts` (localStorage CRUD —
   shape-validates on load: damaged entries are left out, the original text is
-  copied to `whfb5e.rosters.v1.damaged` and App shows a banner; `saveRosters` returns success and App shows a banner on failure),
+  copied to `whfb5e.rosters.v1.damaged` and App shows a banner; with no room for that copy,
+  `useRosters` holds every save until the user agrees to lose the damaged part; `saveRosters` returns success and App shows a banner on failure),
   `useRosters.ts` (React hook owning the roster collection — the single source of truth the
   editor commits to via its functional `update(id, fn)`; persists via `storage.ts` on change).
 - **`src/i18n/lang.ts`** — bilingual layer. `useLang()` hook + `t(key, lang)` for UI strings,

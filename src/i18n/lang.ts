@@ -168,6 +168,11 @@ const STRINGS = {
     en: 'Part of your saved lists was damaged and could not be read. Everything readable was kept; check your lists for missing units.',
     es: 'Parte de tus listas guardadas estaba dañada y no se pudo leer. Se ha conservado todo lo legible; revisa si falta alguna unidad.',
   },
+  savingHeld: {
+    en: 'Part of your saved lists is damaged, and there is no room to keep a copy of the original. Your changes are not being saved, so that the original is not lost.',
+    es: 'Parte de tus listas guardadas está dañada y no hay espacio para guardar una copia del original. Tus cambios no se están guardando, para no perder el original.',
+  },
+  discardDamaged: { en: 'Save without the damaged part', es: 'Guardar sin la parte dañada' },
   // Dialogs
   close: { en: 'Close', es: 'Cerrar' },
   // Home

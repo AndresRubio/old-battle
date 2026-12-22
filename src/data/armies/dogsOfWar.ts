@@ -311,6 +311,7 @@ const units: UnitProfile[] = [
     nameEs: 'Ogros Mercenarios de Golgfag',
     role: 'regiment',
     pointsPerModel: 44,
+    // Price p.31.
     fixedExtras: captainExtra(500, 44),
     statLine: { M: 6, WS: 3, BS: 2, S: 4, T: 5, W: 3, I: 3, A: 2, Ld: 7 },
     minSize: 5,
@@ -330,6 +331,7 @@ const units: UnitProfile[] = [
     nameEs: 'Los Sitiadores de Braganza',
     role: 'regiment',
     pointsPerModel: 13,
+    // Price p.33.
     fixedExtras: captainExtra(151, 13),
     statLine: { M: 4, WS: 3, BS: 3, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 7 },
     minSize: 5,
@@ -349,6 +351,7 @@ const units: UnitProfile[] = [
     nameEs: 'Los Piratas Matadores de Long Drong',
     role: 'regiment',
     pointsPerModel: 13,
+    // Price p.35.
     fixedExtras: captainExtra(263, 13),
     statLine: { M: 3, WS: 4, BS: 3, S: 3, T: 4, W: 1, I: 2, A: 1, Ld: 9 },
     minSize: 5,
@@ -371,6 +374,7 @@ const units: UnitProfile[] = [
     nameEs: 'Los Venadores de Voland',
     role: 'regiment',
     pointsPerModel: 35,
+    // Price p.37.
     fixedExtras: captainExtra(215, 35),
     statLine: { M: 4, WS: 4, BS: 3, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 7 },
     mount: FIXED_BARDED_WARHORSE_PROFILE,
@@ -390,6 +394,7 @@ const units: UnitProfile[] = [
     nameEs: 'La Legión Perdida de Pirazzo',
     role: 'regiment',
     pointsPerModel: 10,
+    // Price p.39.
     fixedExtras: captainExtra(96, 10),
     statLine: { M: 4, WS: 3, BS: 3, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 7 },
     minSize: 5,
@@ -409,6 +414,7 @@ const units: UnitProfile[] = [
     nameEs: 'Los Perros del Desierto de Al Muktar',
     role: 'regiment',
     pointsPerModel: 12,
+    // Price p.41.
     fixedExtras: captainExtra(212, 12),
     statLine: { M: 4, WS: 3, BS: 3, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 7 },
     minSize: 5,
@@ -447,6 +453,7 @@ const units: UnitProfile[] = [
     nameEs: 'La Compañía del Leopardo de Leopold',
     role: 'regiment',
     pointsPerModel: 10,
+    // Price p.45.
     fixedExtras: captainExtra(130, 10),
     statLine: { M: 4, WS: 3, BS: 3, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 7 },
     minSize: 5,
@@ -483,6 +490,7 @@ const units: UnitProfile[] = [
     nameEs: 'Tiradores de Miragliano',
     role: 'regiment',
     pointsPerModel: 11,
+    // Price p.49.
     fixedExtras: captainExtra(136, 11),
     statLine: { M: 4, WS: 3, BS: 4, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 7 },
     minSize: 5,
@@ -502,6 +510,7 @@ const units: UnitProfile[] = [
     nameEs: 'Beorg el Oso y los Hombres Oso de Urslo',
     role: 'regiment',
     pointsPerModel: 11,
+    // Price p.51.
     fixedExtras: captainExtra(231, 11),
     statLine: { M: 4, WS: 4, BS: 3, S: 4, T: 3, W: 1, I: 4, A: 1, Ld: 7 },
     minSize: 5,
@@ -523,6 +532,7 @@ const units: UnitProfile[] = [
     nameEs: 'La Vendetta de Vespero',
     role: 'regiment',
     pointsPerModel: 9,
+    // Price p.53.
     fixedExtras: captainExtra(115, 9, false),
     statLine: { M: 4, WS: 4, BS: 3, S: 3, T: 3, W: 1, I: 4, A: 1, Ld: 7 },
     minSize: 5,
@@ -544,6 +554,7 @@ const units: UnitProfile[] = [
     nameEs: 'La Hermandad Alcatani',
     role: 'regiment',
     pointsPerModel: 9,
+    // Price p.55.
     fixedExtras: captainExtra(90, 9),
     statLine: { M: 4, WS: 3, BS: 3, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 7 },
     minSize: 5,
@@ -563,6 +574,7 @@ const units: UnitProfile[] = [
     nameEs: 'La Guardia Republicana de Ricco',
     role: 'regiment',
     pointsPerModel: 12,
+    // Price p.57.
     fixedExtras: captainExtra(141, 12),
     statLine: { M: 4, WS: 4, BS: 3, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 8 },
     minSize: 5,
@@ -582,6 +594,7 @@ const units: UnitProfile[] = [
     nameEs: 'Los Hombres Pájaro de Catrazza',
     role: 'regiment',
     pointsPerModel: 20,
+    // Price p.59.
     fixedExtras: captainExtra(170, 20, false),
     statLine: { M: 4, WS: 4, BS: 4, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 7 },
     minSize: 5,

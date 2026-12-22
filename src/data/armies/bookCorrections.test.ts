@@ -720,6 +720,39 @@ describe('rule gaps closed after the full review', () => {
     expect(unitOf('chaos-dwarfs', id)).toMatchObject({ pointsPerModel: points, statLine: stats, characterRank: 'champion', canBeGeneral: false })
   })
 
+  // p.57: "Cualquier unidad puede incluir a un Paladín (o Jefe Goblinoide)"; p.12: Black Orc
+  // characters may lead Orcs and Goblins, never Hobgoblins.
+  it.each([
+    ['cd-champion', ['cd-warriors', 'cd-blunderbusses']],
+    ['cd-bull-centaur-champion', ['cd-bull-centaurs']],
+    ['cd-hobgoblin-champion', ['cd-hobgoblins', 'cd-sneaky-gitz', 'cd-hobgoblin-archers', 'cd-wolf-riders']],
+    ['cd-orc-champion', ['cd-orcs']],
+    ['cd-black-orc-champion', ['cd-black-orcs', 'cd-orcs', 'cd-goblins']],
+    ['cd-goblin-champion', ['cd-goblins']],
+  ])('%s needs a regiment of his to lead, one each', (id, regiments) => {
+    const all = getArmy('chaos-dwarfs')!.units.filter((u) => u.role === 'regiment').map((u) => u.id)
+    for (const r of all) {
+      const one = found('chaos-dwarfs', [entry(id), entry(r, { size: 10 })])
+      expect(one.includes('unit-requires'), `${id} with ${r}`).toBe(!regiments.includes(r))
+      if (!regiments.includes(r)) continue
+      expect(one).not.toContain('unit-ratio-max')
+      expect(found('chaos-dwarfs', [entry(id), entry(id), entry(r, { size: 10 })])).toContain('unit-ratio-max')
+    }
+  })
+
+  // p.57 "EQUIPO: ... Consulta la Lista de Equipo para el valor en puntos"; prices p.55.
+  it.each([
+    ['cd-champion', { shield: 1, 'heavy-armour': 3, 'two-hand': 2 }],
+    ['cd-bull-centaur-champion', { shield: 1, 'light-armour': 2, 'two-hand': 2 }],
+    ['cd-hobgoblin-champion', { shield: 1, 'light-armour': 2, 'add-hand-weapon': 1, bows: 2, 'short-bow': 1 }],
+    ['cd-orc-champion', { shield: 1, 'light-armour': 2, 'add-hand-weapon': 1, 'two-hand': 2, halberd: 2, spears: 1, bows: 2 }],
+    ['cd-black-orc-champion', { shield: 1, 'light-armour': 2, 'add-hand-weapon': 1, 'two-hand': 2, halberd: 2, spears: 1, bows: 2, 'short-bow': 1 }],
+    ['cd-goblin-champion', { shield: 1, 'light-armour': 2, 'two-hand': 2, halberd: 2, spears: 1, 'short-bow': 1 }],
+  ])('%s buys the kit of the units he leads from the equipment list', (id, kit) => {
+    const options = unitOf('chaos-dwarfs', id).options ?? []
+    expect(Object.fromEntries(options.map((o) => [o.id, o.pointsPerModel]))).toEqual(kit)
+  })
+
   it('a Hobgoblin Hero rides a Giant Wolf and needs a Hobgoblin regiment (Enanos del Caos p.57)', () => {
     expect(found('chaos-dwarfs', [entry('cd-hobgoblin-hero')])).toEqual(expect.arrayContaining(['mount-required', 'unit-requires']))
     const legal = found('chaos-dwarfs', [entry('cd-hobgoblin-hero', { mountId: 'mount-giant-wolf' }), entry('cd-hobgoblins', { size: 10 })])

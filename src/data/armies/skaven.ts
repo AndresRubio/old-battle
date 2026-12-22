@@ -86,11 +86,13 @@ const HYDRA_MOUNT: MountOption = {
 }
 const MANTICORE_MOUNT: MountOption = {
   id: 'mount-manticore', name: 'Manticore', nameEs: 'Mantícora',
+  // Profile p.68.
   points: 200, statLine: { M: 6, WS: 6, BS: 0, S: 7, T: 7, W: 5, I: 4, A: 4, Ld: 8 },
   specialRules: ['Large target'],
 }
 const WINGED_SERPENT_MOUNT: MountOption = {
   id: 'mount-winged-serpent', name: 'Winged Serpent', nameEs: 'Serpiente Alada',
+  // Profile p.68.
   points: 180, statLine: { M: 6, WS: 5, BS: 0, S: 5, T: 6, W: 4, I: 4, A: 3, Ld: 5 },
   specialRules: ['Flying'],
 }
@@ -158,6 +160,7 @@ const units: UnitProfile[] = [
     nameEs: 'Señor Sabandija',
     role: 'character',
     pointsPerModel: 600,
+    // Profile p.62.
     statLine: skaven({ M: 8, WS: 8, BS: 8, S: 8, T: 7, W: 7, I: 10, A: 8, Ld: 10 }),
     isCharacter: true,
     characterRank: 'wizard4',
@@ -254,6 +257,7 @@ const units: UnitProfile[] = [
     nameEs: 'Lord Skrolk, Señor de la Plaga del Clan Pestilens',
     role: 'character',
     pointsPerModel: 225,
+    // Profile p.70.
     statLine: skaven({ WS: 6, BS: 4, S: 4, T: 5, W: 3, I: 7, A: 4, Ld: 7 }),
     isCharacter: true,
     characterRank: 'wizard2',
@@ -283,6 +287,7 @@ const units: UnitProfile[] = [
     nameEs: 'Ikit Garra, Brujo Jefe del Clan Skryre',
     role: 'character',
     pointsPerModel: 315,
+    // Profile p.71.
     statLine: skaven({ WS: 5, BS: 3, S: 5, T: 4, W: 4, I: 8, A: 3, Ld: 9 }),
     isCharacter: true,
     characterRank: 'wizard4',
@@ -333,6 +338,7 @@ const units: UnitProfile[] = [
     nameEs: 'Maestro de la Muerte Snikch, Asesino Jefe del Clan Eshin',
     role: 'character',
     pointsPerModel: 230,
+    // Profile p.73.
     statLine: skaven({ M: 6, WS: 8, BS: 6, S: 4, T: 4, W: 3, I: 10, A: 5, Ld: 9 }),
     isCharacter: true,
     characterRank: 'hero',
@@ -387,6 +393,7 @@ const units: UnitProfile[] = [
     nameEs: 'Guerreros Alimaña',
     role: 'regiment',
     pointsPerModel: 9.5,
+    // Profile p.63.
     statLine: skaven({ WS: 4, BS: 3, S: 4, I: 5, Ld: 5 }),
     minSize: 5,
     max: 1,
@@ -420,6 +427,7 @@ const units: UnitProfile[] = [
     nameEs: 'Correalcantarillas del Clan Eshin',
     role: 'regiment',
     pointsPerModel: 12,
+    // Profile p.64.
     statLine: skaven({ M: 6, WS: 4, BS: 4, S: 4, I: 5, Ld: 7 }),
     minSize: 5,
     max: 1,
@@ -437,6 +445,7 @@ const units: UnitProfile[] = [
     nameEs: 'Asesinos del Clan Eshin',
     role: 'regiment',
     pointsPerModel: 30,
+    // Profile p.64.
     statLine: skaven({ M: 6, WS: 5, BS: 4, S: 4, T: 3, I: 5, A: 2, Ld: 7 }),
     minSize: 1,
     // Bought to hide inside another regiment, never fielded as a rank and file
@@ -470,6 +479,7 @@ const units: UnitProfile[] = [
     nameEs: 'Monjes de la Plaga del Clan Pestilens',
     role: 'regiment',
     pointsPerModel: 6,
+    // Profile p.65.
     statLine: skaven({ T: 4 }),
     minSize: 5,
     options: [ADD_HAND_WEAPON, LIGHT_ARMOUR_2],
@@ -486,6 +496,7 @@ const units: UnitProfile[] = [
     nameEs: 'Portaincensarios de la Plaga',
     role: 'regiment',
     pointsPerModel: 15,
+    // Profile p.65.
     statLine: skaven({ WS: 4, BS: 0, S: 4, T: 4, Ld: 5 }),
     minSize: 1,
     // They accompany a Plague Monk regiment rather than forming one, so the
@@ -720,6 +731,7 @@ const units: UnitProfile[] = [
     nameEs: 'Mantícora',
     role: 'monster',
     pointsPerModel: 200,
+    // Profile p.68.
     statLine: { M: 6, WS: 6, BS: 0, S: 7, T: 7, W: 5, I: 4, A: 4, Ld: 8 },
     specialRules: ['Large target'],
   },
@@ -729,6 +741,7 @@ const units: UnitProfile[] = [
     nameEs: 'Serpiente Alada',
     role: 'monster',
     pointsPerModel: 180,
+    // Profile p.68.
     statLine: { M: 6, WS: 5, BS: 0, S: 5, T: 6, W: 4, I: 4, A: 3, Ld: 5 },
     specialRules: ['Flying'],
   },

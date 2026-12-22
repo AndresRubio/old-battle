@@ -56,6 +56,7 @@ const COLD_ONE_MOUNT: MountOption = {
 // Dark Steed — the fast horse ridden by the Dark Riders (5+ save base).
 const DARK_STEED_MOUNT: MountOption = {
   id: 'mount-dark-steed', name: 'Dark Steed', nameEs: 'Corcel Oscuro',
+  // Profile p.51.
   points: 3, statLine: { M: 9, WS: 3, BS: 0, S: 3, T: 3, W: 1, I: 4, A: 1, Ld: 5 },
 }
 // Monster mounts — statLines/rule-tags reused from the bestiary entries below.

@@ -90,6 +90,7 @@ const DRAGON_MOUNT: MountOption = {
 }
 const GREAT_DRAGON_MOUNT: MountOption = {
   id: 'mount-great-dragon', name: 'Great Dragon', nameEs: 'Gran Dragón',
+  // Profile p.66.
   points: 600, statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 7, A: 8, Ld: 8 },
   specialRules: ['Large target', 'Terror', 'Flying', 'Breath weapon'],
 }
@@ -898,6 +899,7 @@ const units: UnitProfile[] = [
     nameEs: 'Gran Dragón',
     role: 'monster',
     pointsPerModel: 600,
+    // Profile p.66.
     statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 7, A: 8, Ld: 8 },
     specialRules: ['Large target', 'Terror', 'Flying', 'Breath weapon'],
   },

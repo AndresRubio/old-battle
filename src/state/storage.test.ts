@@ -105,6 +105,16 @@ describe('loadRosters', () => {
     expect(store).toEqual({ [KEY]: '{second', [`${KEY}.damaged`]: '{first', [`${KEY}.damaged.2`]: '{second' })
   })
 
+  it('says so when there is no room for the copy', () => {
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => (k === KEY ? '{not json' : null),
+      setItem: () => {
+        throw new DOMException('quota', 'QuotaExceededError')
+      },
+    })
+    expect(loadRosters()).toEqual({ rosters: [], damaged: true, copied: false })
+  })
+
   it('reports nothing and writes no copy when all is well', () => {
     const store = stubStorage({ [KEY]: JSON.stringify([roster('a', { entries: [entry('e1')] })]) })
     expect(loadRosters().damaged).toBe(false)
@@ -213,7 +223,10 @@ describe('loadRosters optionCounts (OLD-63)', () => {
         roster('intact', { entries: [entry('e1', { optionCounts: { h: 4 } })] }),
       ]),
     })
-    expect(loadRosters().rosters.filter((r) => r.entries.length > 0).map((r) => r.id)).toEqual(['intact'])
+    expect(loadRosters().rosters.map((r) => [r.id, r.entries.length])).toEqual([
+      ['null', 0], ['array', 0], ['string', 0], ['number', 0], ['negative', 0], ['string-value', 0], ['non-finite', 0],
+      ['intact', 1],
+    ])
   })
 })
 
@@ -240,6 +253,6 @@ describe('loadRosters companionMagicItemIds (OLD-72)', () => {
         roster('intact', { entries: [entry('e1', { companionMagicItemIds: [] })] }),
       ]),
     })
-    expect(loadRosters().rosters.filter((r) => r.entries.length > 0).map((r) => r.id)).toEqual(['intact'])
+    expect(loadRosters().rosters.map((r) => [r.id, r.entries.length])).toEqual([['bad', 0], ['intact', 1]])
   })
 })

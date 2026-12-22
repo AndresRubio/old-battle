@@ -53,7 +53,12 @@ export default function App() {
 
       {store.damaged && (
         <div className="save-warning" role="alert">
-          {t('listsDamaged', lang)}
+          {t(store.savingHeld ? 'savingHeld' : 'listsDamaged', lang)}{' '}
+          {store.savingHeld && (
+            <button className="btn" onClick={store.discardDamaged}>
+              {t('discardDamaged', lang)}
+            </button>
+          )}
         </div>
       )}
 

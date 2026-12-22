@@ -440,6 +440,7 @@ const units: UnitProfile[] = [
     nameEs: 'Barbaslargas',
     role: 'regiment',
     pointsPerModel: 15,
+    // Profile p.85.
     statLine: dwarf({ WS: 5, S: 4, I: 3 }),
     minSize: 5,
     max: 1,
@@ -456,6 +457,7 @@ const units: UnitProfile[] = [
     nameEs: 'Martilladores',
     role: 'regiment',
     pointsPerModel: 15,
+    // Profile p.85.
     statLine: dwarf({ WS: 5, S: 4, I: 3 }),
     minSize: 5,
     max: 1,
@@ -473,6 +475,7 @@ const units: UnitProfile[] = [
     nameEs: 'Rompehierros',
     role: 'regiment',
     pointsPerModel: 20,
+    // Profile p.86.
     statLine: dwarf({ WS: 5, S: 4, I: 3 }),
     minSize: 5,
     max: 1,
@@ -710,6 +713,7 @@ const units: UnitProfile[] = [
     nameEs: 'Gran Dragón',
     role: 'monster',
     pointsPerModel: 600,
+    // Profile p.89.
     statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 7, A: 8, Ld: 8 },
     specialRules: ['Captive monster', 'Flying', 'Terror', 'Large target', 'Breath weapon'],
   },
@@ -719,6 +723,7 @@ const units: UnitProfile[] = [
     nameEs: 'Dragón Emperador',
     role: 'monster',
     pointsPerModel: 750,
+    // Profile p.89.
     statLine: { M: 6, WS: 8, BS: 0, S: 8, T: 8, W: 9, I: 6, A: 9, Ld: 9 },
     specialRules: ['Captive monster', 'Flying', 'Terror', 'Large target', 'Breath weapon'],
   },
