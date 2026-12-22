@@ -45,6 +45,23 @@ describe('one regiment per champion', () => {
     expect(rules('dwarfs', ['dw-giant-slayer', 'dw-warriors'])).toEqual(['champion-no-regiment'])
   })
 
+  // p.79: "es perfectamente posible que una unidad esté compuesta mayoritaria o totalmente por Paladines", minimum five.
+  it('five Slayer Paladins make a unit of Slayers by themselves', () => {
+    const five = ['dw-giant-slayer', 'dw-giant-slayer', 'dw-giant-slayer', 'dw-dragon-slayer', 'dw-demon-slayer']
+    expect(rules('dwarfs', five)).toEqual([])
+    expect(rules('dwarfs', five.slice(1))).toEqual(Array(3).fill('champion-no-regiment'))
+  })
+
+  it('that unit counts as a Slayer regiment, which other Dwarf regiments must match (p.87)', () => {
+    const five = Array<string>(5).fill('dw-giant-slayer')
+    const capped = (unitIds: string[]) => validateRoster(roster('dwarfs', unitIds), getArmy('dwarfs')!).filter((v) => v.rule === 'unit-ratio-max')
+    expect(capped(five)).toHaveLength(1)
+    expect(capped([...five, 'dw-warriors'])).toEqual([])
+    // With Slayers in the army they join them, and there is still one regiment.
+    expect(capped([...five, 'dw-slayers', 'dw-warriors'])).toEqual([])
+    expect(capped(five.slice(1))).toEqual([])
+  })
+
   // The pairing against brute force: a shortage is reported exactly when no assignment seats everyone.
   it('agrees with trying every assignment, on random armies', () => {
     let seed = 7
@@ -73,12 +90,18 @@ describe('one regiment per champion', () => {
 
 describe('who leads what, by the books', () => {
   // The gap this closes: 24 champions said "Leads a ... regiment" and nothing checked it.
-  // The Chaos Champion "may lead a regiment" but may also be the General (Reino del Caos p.102), so he is free.
+  // The Chaos Champion is a Warlord with a warband of "una o más unidades" (Reino del Caos p.100), no regiment's officer.
   const FREE = ['ch-champion']
   it.each(ARMIES.map((a) => [a.id, a] as const))('%s: every character described as leading a regiment names his regiments', (_id, army) => {
     const says = /\bleads? (a|an|the|any) |may be led by a Champion|may include a single|Regiment Champion/i
     const silent = army.units.filter((u) => u.characterRank === 'champion' && !u.isBSB && !u.leads && !FREE.includes(u.id) && says.test([u.name, ...(u.specialRules ?? [])].join('\n')))
     expect(silent.map((u) => u.id)).toEqual([])
+  })
+
+  // The whole list of every champion, so that a regiment lost or added by accident shows up.
+  it('the recorded lists', async () => {
+    const lists = ARMIES.flatMap((a) => a.units.flatMap((u) => (u.leads ? [`${a.id}\t${u.id}${u.sharesRegiment ? ' (shares)' : ''}\t${u.leads.join(', ')}`] : [])))
+    await expect(lists.join('\n') + '\n').toMatchFileSnapshot('./__snapshots__/champion-leads.txt')
   })
 
   it.each([

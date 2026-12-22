@@ -174,13 +174,16 @@ describe('saved-list warnings', () => {
   })
 
   it('says the lists could not be read, and offers to reload', () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new DOMException('denied', 'SecurityError')
     })
     mount()
     expect(alerts()).toHaveLength(1)
     expect(alerts()[0]).toContain('did not let the app read your saved lists')
-    expect(button('Reload')).toBeDefined()
+    // jsdom cannot navigate: it reports the attempt as an error.
+    errors.mockClear()
+    click(button('Reload'))
+    expect(errors.mock.calls.flat().map(String).join()).toContain('navigation')
   })
 })

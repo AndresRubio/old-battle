@@ -1,5 +1,6 @@
 import type { Army, Roster, RosterEntry, SelectionRules } from '../data/types'
 import { effectiveMax } from './availability'
+import { unitsOfChampionsOnly } from './champions'
 import { finding, type Finding } from './messages'
 import { findUnit } from './points'
 
@@ -60,10 +61,12 @@ function ratioAllowance(cap: RatioCap, { entries, pointsLimit }: Roster): number
 
 /** See army.selectionRules.ratioCaps. */
 export function ratioCapFindings(roster: Roster, army: Army): Finding[] {
+  const ownUnits = unitsOfChampionsOnly(roster, army)
   return (army.selectionRules?.ratioCaps ?? []).flatMap((cap) => {
-    // Capped quantity: summed models (entry sizes) when countModels, else entry count.
+    // Capped quantity: summed models (entry sizes) when countModels, else entry count,
+    // plus the unit its own champions make up by themselves.
     const capped = roster.entries.filter((e) => e.unitId === cap.unitId)
-    const count = cap.countModels ? modelsIn(capped) : capped.length
+    const count = cap.countModels ? modelsIn(capped) : capped.length + (ownUnits.includes(cap.unitId) ? 1 : 0)
     const allowed = ratioAllowance(cap, roster)
     if (count === 0 || allowed === undefined || count <= allowed) return []
     return [finding('warning', 'unit-ratio-max', { labelEn: cap.labelEn, labelEs: cap.labelEs, allowed, count })]

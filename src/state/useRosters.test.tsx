@@ -116,17 +116,22 @@ describe('useRosters', () => {
     })
   })
 
-  it('never saves over lists it could not read', () => {
+  const deny = () => {
+    throw new DOMException('denied', 'SecurityError')
+  }
+  it.each([
+    ['getItem', () => vi.spyOn(Storage.prototype, 'getItem').mockImplementation(deny)],
+    ['localStorage itself', () => vi.spyOn(globalThis, 'localStorage', 'get').mockImplementation(deny)],
+  ])('never saves over lists it could not read (%s refused), even once access is back', (_what, refuse) => {
     const stored = JSON.stringify([roster('a')])
     localStorage.setItem(KEY, stored)
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const read = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new DOMException('denied', 'SecurityError')
-    })
+    const refusal = refuse()
     mount()
+    refusal.mockRestore()
     act(() => store.save(roster('b')))
-    read.mockRestore()
     expect(store.unreadable).toBe(true)
+    expect(store.saveFailed).toBe(false)
     expect(localStorage.getItem(KEY)).toBe(stored)
   })
 
