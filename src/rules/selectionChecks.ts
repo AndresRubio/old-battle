@@ -61,11 +61,9 @@ function ratioAllowance(cap: RatioCap, { entries, pointsLimit }: Roster): number
 /** See army.selectionRules.ratioCaps. */
 export function ratioCapFindings(roster: Roster, army: Army): Finding[] {
   return (army.selectionRules?.ratioCaps ?? []).flatMap((cap) => {
-    // Capped quantity: summed models (entry sizes) when countModels, else entry
-    // count, including the units that share its slot.
-    const count = cap.countModels
-      ? modelsIn(roster.entries.filter((e) => e.unitId === cap.unitId))
-      : [cap.unitId, ...(cap.sharedWith ?? [])].reduce((sum, id) => sum + countOf(roster.entries, [id]), 0)
+    // Capped quantity: summed models (entry sizes) when countModels, else entry count.
+    const capped = roster.entries.filter((e) => e.unitId === cap.unitId)
+    const count = cap.countModels ? modelsIn(capped) : capped.length
     const allowed = ratioAllowance(cap, roster)
     if (count === 0 || allowed === undefined || count <= allowed) return []
     return [finding('warning', 'unit-ratio-max', { labelEn: cap.labelEn, labelEs: cap.labelEs, allowed, count })]

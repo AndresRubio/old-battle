@@ -8,6 +8,7 @@ import {
   onePerArmyFindings,
   pointsLimitFindings,
 } from './armyChecks'
+import { championFindings } from './champions'
 import { entryFindings } from './entryChecks'
 import { armyItemUniquenessFindings, godStandardFindings } from './magicItems'
 import { toViolation, type Finding } from './messages'
@@ -25,6 +26,7 @@ const CHECKS: RosterCheck[] = [
   unitMaxFindings,
   unitGroupFindings,
   ratioCapFindings,
+  championFindings,
   dependencyFindings,
   (roster, army) => roster.entries.flatMap((e) => entryFindings(e, army)),
   onePerArmyFindings,

@@ -54,6 +54,10 @@ export interface RuleParams {
     /** Fallback when no explicit requires-label: the prerequisite units (or raw ids). */
     fallbackUnits: (UnitProfile | string)[]
   }
+  /** A regiment champion with none of the units he may lead in the army. */
+  'champion-no-regiment': { unit: UnitProfile; leads: UnitProfile[] }
+  /** Champions competing for fewer regiments than there are champions. */
+  'champion-shares-regiment': { champions: UnitProfile[]; championCount: number; regiments: UnitProfile[]; regimentCount: number }
   'unknown-unit': { unitId: string }
   'min-size': { unit: UnitProfile; size: number; minSize: number }
   'standard-required': { unit: UnitProfile }
@@ -211,6 +215,19 @@ const MESSAGES: { [K in RuleId]: MessageBuilder<K> } = {
     return lang === 'es'
       ? `${p.labelEs}: requiere ${reqText} en el ejército.`
       : `${p.labelEn}: requires ${reqText} in the army.`
+  },
+  'champion-no-regiment': (p, lang) => {
+    // A champion of any regiment would list the whole army list: say nothing instead.
+    const leads = p.leads.length > 6 ? '' : p.leads.map((u) => unitName(u, lang)).join(', ')
+    return lang === 'es'
+      ? `${un(p, lang)}: debe ir con un regimiento y no hay ninguno que pueda dirigir.${leads && ` Regimientos posibles: ${leads}.`}`
+      : `${un(p, lang)}: must go with a regiment, and the army has none this champion can lead.${leads && ` Possible regiments: ${leads}.`}`
+  },
+  'champion-shares-regiment': (p, lang) => {
+    const list = (units: UnitProfile[]) => units.map((u) => unitName(u, lang)).join(', ')
+    return lang === 'es'
+      ? `${list(p.champions)}: hay ${p.championCount} para ${p.regimentCount} ${p.regimentCount === 1 ? 'regimiento' : 'regimientos'} (${list(p.regiments)}). Cada regimiento lleva como máximo uno.`
+      : `${list(p.champions)}: ${p.championCount} for ${p.regimentCount} ${p.regimentCount === 1 ? 'regiment' : 'regiments'} (${list(p.regiments)}). Each regiment can have only one.`
   },
   'unknown-unit': (p, lang) =>
     lang === 'es'

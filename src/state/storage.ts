@@ -42,6 +42,8 @@ export interface LoadResult {
   damaged: boolean
   /** The damaged original is safe in a copy, so saving may overwrite it. */
   copied: boolean
+  /** The browser refused to hand over the stored text: lists may be there, unseen, so nothing may be saved over them. */
+  unreadable: boolean
 }
 
 /**
@@ -90,16 +92,18 @@ function keepCopy(raw: string): boolean {
 /**
  * Load all saved rosters, never throwing. The next save overwrites the stored
  * text, so when part of it is unreadable the original is copied aside first;
- * `copied` false means that failed and the caller must not save over it.
+ * `copied` false means that failed and the caller must not save over it. Nor may
+ * it when `unreadable`.
  */
 export function loadRosters(): LoadResult {
-  const none: LoadResult = { rosters: [], damaged: false, copied: false }
+  const none: LoadResult = { rosters: [], damaged: false, copied: false, unreadable: false }
   if (!hasStorage()) return none
   let raw: string | null
   try {
     raw = localStorage.getItem(STORAGE_KEY)
-  } catch {
-    return none
+  } catch (err) {
+    console.error('Failed to read the saved army lists', err)
+    return { ...none, unreadable: true }
   }
   if (!raw) return none
 
@@ -112,7 +116,7 @@ export function loadRosters(): LoadResult {
   const stored = Array.isArray(parsed) ? parsed : []
   const read = stored.map(readRoster)
   const damaged = !Array.isArray(parsed) || read.some((r, i) => r !== stored[i])
-  return { rosters: read.filter((r) => r !== undefined), damaged, copied: damaged && keepCopy(raw) }
+  return { rosters: read.filter((r) => r !== undefined), damaged, copied: damaged && keepCopy(raw), unreadable: false }
 }
 
 /**

@@ -131,6 +131,9 @@ const WALACH_NIGHTMARE_PROFILE: ProfileBlock = {
   statLine: { M: 8, WS: 2, BS: 0, S: 3, T: 3, W: 1, I: 2, A: 1, Ld: 5 },
 }
 
+/** p.63: "Cualquier unidad de Caballería Tumularia, Zombis, Esqueletos o Guardianes de los Túmulos". */
+const PALADIN_REGIMENTS = ['vc-wight-cavalry', 'vc-zombies', 'vc-skeletons', 'vc-grave-guard']
+
 const units: UnitProfile[] = [
   // ═══════════════════════════════════════════════════════
   // PERSONAJES — Characters (0–50%)
@@ -417,6 +420,7 @@ const units: UnitProfile[] = [
     statLine: { M: 4, WS: 3, BS: 0, S: 3, T: 4, W: 3, I: 3, A: 2, Ld: 5 },
     isCharacter: true,
     characterRank: 'champion',
+    leads: PALADIN_REGIMENTS,
     specialRules: [
       'Undead',
       'Causes terror',
@@ -440,6 +444,7 @@ const units: UnitProfile[] = [
     statLine: { M: 4, WS: 4, BS: 0, S: 4, T: 4, W: 2, I: 4, A: 2, Ld: 9 },
     isCharacter: true,
     characterRank: 'champion',
+    leads: PALADIN_REGIMENTS,
     specialRules: [
       'Undead',
       'Causes fear',
@@ -470,6 +475,8 @@ const units: UnitProfile[] = [
     statLine: { M: 4, WS: 3, BS: 3, S: 4, T: 3, W: 1, I: 3, A: 2, Ld: 5 },
     isCharacter: true,
     characterRank: 'champion',
+    // p.63: "Cualquier unidad de Esqueletos puede incluir un Esqueleto Paladín".
+    leads: ['vc-skeletons'],
     specialRules: [
       'Undead',
       'Causes fear',

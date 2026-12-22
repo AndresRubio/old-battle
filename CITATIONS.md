@@ -1969,7 +1969,7 @@ A points audit of `chaos.ts` against *Reino del Caos* (Spanish, 1998), printed p
 From *Reino del Caos* (Spanish, 1998), the "Oficial" paragraph and the profile rows of each daemon regiment, printed pp.114-117.
 
 - Daemonic Paladins, missing until now. Profiles printed in each unit's table: Desangrador Paladín (p.114), Portador de Plaga Paladín (p.115) and Horror Rosa Paladín (p.116) "10 6 6 5 3 1 7 3 10", Diablilla Paladín (p.117) "10 7 6 5 3 1 7 4 10". Prices: 60, or 130 with the Compañía Infernal (p.114); 70, or 145 with the Jinetes de Plaga (p.115); 75 (p.116); 75, or 100 mounted (p.117). Each mounted price is the foot price plus the unit's own mount (Juggernaut 70, Bestia de Nurgle 75, Corcel de Slaanesh 25), so there is one entry per god with that mount as an option (`ch-bloodletter-champion`, `ch-plaguebearer-champion`, `ch-pink-horror-champion`, `ch-daemonette-champion`). They are champion-rank characters, since the Reglamento makes every Paladín a character, and "los Paladines Demoníacos no pueden poseer objetos mágicos", so `magicItemSlots: 0` and `allowedMagicItems: []`.
-- One officer per daemon unit. p.113: the Daemonic Battle Standard Bearer "sustituye al oficial habitual de la unidad, por lo que una unidad de Desangradores podría incluir a un Desangrador Portaestandarte de Batalla o a un Paladín Desangrador, pero no a ambos". A ratio cap per god counts the Paladin and that god's Standard Bearer together against the number of units of their type (the new `sharedWith` field of `ratioCaps`). Both now also need a unit of their type in the army, as p.113 requires of the Standard Bearer ("siempre debe estar al mando de una unidad del mismo tipo de Demonios").
+- One officer per daemon unit. p.113: the Daemonic Battle Standard Bearer "sustituye al oficial habitual de la unidad, por lo que una unidad de Desangradores podría incluir a un Desangrador Portaestandarte de Batalla o a un Paladín Desangrador, pero no a ambos". The app counts the Paladin and that god's Standard Bearer together against the number of units of their type (both name those units in `leads`). Both now also need a unit of their type in the army, as p.113 requires of the Standard Bearer ("siempre debe estar al mando de una unidad del mismo tipo de Demonios").
 - Plaguebearers and Plague Riders cast as a unit. p.115: "Una unidad de Portadores de Plaga o Jinetes de Plaga tiene un nivel de magia y puede lanzar hechizos como un Hechicero", level by unit size, from the Nurgle deck. The two entries lacked it; they now carry the same rule tag as the Pink Horrors and Daemonettes, plus the Nurgle lore. As with those two units, the engine does not work out the level from the unit size; the tag only shows the rule.
 
 #### Chaos: a Sorcerer's Mark is free (2026-12-19)
@@ -2022,10 +2022,30 @@ Read on the scans; page numbers are the printed ones.
 - Empire: Magnus the Pious carries no magic items ("no puede llevar objetos mágicos", p.68). The app printed the rule and still gave him three slots.
 - Common magic items: the Power Wand (Varita del Poder), arcane, 25 points, was missing (Warhammer Magia p.75).
 - Dwarfs: Kragg the Grim counts as the army's one Runesmith (p.81, on special characters: "sólo podrá haber un Herrero Rúnico en el ejército"). The Anvil of Doom needs a Runesmith to ride it (p.84).
-- Lizardmen: Stegadons (p.77) and Salamanders (p.78) are printed with the regiments, above the Monsters List, so they count toward the 25% regiments minimum and no longer toward the monsters' 25%. Both are limited to one per unit of Temple Guard, Saurus, Skinks or Cold One Riders. For the Salamander p.78 says "units of Saurus or Skinks"; The app also counts Temple Guard and Cold One Riders, because they are Saurus. That is a reading of the text, not printed there.
+- Lizardmen: Stegadons (p.77) and Salamanders (p.78) are printed with the regiments, above the Monsters List, so they count toward the 25% regiments minimum and no longer toward the monsters' 25%. Both are limited to one per unit of Temple Guard, Saurus, Skinks or Cold One Riders. For the Salamander p.78 says "units of Saurus or Skinks". The app also counts Temple Guard and Cold One Riders, because they are Saurus. That is a reading of the text, not printed there.
 - Lizardmen: Lord Mazdamundi, a Slann Mage-Priest (p.87), brings Temple Guard and Terradon units like any other (pp.75, 77).
 - Chaos Dwarfs: the six champions of p.57 were missing: Chaos Dwarf 48, Bull Centaur 106, Hobgoblin 27, Orc 33, Black Orc 42 and Goblin 15, with their printed profiles. The Hobgoblin Hero must ride a Giant Wolf (+4) and needs a Hobgoblin regiment (p.57).
 - Chaos Dwarfs, added 2026-12-22: each champion needs a regiment of his to lead, one champion per regiment ("Cualquier unidad puede incluir a un Paladín", p.57). He is equipped like his unit and pays for it from the equipment list ("Consulta la Lista de Equipo para el valor en puntos", p.57; prices p.55), so his kit is not in his printed cost. The Black Orc Boss may also lead Orcs or Goblins (p.12). The list has no price for the blunderbuss. The Hobgoblin Boss may take a Giant Wolf to ride with the Wolf Riders, at the +4 the same page prints for the Hobgoblin Heroes; no price is printed for his own.
+
+#### One regiment per champion, in every army (2026-12-22)
+The Reglamento allows a regiment "un único personaje Paladín". Until now most armies said "Leads a regiment" and checked nothing, and the Chaos Dwarfs counted each kind of champion by itself, so an Orc Boss and a Black Orc Boss could share one regiment of Orcs. Each champion now names the regiments he may lead (`leads`), and the app warns when they cannot all have one of their own. Read on the scans unless marked "transcript"; page numbers are the printed ones.
+| Army | Page | Who leads what |
+|---|---|---|
+| Bretonnia | 61 | "A regiment always has a Champion of the same type": Commoner, Knightly (Knights of the Realm and Knights Errant), Questing and Grail. Bertrand leads the Bowmen of Bergerac (p.71, transcript) |
+| Dark Elves | 50 | "Cualquier regimiento de Elfos Oscuros puede incluir un Paladín Elfo Oscuro, y cualquier regimiento de Elfas Brujas puede incluir un Paladín Elfa Bruja". Harpies have none (transcript) |
+| Dwarfs | 84 | Any regiment but the Slayers, who have their own Paladins, "cualquier cantidad" in one unit |
+| Empire | 58 | "Cualquier regimiento". Outriders and Flagellants have none (FAQ v2.20 §28.7) |
+| Halflings | 10 (PDF 8) | "Any regiment may include a single Champion"; Cooks a Chef, Housewives a Matron. The Crazed Cooks hide inside the Cooks' unit, so they are not counted |
+| High Elves | 74 (transcript) | "Cualquier regimiento", Tiranoc Chariots included |
+| Lizardmen | 70 (transcript) | A champion of the unit's own race; Skinks also crew Terradons, Salamanders and Stegadons |
+| Norse | 24 | Huscarls, Thralls or Bondsmen; Norse Dwarfs and Valkyries (p.25, transcript) have their own |
+| Orcs & Goblins | 80 | "Un Jefe es siempre de la misma raza que la de la Peña a la que pertenece" |
+| Skaven | 62 | "Cualquier regimiento": read as the five p.68 counts as Skaven regiments, without Assassins, Censer Bearers, Giant Rats or Globadiers |
+| Undead | 80 | Skeletons, Zombies, Ghouls, Skeletal Cavalry and Chariots, for the Wraith too: his line named only the first three |
+| Vampire Counts | 63 | Wraith and Wight Lord: Wight Cavalry, Zombies, Skeletons, Grave Guard. Skeleton Paladin: Skeletons |
+| Wood Elves | 65 | "Un Paladín del mismo tipo que el resto de la unidad": Wardancers have their own, and an Elf does not lead Dryads |
+
+Not checked by the app: that a champion carries his unit's equipment, and the special characters who fill a unit's champion place (Korhil, Odo, Roland and others).
 
 ### Statlines verified against the 5th-edition bestiary
 The following monster statlines were corrected to match the authoritative 5th-edition bestiary

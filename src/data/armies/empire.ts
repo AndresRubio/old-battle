@@ -124,6 +124,15 @@ const BARDED_WARHORSE_PROFILE: ProfileBlock = {
   name: 'Barded Warhorse', nameEs: 'Caballo de Guerra con Barda', statLine: WARHORSE_STATS,
 }
 
+// p.58: "Cualquier regimiento puede incluir un Paladín". FAQ v2.20 §28.7 rules out two: "Can a
+// unit of outriders have a champion? No. Can a unit of flagellants have a champion? No."
+const PALADIN_REGIMENTS = [
+  'emp-white-wolf-knights', 'emp-panther-knights', 'emp-blazing-sun-knights', 'emp-reiksgard-knights', 'emp-pistoliers',
+  'emp-halberdiers', 'emp-reiksgard-foot', 'emp-spearmen', 'emp-greatswords', 'emp-swordsmen', 'emp-handgunners',
+  'emp-archers', 'emp-crossbowmen', 'emp-kislev-winged-lancers', 'emp-kislev-horse-archers',
+  'emp-dwarfs', 'emp-halflings', 'emp-ogres',
+]
+
 const units: UnitProfile[] = [
   // ===== Characters / PERSONAJES (0-50%) =====
 
@@ -190,6 +199,7 @@ const units: UnitProfile[] = [
     statLine: human({ WS: 4, BS: 4, S: 4, T: 3, W: 1, I: 4, A: 2, Ld: 7 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: PALADIN_REGIMENTS,
     specialRules: [
       'Leads a regiment; equipped identically to its troops',
       'One magic item',

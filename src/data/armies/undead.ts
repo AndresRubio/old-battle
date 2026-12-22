@@ -151,6 +151,9 @@ const MANTICORE_PROFILE: ProfileBlock = {
   specialRules: ['Flying', 'Large target', 'Terror'],
 }
 
+/** p.80: "Cualquier regimiento de Esqueletos, Zombis o Necrófagos (incluida la Caballería Esquelética y los Carruajes)". */
+const PALADIN_REGIMENTS = ['ud-skeleton-warriors', 'ud-zombies', 'ud-ghouls', 'ud-skeletal-cavalry', 'ud-undead-chariot']
+
 const units: UnitProfile[] = [
   // ===== Characters (0-50%) =====
 
@@ -338,9 +341,10 @@ const units: UnitProfile[] = [
     statLine: statLine({ M: 4, WS: 3, BS: 0, S: 3, T: 4, W: 3, I: 3, A: 2, Ld: 5 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: PALADIN_REGIMENTS,
     canBeGeneral: false,
     specialRules: [
-      'Undead Paladin — leads a Skeleton, Zombie or Ghoul regiment',
+      'Undead Paladin — leads a Skeleton, Zombie, Ghoul, Skeletal Cavalry or Chariot regiment',
       'Up to 1 magic item',
       'Causes fear',
       'Ethereal — only harmed by magic weapons or spells',
@@ -357,6 +361,7 @@ const units: UnitProfile[] = [
     statLine: statLine({ M: 4, WS: 3, BS: 0, S: 3, T: 4, W: 3, I: 3, A: 1, Ld: 8 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: PALADIN_REGIMENTS,
     canBeGeneral: false,
     specialRules: [
       'Undead Paladin — leads a Skeleton, Zombie, Ghoul, Skeletal Cavalry or Chariot regiment',

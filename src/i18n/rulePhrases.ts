@@ -1228,7 +1228,6 @@ export const RULE_PHRASE_ES: Record<string, string> = {
   'Unbreakable fanatics (see the rulebook)': 'Fanáticos indesbaratables (consulta el reglamento)',
   'Undead': 'No Muerto',
   'Undead Necromancer': 'Nigromante No Muerto',
-  'Undead Paladin — leads a Skeleton, Zombie or Ghoul regiment': 'Paladín No Muerto — lidera un regimiento de Esqueletos, Zombis o Necrófagos',
   'Undead Paladin — leads a Skeleton, Zombie, Ghoul, Skeletal Cavalry or Chariot regiment': 'Paladín No Muerto — lidera un regimiento de Esqueletos, Zombis, Necrófagos, Caballería Esquelética o Carros',
   'Unit casts as a wizard (level by unit size: 1-5=L1, 6-10=L2, 11-15=L3, 16+=L4)': 'La unidad lanza hechizos como un hechicero (nivel según el tamaño de la unidad: 1-5=N1, 6-10=N2, 11-15=N3, 16+=N4)',
   'Units of 5+ Jezzails; smaller groups form a single unit': 'Unidades de 5+ Jezzails; los grupos más pequeños forman una sola unidad',

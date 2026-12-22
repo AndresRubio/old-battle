@@ -111,6 +111,8 @@ const units: UnitProfile[] = [
     statLine: dwarf({ WS: 5, BS: 4, S: 4, T: 4, W: 1, I: 3, A: 2, Ld: 9 }),
     isCharacter: true,
     characterRank: 'champion',
+    // p.84: "Cualquier regimiento puede tener un Paladín [...] La excepción son las unidades de Matadores".
+    leads: ['dw-warriors', 'dw-longbeards', 'dw-hammerers', 'dw-ironbreakers', 'dw-quarrellers', 'dw-thunderers', 'dw-miners'],
     canBeGeneral: false,
     specialRules: [
       'Leads a regiment; armed and equipped as the rest of the unit',
@@ -202,6 +204,9 @@ const units: UnitProfile[] = [
     statLine: dwarf({ WS: 5, BS: 4, S: 4, T: 4, W: 1, I: 3, A: 2, Ld: 9 }),
     isCharacter: true,
     characterRank: 'champion',
+    // p.84: "Una unidad de Matadores Enanos puede incluir cualquier cantidad de Paladines Matadores".
+    leads: ['dw-slayers'],
+    sharesRegiment: true,
     canBeGeneral: false,
     specialRules: ['Slayer Paladin', 'No armour', 'Up to 1 magic item', 'Leads a Slayer regiment'],
   },
@@ -214,6 +219,8 @@ const units: UnitProfile[] = [
     statLine: dwarf({ WS: 6, BS: 5, S: 4, T: 5, W: 2, I: 4, A: 3, Ld: 10 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['dw-slayers'],
+    sharesRegiment: true,
     canBeGeneral: false,
     specialRules: ['Slayer Paladin', 'No armour', 'Up to 1 magic item', 'Leads a Slayer regiment'],
   },
@@ -226,6 +233,8 @@ const units: UnitProfile[] = [
     statLine: dwarf({ WS: 7, BS: 6, S: 4, T: 5, W: 3, I: 5, A: 4, Ld: 10 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['dw-slayers'],
+    sharesRegiment: true,
     canBeGeneral: false,
     specialRules: ['Slayer Paladin', 'No armour', 'Up to 1 magic item', 'Leads a Slayer regiment'],
   },

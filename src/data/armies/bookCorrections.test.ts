@@ -321,14 +321,14 @@ describe('Reino del Caos pp.113-117: daemonic Paladins and unit casting', () => 
   })
 
   it('a Paladin needs a unit of his daemon type', () => {
-    expect(findings([entry('ch-lord'), entry('ch-bloodletter-champion')])).toContain('unit-requires')
-    expect(findings([entry('ch-bloodthirster'), regiment('ch-bloodletters'), entry('ch-bloodletter-champion')])).not.toContain('unit-requires')
-    expect(findings([entry('ch-bloodthirster'), regiment('ch-bloodletters-juggernaut'), entry('ch-bloodletter-champion')])).not.toContain('unit-requires')
+    expect(findings([entry('ch-lord'), entry('ch-bloodletter-champion')])).toContain('champion-no-regiment')
+    expect(findings([entry('ch-bloodthirster'), regiment('ch-bloodletters'), entry('ch-bloodletter-champion')])).not.toContain('champion-no-regiment')
+    expect(findings([entry('ch-bloodthirster'), regiment('ch-bloodletters-juggernaut'), entry('ch-bloodletter-champion')])).not.toContain('champion-no-regiment')
   })
 
   it('a Daemonic Battle Standard Bearer needs a unit of his daemon type', () => {
-    expect(findings([entry('ch-keeper-of-secrets'), entry('ch-daemon-bsb-slaanesh')])).toContain('unit-requires')
-    expect(findings([entry('ch-keeper-of-secrets'), regiment('ch-mounted-daemonettes'), entry('ch-daemon-bsb-slaanesh')])).not.toContain('unit-requires')
+    expect(findings([entry('ch-keeper-of-secrets'), entry('ch-daemon-bsb-slaanesh')])).toContain('champion-no-regiment')
+    expect(findings([entry('ch-keeper-of-secrets'), regiment('ch-mounted-daemonettes'), entry('ch-daemon-bsb-slaanesh')])).not.toContain('champion-no-regiment')
   })
 
   // p.113: "una unidad de Desangradores podría incluir a un Desangrador Portaestandarte de
@@ -337,11 +337,11 @@ describe('Reino del Caos pp.113-117: daemonic Paladins and unit casting', () => 
     const god = entry('ch-bloodthirster')
     const one = regiment('ch-bloodletters', 'a')
     const two = regiment('ch-bloodletters', 'b')
-    expect(findings([god, one, entry('ch-bloodletter-champion')])).not.toContain('unit-ratio-max')
-    expect(findings([god, one, entry('ch-daemon-bsb')])).not.toContain('unit-ratio-max')
-    expect(findings([god, one, entry('ch-bloodletter-champion'), entry('ch-daemon-bsb')])).toContain('unit-ratio-max')
-    expect(findings([god, one, two, entry('ch-bloodletter-champion'), entry('ch-daemon-bsb')])).not.toContain('unit-ratio-max')
-    expect(findings([god, one, two, entry('ch-bloodletter-champion', { id: '1' }), entry('ch-bloodletter-champion', { id: '2' }), entry('ch-daemon-bsb')])).toContain('unit-ratio-max')
+    expect(findings([god, one, entry('ch-bloodletter-champion')])).not.toContain('champion-shares-regiment')
+    expect(findings([god, one, entry('ch-daemon-bsb')])).not.toContain('champion-shares-regiment')
+    expect(findings([god, one, entry('ch-bloodletter-champion'), entry('ch-daemon-bsb')])).toContain('champion-shares-regiment')
+    expect(findings([god, one, two, entry('ch-bloodletter-champion'), entry('ch-daemon-bsb')])).not.toContain('champion-shares-regiment')
+    expect(findings([god, one, two, entry('ch-bloodletter-champion', { id: '1' }), entry('ch-bloodletter-champion', { id: '2' }), entry('ch-daemon-bsb')])).toContain('champion-shares-regiment')
   })
 
   // p.115: "Una unidad de Portadores de Plaga o Jinetes de Plaga tiene un nivel de magia".
@@ -733,10 +733,10 @@ describe('rule gaps closed after the full review', () => {
     const all = getArmy('chaos-dwarfs')!.units.filter((u) => u.role === 'regiment').map((u) => u.id)
     for (const r of all) {
       const one = found('chaos-dwarfs', [entry(id), entry(r, { size: 10 })])
-      expect(one.includes('unit-requires'), `${id} with ${r}`).toBe(!regiments.includes(r))
+      expect(one.includes('champion-no-regiment'), `${id} with ${r}`).toBe(!regiments.includes(r))
       if (!regiments.includes(r)) continue
-      expect(one).not.toContain('unit-ratio-max')
-      expect(found('chaos-dwarfs', [entry(id), entry(id), entry(r, { size: 10 })])).toContain('unit-ratio-max')
+      expect(one).not.toContain('champion-shares-regiment')
+      expect(found('chaos-dwarfs', [entry(id), entry(id), entry(r, { size: 10 })])).toContain('champion-shares-regiment')
     }
   })
 

@@ -105,6 +105,8 @@ const units: UnitProfile[] = [
     statLine: { M: 4, WS: 5, BS: 4, S: 4, T: 3, W: 1, I: 4, A: 2, Ld: 7 },
     isCharacter: true,
     characterRank: 'champion',
+    // p.24: "Any regiments of Huscarls, Thralls or Bondsmen may be led by a Champion".
+    leads: ['no-huscarls', 'no-thralls', 'no-bondsmen'],
     specialRules: [
       'Any regiment of Huscarls, Thralls or Bondsmen may be led by a Champion',
       'Always armed and equipped as the rank and file of his regiment',
@@ -137,6 +139,7 @@ const units: UnitProfile[] = [
     statLine: { M: 3, WS: 5, BS: 4, S: 4, T: 4, W: 1, I: 3, A: 2, Ld: 9 },
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['no-norse-dwarfs'],
     specialRules: [
       'May lead a regiment of Norse Dwarfs; armed as the rank and file',
       'Dwarfs — hate all Orcs and Goblins, Elf Grudge, Dwarf movement/pursuit rules',
@@ -169,6 +172,7 @@ const units: UnitProfile[] = [
     statLine: { M: 5, WS: 5, BS: 4, S: 4, T: 3, W: 1, I: 6, A: 2, Ld: 7 },
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['no-valkyries'],
     specialRules: [
       'May lead a regiment of Valkyries; armed as the rank and file',
       'Counter-charge; ignores terrain penalties; Shield Parry (always saves on a 6)',
@@ -898,22 +902,10 @@ export const NORSE: Army = {
         labelEs: 'Los Héroes Enanos Nórdicos requieren una unidad de Enanos Nórdicos',
       },
       {
-        unitId: 'no-dwarf-champion',
-        requiresAnyOf: ['no-norse-dwarfs'],
-        labelEn: 'A Norse Dwarf Champion leads a regiment of Norse Dwarfs',
-        labelEs: 'Un Campeón Enano Nórdico lidera un regimiento de Enanos Nórdicos',
-      },
-      {
         unitId: 'no-valkyrie-hero',
         requiresAnyOf: ['no-valkyries'],
         labelEn: 'Valkyrie Heroes require a unit of Valkyries',
         labelEs: 'Las Heroínas Valquirias requieren una unidad de Valquirias',
-      },
-      {
-        unitId: 'no-valkyrie-champion',
-        requiresAnyOf: ['no-valkyries'],
-        labelEn: 'A Valkyrie Champion leads a regiment of Valkyries',
-        labelEs: 'Una Campeona Valquiria lidera un regimiento de Valquirias',
       },
       {
         unitId: 'no-dwarf-war-mammoth',
