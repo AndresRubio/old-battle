@@ -38,8 +38,10 @@ function isEntry(x: unknown): x is RosterEntry {
 
 export interface LoadResult {
   rosters: Roster[]
-  /** Something stored could not be read; `keepCopy` puts its raw text aside. */
+  /** Something stored could not be read. */
   damaged: boolean
+  /** The damaged original is safe in a copy, so saving may overwrite it. */
+  copied: boolean
 }
 
 /**
@@ -66,26 +68,32 @@ function readRoster(x: unknown): Roster | undefined {
 /**
  * Copy the raw text aside, never over an earlier copy: BACKUP_KEY, then
  * BACKUP_KEY.2 and so on. The same text is kept once however often it loads.
+ * Returns false when there is no room for it.
  */
-function keepCopy(raw: string) {
+function keepCopy(raw: string): boolean {
   try {
     for (let n = 1; ; n++) {
       const key = n === 1 ? BACKUP_KEY : `${BACKUP_KEY}.${n}`
       const kept = localStorage.getItem(key)
-      if (kept === raw) return
-      if (kept === null) return localStorage.setItem(key, raw)
+      if (kept === raw) return true
+      if (kept === null) {
+        localStorage.setItem(key, raw)
+        return true
+      }
     }
-  } catch {
-    // No room for the copy: the original stays in place until the next edit.
+  } catch (err) {
+    console.error('Failed to copy the damaged army lists aside', err)
+    return false
   }
 }
 
 /**
  * Load all saved rosters, never throwing. The next save overwrites the stored
- * text, so when part of it is unreadable the original is copied aside first.
+ * text, so when part of it is unreadable the original is copied aside first;
+ * `copied` false means that failed and the caller must not save over it.
  */
 export function loadRosters(): LoadResult {
-  const none: LoadResult = { rosters: [], damaged: false }
+  const none: LoadResult = { rosters: [], damaged: false, copied: false }
   if (!hasStorage()) return none
   let raw: string | null
   try {
@@ -104,8 +112,7 @@ export function loadRosters(): LoadResult {
   const stored = Array.isArray(parsed) ? parsed : []
   const read = stored.map(readRoster)
   const damaged = !Array.isArray(parsed) || read.some((r, i) => r !== stored[i])
-  if (damaged) keepCopy(raw)
-  return { rosters: read.filter((r) => r !== undefined), damaged }
+  return { rosters: read.filter((r) => r !== undefined), damaged, copied: damaged && keepCopy(raw) }
 }
 
 /**

@@ -142,6 +142,7 @@ const LAMMASU_MOUNT: MountOption = {
 }
 const GIANT_WOLF_MOUNT: MountOption = {
   id: 'mount-giant-wolf', name: 'Giant Wolf', nameEs: 'Lobo Gigante',
+  // Profile p.57.
   points: 4, statLine: { M: 9, WS: 4, BS: 0, S: 3, T: 3, W: 1, I: 3, A: 1, Ld: 3 },
 }
 
@@ -149,24 +150,65 @@ const GIANT_WOLF_MOUNT: MountOption = {
 const CD_MONSTER_MOUNTS: MountOption[] = [LAMMASU_MOUNT, GREAT_TAURUS_MOUNT]
 
 // Champions, printed p.57: "Cualquier unidad puede incluir a un Paladín (o Jefe Goblinoide) armado
-// y equipado de la misma forma que el resto de la unidad", with one magic item each.
-const champion = (id: string, name: string, nameEs: string, points: number, statLine: StatLine, rules: string[] = []): UnitProfile => ({
-  id, name, nameEs, statLine,
-  role: 'character',
-  pointsPerModel: points,
-  isCharacter: true,
-  characterRank: 'champion',
-  // p.56: the General is "un Comandante Militar Enano del Caos o un Gran Brujo".
-  canBeGeneral: false,
-  specialRules: ['Leads a regiment; armed and equipped as the rest of the unit', 'One magic item', ...rules],
+// y equipado de la misma forma que el resto de la unidad. Consulta la Lista de Equipo para los
+// detalles acerca del valor en puntos", with one magic item each. So each buys, at the p.55
+// prices, the kit of the units he may lead. The blunderbuss has no price in that list.
+interface Champion {
+  unit: UnitProfile
+  /** The regiments he may lead: he needs one of them, and each takes one of him. */
+  leads: string[]
+}
+const champion = (
+  leads: string[],
+  unit: Pick<UnitProfile, 'id' | 'name' | 'nameEs' | 'pointsPerModel' | 'statLine' | 'options' | 'mounts'>,
+  rules: string[] = [],
+): Champion => ({
+  leads,
+  unit: {
+    ...unit,
+    role: 'character',
+    isCharacter: true,
+    characterRank: 'champion',
+    // p.56: the General is "un Comandante Militar Enano del Caos o un Gran Brujo".
+    canBeGeneral: false,
+    specialRules: ['Leads a regiment; armed and equipped as the rest of the unit', 'One magic item', ...rules],
+  },
 })
-const CHAMPIONS: UnitProfile[] = [
-  champion('cd-champion', 'Chaos Dwarf Champion', 'Paladín Enano del Caos', 48, chaosDwarf({ WS: 5, BS: 4, S: 4, I: 3, A: 2 }), CD_BESTIARY_RULES),
-  champion('cd-bull-centaur-champion', 'Bull Centaur Champion', 'Paladín Centauro Enano del Caos', 106, bullCentaur({ WS: 5, BS: 4, S: 5, I: 4, A: 3 })),
-  champion('cd-hobgoblin-champion', 'Hobgoblin Boss', 'Jefe Hobgoblin', 27, hobgoblin({ WS: 4, BS: 4, S: 4, I: 3, A: 2 }), ['Animosity']),
-  champion('cd-orc-champion', 'Orc Boss', 'Jefe Orco', 33, hobgoblin({ WS: 4, BS: 4, S: 4, T: 4, I: 3, A: 2, Ld: 7 })),
-  champion('cd-black-orc-champion', 'Black Orc Boss', 'Jefe Orco Negro', 42, hobgoblin({ WS: 5, BS: 4, S: 5, T: 4, I: 3, A: 2, Ld: 8 })),
-  champion('cd-goblin-champion', 'Goblin Boss', 'Jefe Goblin', 15, hobgoblin({ WS: 3, BS: 4, S: 4, I: 3, A: 2, Ld: 5 })),
+const HOBGOBLIN_REGIMENTS = ['cd-hobgoblins', 'cd-sneaky-gitz', 'cd-hobgoblin-archers', 'cd-wolf-riders']
+const CHAMPIONS: Champion[] = [
+  champion(['cd-warriors', 'cd-blunderbusses'], {
+    id: 'cd-champion', name: 'Chaos Dwarf Champion', nameEs: 'Paladín Enano del Caos', pointsPerModel: 48,
+    statLine: chaosDwarf({ WS: 5, BS: 4, S: 4, I: 3, A: 2 }),
+    options: [CD_SHIELD, CD_HEAVY_ARMOUR, CD_TWO_HANDED],
+  }, CD_BESTIARY_RULES),
+  champion(['cd-bull-centaurs'], {
+    id: 'cd-bull-centaur-champion', name: 'Bull Centaur Champion', nameEs: 'Paladín Centauro Enano del Caos', pointsPerModel: 106,
+    statLine: bullCentaur({ WS: 5, BS: 4, S: 5, I: 4, A: 3 }),
+    options: [CD_SHIELD, CD_LIGHT_ARMOUR, CD_TWO_HANDED],
+  }),
+  champion(HOBGOBLIN_REGIMENTS, {
+    id: 'cd-hobgoblin-champion', name: 'Hobgoblin Boss', nameEs: 'Jefe Hobgoblin', pointsPerModel: 27,
+    statLine: hobgoblin({ WS: 4, BS: 4, S: 4, I: 3, A: 2 }),
+    options: [CD_SHIELD, CD_LIGHT_ARMOUR, CD_EXTRA_HAND_WEAPON, CD_BOW, CD_SHORT_BOW],
+    // With the Wolf Riders, at the +4 p.57 prints for the Hobgoblin Heroes' wolves.
+    mounts: [GIANT_WOLF_MOUNT],
+  }, ['Animosity']),
+  champion(['cd-orcs'], {
+    id: 'cd-orc-champion', name: 'Orc Boss', nameEs: 'Jefe Orco', pointsPerModel: 33,
+    statLine: hobgoblin({ WS: 4, BS: 4, S: 4, T: 4, I: 3, A: 2, Ld: 7 }),
+    options: [CD_SHIELD, CD_LIGHT_ARMOUR, CD_EXTRA_HAND_WEAPON, CD_TWO_HANDED, CD_HALBERD, CD_SPEAR, CD_BOW],
+  }),
+  // Bestiary, "Líderes Orcos Negros": they may lead ordinary Orcs or Goblins, never Hobgoblins.
+  champion(['cd-black-orcs', 'cd-orcs', 'cd-goblins'], {
+    id: 'cd-black-orc-champion', name: 'Black Orc Boss', nameEs: 'Jefe Orco Negro', pointsPerModel: 42,
+    statLine: hobgoblin({ WS: 5, BS: 4, S: 5, T: 4, I: 3, A: 2, Ld: 8 }),
+    options: [CD_SHIELD, CD_LIGHT_ARMOUR, CD_EXTRA_HAND_WEAPON, CD_TWO_HANDED, CD_HALBERD, CD_SPEAR, CD_BOW, CD_SHORT_BOW],
+  }),
+  champion(['cd-goblins'], {
+    id: 'cd-goblin-champion', name: 'Goblin Boss', nameEs: 'Jefe Goblin', pointsPerModel: 15,
+    statLine: hobgoblin({ WS: 3, BS: 4, S: 4, I: 3, A: 2, Ld: 5 }),
+    options: [CD_SHIELD, CD_LIGHT_ARMOUR, CD_TWO_HANDED, CD_HALBERD, CD_SPEAR, CD_SHORT_BOW],
+  }),
 ]
 
 const units: UnitProfile[] = [
@@ -272,7 +314,7 @@ const units: UnitProfile[] = [
     specialRules: ['Up to 2 magic items', 'Animosity'],
   },
 
-  ...CHAMPIONS,
+  ...CHAMPIONS.map((c) => c.unit),
 
   // ===== Special characters (0-1 each) =====
   {
@@ -581,6 +623,7 @@ const units: UnitProfile[] = [
     nameEs: 'Mantícora',
     role: 'monster',
     pointsPerModel: 200,
+    // Profile p.62.
     statLine: { M: 6, WS: 6, BS: 0, S: 7, T: 7, W: 5, I: 4, A: 4, Ld: 8 },
     specialRules: ['Flying', 'Large target'],
   },
@@ -590,6 +633,7 @@ const units: UnitProfile[] = [
     nameEs: 'Quimera',
     role: 'monster',
     pointsPerModel: 250,
+    // Profile p.62.
     statLine: { M: 6, WS: 4, BS: 0, S: 7, T: 6, W: 6, I: 4, A: 6, Ld: 8 },
     specialRules: ['Flying', 'Large target'],
   },
@@ -617,6 +661,7 @@ const units: UnitProfile[] = [
     nameEs: 'Serpiente Alada',
     role: 'monster',
     pointsPerModel: 180,
+    // Profile p.62.
     statLine: { M: 6, WS: 5, BS: 0, S: 5, T: 6, W: 4, I: 4, A: 3, Ld: 5 },
     specialRules: ['Flying', 'Large target'],
   },
@@ -662,6 +707,7 @@ const units: UnitProfile[] = [
     nameEs: 'Gran Dragón',
     role: 'monster',
     pointsPerModel: 600,
+    // Profile p.62.
     statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 7, A: 8, Ld: 8 },
     specialRules: ['Flying', 'Terror', 'Large target'],
   },
@@ -671,6 +717,7 @@ const units: UnitProfile[] = [
     nameEs: 'Dragón Emperador',
     role: 'monster',
     pointsPerModel: 750,
+    // Profile p.62.
     statLine: { M: 6, WS: 8, BS: 0, S: 8, T: 8, W: 9, I: 6, A: 9, Ld: 9 },
     specialRules: ['Flying', 'Terror', 'Large target'],
   },
@@ -684,10 +731,16 @@ export const CHAOS_DWARFS: Army = {
   units,
   magicItems: COMMON_MAGIC_ITEMS,
   selectionRules: {
+    ratioCaps: CHAMPIONS.map(({ unit, leads }) => ({
+      unitId: unit.id, perUnit: { ids: leads }, labelEn: unit.name, labelEs: unit.nameEs ?? unit.name,
+    })),
     dependencies: [
+      ...CHAMPIONS.map(({ unit, leads }) => ({
+        unitId: unit.id, requiresAnyOf: leads, labelEn: unit.name, labelEs: unit.nameEs ?? unit.name,
+      })),
       // p.57: "Los Grandes Jefes Hobgoblins sólo pueden incluirse si en el ejército hay al menos un regimiento de Hobgoblins".
       {
-        unitId: 'cd-hobgoblin-hero', requiresAnyOf: ['cd-hobgoblins', 'cd-sneaky-gitz', 'cd-hobgoblin-archers', 'cd-wolf-riders'],
+        unitId: 'cd-hobgoblin-hero', requiresAnyOf: HOBGOBLIN_REGIMENTS,
         labelEn: 'Hobgoblin Hero', labelEs: 'Gran Jefe Hobgoblin', requiresLabelEn: 'a Hobgoblin regiment', requiresLabelEs: 'un regimiento de Hobgoblins',
       },
     ],

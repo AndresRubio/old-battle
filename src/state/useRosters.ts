@@ -7,12 +7,18 @@ export function useRosters() {
   const [loaded] = useState(loadRosters)
   const [rosters, setRosters] = useState<Roster[]>(loaded.rosters)
   const [saveFailed, setSaveFailed] = useState(false)
+  // With no copy of a damaged original, saving would destroy it: wait for the user's word.
+  const [savingHeld, setSavingHeld] = useState(loaded.damaged && !loaded.copied)
 
   useEffect(() => {
+    if (savingHeld) return
     // Loading damaged lists must not overwrite the original by itself: only an edit does.
-    if (loaded.damaged && rosters === loaded.rosters) return
+    if (loaded.copied && rosters === loaded.rosters) return
     setSaveFailed(!saveRosters(rosters))
-  }, [rosters, loaded])
+  }, [rosters, loaded, savingHeld])
+
+  /** Save from now on, giving up the damaged part of the original. */
+  const discardDamaged = useCallback(() => setSavingHeld(false), [])
 
   const save = useCallback((roster: Roster) => {
     setRosters((prev) => upsertRoster(prev, roster))
@@ -30,5 +36,5 @@ export function useRosters() {
 
   const get = useCallback((id: string) => rosters.find((r) => r.id === id), [rosters])
 
-  return { rosters, save, update, remove, get, saveFailed, damaged: loaded.damaged }
+  return { rosters, save, update, remove, get, saveFailed, damaged: loaded.damaged, savingHeld, discardDamaged }
 }

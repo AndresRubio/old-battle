@@ -176,6 +176,7 @@ const units: UnitProfile[] = [
     nameEs: 'Conde Vampiro',
     role: 'character',
     pointsPerModel: 185,
+    // Profile p.62.
     statLine: { M: 6, WS: 7, BS: 5, S: 7, T: 6, W: 3, I: 8, A: 3, Ld: 9 },
     isCharacter: true,
     characterRank: 'wizard2',
@@ -211,6 +212,7 @@ const units: UnitProfile[] = [
     nameEs: 'Vampiro Neonato',
     role: 'character',
     pointsPerModel: 70,
+    // Profile p.62.
     statLine: { M: 6, WS: 6, BS: 4, S: 6, T: 5, W: 2, I: 7, A: 2, Ld: 8 },
     isCharacter: true,
     characterRank: 'champion',
@@ -341,6 +343,7 @@ const units: UnitProfile[] = [
     nameEs: 'Vampiro Portaestandarte de Batalla',
     role: 'character',
     pointsPerModel: 100,
+    // Profile p.63.
     statLine: { M: 6, WS: 6, BS: 4, S: 6, T: 5, W: 2, I: 7, A: 2, Ld: 8 },
     isCharacter: true,
     characterRank: 'champion',
@@ -589,6 +592,7 @@ const units: UnitProfile[] = [
     nameEs: 'Melkhior, Anciano del Clan Necrarca',
     role: 'character',
     pointsPerModel: 660,
+    // Profile p.74.
     statLine: { M: 6, WS: 6, BS: 4, S: 6, T: 6, W: 4, I: 7, A: 4, Ld: 10 },
     isCharacter: true,
     characterRank: 'wizard4',
@@ -672,6 +676,7 @@ const units: UnitProfile[] = [
     nameEs: 'Walach la Estrella Negra',
     role: 'character',
     pointsPerModel: 550,
+    // Profile p.79.
     statLine: { M: 6, WS: 9, BS: 6, S: 7, T: 6, W: 4, I: 9, A: 5, Ld: 10 },
     isCharacter: true,
     characterRank: 'wizard3',

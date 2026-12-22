@@ -96,6 +96,7 @@ const UNICORN_MOUNT: MountOption = {
 }
 const PEGASUS_MOUNT: MountOption = {
   id: 'mount-pegasus', name: 'Pegasus', nameEs: 'Pegaso',
+  // Profile p.69.
   points: 50, statLine: { M: 8, WS: 3, BS: 0, S: 4, T: 4, W: 3, I: 4, A: 2, Ld: 5 },
   specialRules: ['Flying'],
 }
@@ -121,11 +122,13 @@ const DRAGON_MOUNT: MountOption = {
 }
 const GREAT_DRAGON_MOUNT: MountOption = {
   id: 'mount-great-dragon', name: 'Great Dragon', nameEs: 'Gran Dragón',
+  // Profile p.69.
   points: 600, statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 7, A: 8, Ld: 8 },
   specialRules: ['Flying', 'Terror', 'Large target', 'Breath weapon'],
 }
 const EMPEROR_DRAGON_MOUNT: MountOption = {
   id: 'mount-emperor-dragon', name: 'Emperor Dragon', nameEs: 'Dragón Emperador',
+  // Profile p.69.
   points: 750, statLine: { M: 6, WS: 8, BS: 0, S: 8, T: 8, W: 9, I: 6, A: 9, Ld: 9 },
   specialRules: ['Flying', 'Terror', 'Large target', 'Breath weapon'],
 }
@@ -687,6 +690,7 @@ const units: UnitProfile[] = [
     nameEs: 'Unicornio',
     role: 'monster',
     pointsPerModel: 90,
+    // Profile p.69.
     statLine: { M: 9, WS: 5, BS: 0, S: 4, T: 4, W: 3, I: 4, A: 2, Ld: 9 },
     specialRules: ['Magic resistance'],
   },
@@ -696,6 +700,7 @@ const units: UnitProfile[] = [
     nameEs: 'Pegaso',
     role: 'monster',
     pointsPerModel: 50,
+    // Profile p.69.
     statLine: { M: 8, WS: 3, BS: 0, S: 4, T: 4, W: 3, I: 4, A: 2, Ld: 5 },
     specialRules: ['Flying'],
   },
@@ -723,6 +728,7 @@ const units: UnitProfile[] = [
     nameEs: 'Gran Dragón',
     role: 'monster',
     pointsPerModel: 600,
+    // Profile p.69.
     statLine: { M: 6, WS: 7, BS: 0, S: 7, T: 7, W: 8, I: 7, A: 8, Ld: 8 },
     specialRules: ['Flying', 'Terror', 'Large target', 'Breath weapon'],
   },
@@ -732,6 +738,7 @@ const units: UnitProfile[] = [
     nameEs: 'Dragón Emperador',
     role: 'monster',
     pointsPerModel: 750,
+    // Profile p.69.
     statLine: { M: 6, WS: 8, BS: 0, S: 8, T: 8, W: 9, I: 6, A: 9, Ld: 9 },
     specialRules: ['Flying', 'Terror', 'Large target', 'Breath weapon'],
   },

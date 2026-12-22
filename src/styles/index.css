@@ -1301,17 +1301,17 @@ h1, h2, h3 {
 /* ---- Print ---- */
 @media print {
   body { background: #fff; color: #000; }
-  /* With the export open its text goes on paper; otherwise the units as shown. */
-  .app-header, .app-footer, .editor-top, .editor-aside, .add-unit-btn, .status-bar,
-  .editor-layout:has(.export-print) .editor-grid, .undo-toast,
-  .modal-head, .modal .button-row, .export-text {
-    display: none !important;
-  }
   .app-main { padding: 0; }
   .editor-grid { display: block; }
   .modal-backdrop { position: static; display: block; background: none; padding: 0; }
   .modal { border: none; box-shadow: none; max-width: none; padding: 0; background: none; }
   .export-print { display: block; }
+  /* With the export open its text goes on paper; otherwise the units as shown. */
+  .app-header, .app-footer, .editor-top, .editor-aside, .add-unit-btn, .status-bar, .entry-actions,
+  .editor-layout:has(.export-print) .editor-grid, .undo-toast,
+  .modal-head, .modal .button-row, .export-text {
+    display: none !important;
+  }
 }
 
 /* ---- Points and verdict at the foot of narrow screens ---- */
