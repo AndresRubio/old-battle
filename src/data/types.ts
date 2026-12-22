@@ -428,7 +428,8 @@ export interface UnitProfile {
   leads?: string[]
   /**
    * With `leads`: any number may lead the same regiment. Slayer Paladins only,
-   * "una excepción a la regla normal" (Enanos p.84).
+   * "una excepción a la regla normal" (Enanos p.84). Enough of them are a unit by
+   * themselves (p.79).
    */
   sharesRegiment?: true
   /** When true, the regiment may NOT take a command group (e.g. Harpies). */

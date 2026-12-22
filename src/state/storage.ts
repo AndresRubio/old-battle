@@ -97,9 +97,11 @@ function keepCopy(raw: string): boolean {
  */
 export function loadRosters(): LoadResult {
   const none: LoadResult = { rosters: [], damaged: false, copied: false, unreadable: false }
-  if (!hasStorage()) return none
   let raw: string | null
   try {
+    // A browser that blocks storage throws here, on `localStorage` itself, so this
+    // stays inside the try: `hasStorage` would take the refusal for "no lists".
+    if (typeof localStorage === 'undefined') return none
     raw = localStorage.getItem(STORAGE_KEY)
   } catch (err) {
     console.error('Failed to read the saved army lists', err)

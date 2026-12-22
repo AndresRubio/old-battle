@@ -74,12 +74,28 @@ function contests(choices: Choices): Contest[] {
   return found
 }
 
+/**
+ * The units an army has only as champions: Slayer Paladins may make up a whole
+ * unit, of the minimum size like any other (Enanos p.79). While the army also has
+ * that unit bought as such, they join it.
+ */
+export function unitsOfChampionsOnly(roster: Roster, army: Army): string[] {
+  const units = roster.entries.flatMap((e) => findUnit(army, e.unitId) ?? [])
+  const shared = new Set(units.flatMap((u) => (u.sharesRegiment ? u.leads! : [])))
+  return [...shared].filter((id) => {
+    const members = units.filter((u) => u.sharesRegiment && u.leads!.includes(id)).length
+    return !units.some((u) => u.id === id) && members >= (findUnit(army, id)?.minSize ?? 1)
+  })
+}
+
 export function championFindings(roster: Roster, army: Army): Finding[] {
   const units = roster.entries.map((e) => findUnit(army, e.unitId))
   const choices: Choices = new Map()
   const withoutRegiment = new Set<UnitProfile>()
+  const ownUnits = unitsOfChampionsOnly(roster, army)
   units.forEach((unit, champion) => {
     if (!unit?.leads) return
+    if (unit.sharesRegiment && unit.leads.some((id) => ownUnits.includes(id))) return
     const regiments = units.flatMap((u, i) => (u && unit.leads!.includes(u.id) ? [i] : []))
     if (regiments.length === 0) withoutRegiment.add(unit)
     else if (!unit.sharesRegiment) choices.set(champion, regiments)

@@ -2033,8 +2033,8 @@ The Reglamento allows a regiment "un único personaje Paladín". Until now most 
 |---|---|---|
 | Bretonnia | 61 | "A regiment always has a Champion of the same type": Commoner, Knightly (Knights of the Realm and Knights Errant), Questing and Grail. Bertrand leads the Bowmen of Bergerac (p.71, transcript) |
 | Dark Elves | 50 | "Cualquier regimiento de Elfos Oscuros puede incluir un Paladín Elfo Oscuro, y cualquier regimiento de Elfas Brujas puede incluir un Paladín Elfa Bruja". Harpies have none (transcript) |
-| Dwarfs | 84 | Any regiment but the Slayers, who have their own Paladins, "cualquier cantidad" in one unit |
-| Empire | 58 | "Cualquier regimiento". Outriders and Flagellants have none (FAQ v2.20 §28.7) |
+| Dwarfs | 84 | Any regiment but the Slayers, who have their own Paladins, "cualquier cantidad" in one unit. Five or more Slayer Paladins may be a unit by themselves (p.79: "compuesta mayoritaria o totalmente por Paladines"), and the app then counts it as a Slayer regiment for the p.87 limit, which is its own reading |
+| Empire | 58 | "Cualquier regimiento". Outriders and Flagellants have none (FAQ v2.20 §28.7). Taken to include the Ogres, Halflings and Dwarfs: FAQ §28.1 bars characters of those races and does not mention a human Paladin leading them |
 | Halflings | 10 (PDF 8) | "Any regiment may include a single Champion"; Cooks a Chef, Housewives a Matron. The Crazed Cooks hide inside the Cooks' unit, so they are not counted |
 | High Elves | 74 (transcript) | "Cualquier regimiento", Tiranoc Chariots included |
 | Lizardmen | 70 (transcript) | A champion of the unit's own race; Skinks also crew Terradons, Salamanders and Stegadons |
@@ -2042,8 +2042,10 @@ The Reglamento allows a regiment "un único personaje Paladín". Until now most 
 | Orcs & Goblins | 80 | "Un Jefe es siempre de la misma raza que la de la Peña a la que pertenece" |
 | Skaven | 62 | "Cualquier regimiento": read as the five p.68 counts as Skaven regiments, without Assassins, Censer Bearers, Giant Rats or Globadiers |
 | Undead | 80 | Skeletons, Zombies, Ghouls, Skeletal Cavalry and Chariots, for the Wraith too: his line named only the first three |
-| Vampire Counts | 63 | Wraith and Wight Lord: Wight Cavalry, Zombies, Skeletons, Grave Guard. Skeleton Paladin: Skeletons |
+| Vampire Counts | 63 | Wraith and Wight Lord: Wight Cavalry, Zombies, Skeletons, Grave Guard. Skeleton Paladin: Skeletons ("Cualquier unidad de Esqueletos"; our transcript wrongly has "No Muerta") |
 | Wood Elves | 65 | "Un Paladín del mismo tipo que el resto de la unidad": Wardancers have their own, and an Elf does not lead Dryads |
+
+The other three armies: Chaos (Beastman, Bestigor and daemonic champions) and the Chaos Dwarfs have their own entries in this file. The Chaos Champion is no regiment's officer: Reino del Caos p.100 lists him among the "Señores de la Guerra", each with a warband of "una o más unidades" worth at least his own points. The app does not check the warbands. Dogs of War have no such champion: each Captain is part of his own regiment's entry. The full lists are recorded in `src/rules/__snapshots__/champion-leads.txt`.
 
 Not checked by the app: that a champion carries his unit's equipment, and the special characters who fill a unit's champion place (Korhil, Odo, Roland and others).
 

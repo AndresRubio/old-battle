@@ -125,6 +125,14 @@ describe('loadRosters', () => {
     expect(loadRosters()).toEqual({ rosters: [], damaged: false, copied: false, unreadable: true })
   })
 
+  it('says so too when the browser refuses access to localStorage itself', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(globalThis, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('denied', 'SecurityError')
+    })
+    expect(loadRosters()).toEqual({ rosters: [], damaged: false, copied: false, unreadable: true })
+  })
+
   it('reports nothing and writes no copy when all is well', () => {
     const store = stubStorage({ [KEY]: JSON.stringify([roster('a', { entries: [entry('e1')] })]) })
     expect(loadRosters().damaged).toBe(false)

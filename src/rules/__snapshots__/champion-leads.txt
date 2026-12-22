@@ -1,0 +1,50 @@
+bretonnia	br-commoner-champion	br-mounted-squires, br-squires, br-men-at-arms, br-bowmen
+bretonnia	br-knightly-champion	br-knights-of-the-realm, br-knights-errant
+bretonnia	br-questing-champion	br-questing-knights
+bretonnia	br-grail-champion	br-grail-knights
+chaos	ch-beast-champion	ch-gors, ch-ungors, ch-beast-hounds, ch-khazrak-hounds
+chaos	ch-bestigor-champion	ch-bestigors
+chaos	ch-daemon-bsb	ch-bloodletters, ch-bloodletters-juggernaut
+chaos	ch-daemon-bsb-nurgle	ch-plaguebearers, ch-plague-riders
+chaos	ch-daemon-bsb-tzeentch	ch-pink-horrors
+chaos	ch-daemon-bsb-slaanesh	ch-daemonettes, ch-mounted-daemonettes
+chaos	ch-bloodletter-champion	ch-bloodletters, ch-bloodletters-juggernaut
+chaos	ch-plaguebearer-champion	ch-plaguebearers, ch-plague-riders
+chaos	ch-pink-horror-champion	ch-pink-horrors
+chaos	ch-daemonette-champion	ch-daemonettes, ch-mounted-daemonettes
+chaos-dwarfs	cd-champion	cd-warriors, cd-blunderbusses
+chaos-dwarfs	cd-bull-centaur-champion	cd-bull-centaurs
+chaos-dwarfs	cd-hobgoblin-champion	cd-hobgoblins, cd-sneaky-gitz, cd-hobgoblin-archers, cd-wolf-riders
+chaos-dwarfs	cd-orc-champion	cd-orcs
+chaos-dwarfs	cd-black-orc-champion	cd-black-orcs, cd-orcs, cd-goblins
+chaos-dwarfs	cd-goblin-champion	cd-goblins
+dark-elves	de-master	de-warriors, de-spearmen, de-crossbowmen, de-corsairs, de-city-guard, de-scouts, de-cold-one-knights, de-dark-riders, de-executioners, de-black-guard
+dark-elves	de-hag	de-witch-elves
+dwarfs	dw-paladin	dw-warriors, dw-longbeards, dw-hammerers, dw-ironbreakers, dw-quarrellers, dw-thunderers, dw-miners
+dwarfs	dw-giant-slayer (shares)	dw-slayers
+dwarfs	dw-dragon-slayer (shares)	dw-slayers
+dwarfs	dw-demon-slayer (shares)	dw-slayers
+empire	emp-paladin	emp-white-wolf-knights, emp-panther-knights, emp-blazing-sun-knights, emp-reiksgard-knights, emp-pistoliers, emp-halberdiers, emp-reiksgard-foot, emp-spearmen, emp-greatswords, emp-swordsmen, emp-handgunners, emp-archers, emp-crossbowmen, emp-kislev-winged-lancers, emp-kislev-horse-archers, emp-dwarfs, emp-halflings, emp-ogres
+halflings	hf-champion	hf-militia, hf-gatherers, hf-poachers, hf-archers, hf-lords-of-the-harvest, hf-pantry-guards, hf-housewives, hf-war-sheep-riders, hf-battle-ram-riders, hf-goat-riders, hf-swan-riders, hf-eagle-riders
+halflings	hf-chef-champion	hf-pantry-guards
+halflings	hf-housewife-matron	hf-housewives
+high-elves	he-paladin	he-maidens, he-dragon-princes, he-silver-helms, he-ellyrian-reavers, he-white-lions, he-phoenix-guard, he-sword-masters, he-sea-guard, he-spearmen, he-shadow-warriors, he-archers, he-tiranoc-chariot
+lizardmen	lz-saurus-champion	lz-temple-guard, lz-saurus-warriors, lz-cold-one-riders
+lizardmen	lz-skink-champion	lz-skink-warriors, lz-terradons, lz-stegadon, lz-salamander
+norse	no-champion	no-huscarls, no-thralls, no-bondsmen
+norse	no-dwarf-champion	no-norse-dwarfs
+norse	no-valkyrie-champion	no-valkyries
+orcs-and-goblins	og-boss-black-orc	og-black-orcs
+orcs-and-goblins	og-boss-orc	og-orc-boyz, og-arrer-boyz, og-big-uns, og-orc-boar-boyz
+orcs-and-goblins	og-boss-savage-orc	og-savage-orcs, og-savage-boar-boyz
+orcs-and-goblins	og-boss-goblin	og-goblins, og-goblin-wolf-riders
+orcs-and-goblins	og-boss-forest-goblin	og-forest-goblins, og-forest-goblin-spider-riders
+orcs-and-goblins	og-boss-night-goblin	og-night-goblins, og-night-goblin-nets-clubs, og-squig-hunters
+skaven	sk-paladin	sk-stormvermin, sk-clanrats, sk-sewer-runners, sk-slaves, sk-plague-monks
+undead	ud-wraith-paladin	ud-skeleton-warriors, ud-zombies, ud-ghouls, ud-skeletal-cavalry, ud-undead-chariot
+undead	ud-undead-knight-paladin	ud-skeleton-warriors, ud-zombies, ud-ghouls, ud-skeletal-cavalry, ud-undead-chariot
+vampire-counts	vc-wraith	vc-wight-cavalry, vc-zombies, vc-skeletons, vc-grave-guard
+vampire-counts	vc-wight-lord	vc-wight-cavalry, vc-zombies, vc-skeletons, vc-grave-guard
+vampire-counts	vc-skeleton-paladin	vc-skeletons
+wood-elves	we-paladin	we-archers, we-glade-guard, we-wild-rider-knights, we-warhawk-riders, we-scouts, we-waywatchers, we-war-chariot
+wood-elves	we-paladin-wardancer	we-wardancers
