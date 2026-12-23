@@ -34,6 +34,8 @@ automatically on your own device.
 - **Points breakdown** bars for characters / regiments / war machines + monsters.
 - **Save/load** rosters locally (browser `localStorage`) — no account, no backend.
 - **Duplicate a list** from the home screen, to try a variant or another points limit.
+- **Back up your lists**: save them all to a file and load it on any device. Loading only adds lists;
+  it never changes or removes yours. The Android app can load a file but not save one yet.
 - **Export / print** a clean plaintext army list (copy to clipboard or print).
 - Polished, responsive parchment-and-gold theme; works on desktop and mobile.
 - **Android build** via Capacitor — the offline web app is packaged into a native APK/AAB.

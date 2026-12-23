@@ -79,6 +79,8 @@ export default function App() {
             onOpen={(id) => open({ name: 'editor', rosterId: id })}
             onDuplicate={store.duplicate}
             onDelete={store.remove}
+            onAdd={store.add}
+            canAdd={!store.unreadable && !store.savingHeld}
           />
         )}
         {view.name === 'new' && (

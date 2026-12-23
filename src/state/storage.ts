@@ -69,6 +69,12 @@ function readRoster(x: unknown): Roster | undefined {
   return r.entries.every(isEntry) ? roster : { ...roster, entries: r.entries.filter(isEntry) }
 }
 
+/** Every readable list of a stored array; `damaged` when something in it was left out. */
+export function readRosters(stored: unknown[]): { rosters: Roster[]; damaged: boolean } {
+  const read = stored.map(readRoster)
+  return { rosters: read.filter((r) => r !== undefined), damaged: read.some((r, i) => r !== stored[i]) }
+}
+
 /**
  * Copy the raw text aside, never over an earlier copy: BACKUP_KEY, then
  * BACKUP_KEY.2 and so on. The same text is kept once however often it loads.
@@ -117,10 +123,8 @@ export function loadRosters(): LoadResult {
   } catch {
     parsed = undefined
   }
-  const stored = Array.isArray(parsed) ? parsed : []
-  const read = stored.map(readRoster)
-  const damaged = !Array.isArray(parsed) || read.some((r, i) => r !== stored[i])
-  return { rosters: read.filter((r) => r !== undefined), damaged, copied: damaged && keepCopy(raw), unreadable: false }
+  const { rosters, damaged } = Array.isArray(parsed) ? readRosters(parsed) : { rosters: [], damaged: true }
+  return { rosters, damaged, copied: damaged && keepCopy(raw), unreadable: false }
 }
 
 /**

@@ -198,6 +198,40 @@ const STRINGS = {
   deleteList: { en: 'Delete list', es: 'Eliminar lista' },
   delete: { en: 'Delete', es: 'Eliminar' },
   confirmDelete: { en: 'Delete', es: '¿Eliminar' }, // used as `${confirmDelete} "name"?`
+  // Backup file
+  saveToFile: { en: 'Save all to a file', es: 'Guardar todo en un archivo' },
+  loadFromFile: { en: 'Load from a file', es: 'Cargar desde un archivo' },
+  fromFile: { en: '(from file)', es: '(del archivo)' }, // used as `name ${fromFile}`
+  savedOn: { en: 'Saved on', es: 'Guardado el' }, // used as `${savedOn} date`
+  restoreNew: { en: 'New', es: 'Nuevas' },
+  restoreSame: { en: 'Already here, skipped', es: 'Ya las tienes, se omiten' },
+  restoreCopy: { en: 'Different from yours, added as a copy', es: 'Distintas de las tuyas, se añaden como copia' },
+  restoreAdd: { en: 'Add', es: 'Añadir' }, // used as `${restoreAdd} 3 ${restoreLists}`
+  restoreList: { en: 'list', es: 'lista' },
+  restoreLists: { en: 'lists', es: 'listas' },
+  restoreNothing: { en: 'You already have every list in this file.', es: 'Ya tienes todas las listas de este archivo.' },
+  restoreDamaged: {
+    en: 'Part of this file is damaged and could not be read. What could be read is shown here; some units may be missing.',
+    es: 'Parte de este archivo está dañada y no se pudo leer. Aquí se muestra lo que sí se pudo leer; puede faltar alguna unidad.',
+  },
+  notBackup: { en: 'This file is not an Old Battle backup.', es: 'Este archivo no es una copia de seguridad de Old Battle.' },
+  newerBackup: {
+    en: 'This file comes from a newer version of Old Battle. Update the app to load it.',
+    es: 'Este archivo viene de una versión más reciente de Old Battle. Actualiza la aplicación para cargarlo.',
+  },
+  emptyBackup: { en: 'There are no lists in this file.', es: 'No hay listas en este archivo.' },
+  damagedBackup: {
+    en: 'The lists in this file are damaged and could not be read.',
+    es: 'Las listas de este archivo están dañadas y no se pudieron leer.',
+  },
+  bigBackup: {
+    en: 'This file is too big to load. The limit is 5 MB.',
+    es: 'Este archivo es demasiado grande para cargarlo. El límite es de 5 MB.',
+  },
+  unopenedBackup: {
+    en: 'The file could not be opened. Try choosing it again.',
+    es: 'No se pudo abrir el archivo. Prueba a elegirlo otra vez.',
+  },
   // Support / donate
   supportTitle: { en: 'Support this project', es: 'Apoya este proyecto' },
   supportBlurb: {

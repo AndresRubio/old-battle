@@ -213,6 +213,10 @@ h1, h2, h3 {
 .btn:active {
   transform: translateY(1px);
 }
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .btn-primary {
   background: var(--blood);
   border-color: var(--gold);
@@ -342,6 +346,34 @@ h1, h2, h3 {
   border-left: 1px solid var(--border);
   border-radius: 0;
 }
+
+/* Saving all lists to a file and loading them back. */
+.file-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.empty-state .file-row { justify-content: center; }
+.restore-groups {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.restore-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.restore-group li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--divider);
+}
+.restore-name { overflow-wrap: anywhere; }
 
 /* ---- Forms / New list ---- */
 .new-list,
