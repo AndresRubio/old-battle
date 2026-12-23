@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Roster, RosterEntry } from '../data/types'
-import { deleteRoster, loadRosters, saveRosters, updateRoster, upsertRoster } from './storage'
+import { deleteRoster, duplicateRoster, loadRosters, saveRosters, updateRoster, upsertRoster } from './storage'
 
 const KEY = 'whfb5e.rosters.v1'
 
@@ -202,6 +202,29 @@ describe('upsertRoster / updateRoster / deleteRoster', () => {
     const list = [roster('a'), roster('b')]
     expect(deleteRoster(list, 'a').map((r) => r.id)).toEqual(['b'])
     expect(deleteRoster(list, 'missing')).toEqual(list)
+  })
+})
+
+describe('duplicateRoster', () => {
+  it('puts the copy right after the original, under its own id and name', () => {
+    const next = duplicateRoster([roster('a'), roster('b')], 'a', 'Copy of List a', 'a2')
+    expect(next.map((r) => [r.id, r.name])).toEqual([
+      ['a', 'List a'],
+      ['a2', 'Copy of List a'],
+      ['b', 'List b'],
+    ])
+  })
+
+  it('copies the army, the limit and every unit, the General and the led regiment included', () => {
+    const entries = [entry('e1', { unitId: 'emp-general', isGeneral: true, leadsEntryId: 'e2' }), entry('e2', { size: 20 })]
+    const original = roster('a', { armyId: 'dwarfs', pointsLimit: 2000, entries })
+    const [, copy] = duplicateRoster([original], 'a', 'Copy', 'a2')
+    expect(copy).toEqual({ ...original, id: 'a2', name: 'Copy' })
+  })
+
+  it('changes nothing for an unknown id', () => {
+    const list = [roster('a')]
+    expect(duplicateRoster(list, 'missing', 'Copy', 'x')).toEqual(list)
   })
 })
 

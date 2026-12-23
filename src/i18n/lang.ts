@@ -193,6 +193,8 @@ const STRINGS = {
   musterFirst: { en: 'Muster your first army', es: 'Recluta tu primer ejército' },
   unit: { en: 'unit', es: 'unidad' },
   units: { en: 'units', es: 'unidades' },
+  duplicateList: { en: 'Duplicate list', es: 'Duplicar lista' },
+  copyOf: { en: 'Copy of', es: 'Copia de' }, // used as `${copyOf} name`
   deleteList: { en: 'Delete list', es: 'Eliminar lista' },
   delete: { en: 'Delete', es: 'Eliminar' },
   confirmDelete: { en: 'Delete', es: '¿Eliminar' }, // used as `${confirmDelete} "name"?`

@@ -10,10 +10,11 @@ interface Props {
   rosters: Roster[]
   onNew: () => void
   onOpen: (id: string) => void
+  onDuplicate: (id: string, copyName: string) => void
   onDelete: (id: string) => void
 }
 
-export function Home({ rosters, onNew, onOpen, onDelete }: Props) {
+export function Home({ rosters, onNew, onOpen, onDuplicate, onDelete }: Props) {
   const [lang] = useLang()
   return (
     <div className="home">
@@ -48,6 +49,13 @@ export function Home({ rosters, onNew, onOpen, onDelete }: Props) {
                     {army ? armyName(army, lang) : r.armyId} · {total}/{r.pointsLimit} {t('pts', lang)} ·{' '}
                     {r.entries.length} {t(r.entries.length === 1 ? 'unit' : 'units', lang)}
                   </span>
+                </button>
+                <button
+                  className="btn btn-ghost"
+                  title={t('duplicateList', lang)}
+                  onClick={() => onDuplicate(r.id, `${t('copyOf', lang)} ${r.name}`)}
+                >
+                  {t('duplicate', lang)}
                 </button>
                 <button
                   className="btn btn-ghost btn-danger"

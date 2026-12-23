@@ -1213,6 +1213,11 @@ h1, h2, h3 {
   .home-head { flex-direction: column; align-items: stretch; }
   .home-head .btn-primary { width: 100%; }
   .roster-card-name { font-size: 1rem; }
+  /* The card's buttons go in a row under the name, which gets the full width. */
+  .roster-card { flex-wrap: wrap; }
+  .roster-card-main { flex-basis: 100%; }
+  .roster-card .btn { flex: 1; border-top: 1px solid var(--border); }
+  .roster-card-main + .btn { border-left: none; }
 
   /* Editor header wraps cleanly */
   .editor-top { gap: 0.5rem 0.6rem; }

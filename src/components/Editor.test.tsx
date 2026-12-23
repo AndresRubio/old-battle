@@ -24,6 +24,7 @@ function makeStore(roster: Roster): ReturnType<typeof useRosters> {
     rosters: [roster],
     save: () => {},
     update: () => {},
+    duplicate: () => {},
     remove: () => {},
     get: () => roster,
     saveFailed: false,

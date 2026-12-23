@@ -77,6 +77,7 @@ export default function App() {
             rosters={store.rosters}
             onNew={() => open({ name: 'new' })}
             onOpen={(id) => open({ name: 'editor', rosterId: id })}
+            onDuplicate={store.duplicate}
             onDelete={store.remove}
           />
         )}

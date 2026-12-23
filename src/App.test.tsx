@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import App from './App'
 import { setLang } from './i18n/lang'
 import { addEntry, createRoster, setGeneral } from './state/rosterOps'
-import { saveRosters } from './state/storage'
+import { loadRosters, saveRosters } from './state/storage'
 import { getArmy } from './data/armies'
 
 const empire = getArmy('empire')!
@@ -63,6 +63,32 @@ describe('App navigation', () => {
     act(() => root.unmount())
     mount()
     expect(names()).toHaveLength(2)
+  })
+})
+
+describe('Home', () => {
+  const lists = () => Array.from(container.querySelectorAll('.roster-card-name')).map((e) => e.textContent)
+
+  it('duplicates a list, below the original, and saves it', () => {
+    mount()
+    click(button('Duplicate'))
+    expect(lists()).toEqual(['My list', 'Copy of My list'])
+    expect(loadRosters().rosters.map((r) => r.name)).toEqual(['My list', 'Copy of My list'])
+  })
+
+  it('names the copy in Spanish when the app is in Spanish', () => {
+    setLang('es')
+    mount()
+    click(button('Duplicar'))
+    expect(lists()).toEqual(['My list', 'Copia de My list'])
+  })
+
+  it('leaves the original alone when the copy is edited', () => {
+    mount()
+    click(button('Duplicate'))
+    click(button('Copy of My list'))
+    click(container.querySelector('[aria-label="Remove"]')!)
+    expect(loadRosters().rosters.map((r) => r.entries.length)).toEqual([2, 1])
   })
 })
 
