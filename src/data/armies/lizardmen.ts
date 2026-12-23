@@ -222,15 +222,15 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     // p.70: "A champion always belongs to the same race as the rest of the unit".
-    leads: ['lz-temple-guard', 'lz-saurus-warriors', 'lz-cold-one-riders'],
+    // The Cold One Riders are Skinks (p.76), so a Skink Champion leads those.
+    leads: ['lz-temple-guard', 'lz-saurus-warriors'],
+    takesRegimentKit: true,
     canBeGeneral: false,
-    mounts: [COLD_ONE_MOUNT],
     specialRules: [
       'Leads a Saurus regiment',
       'Scaly skin save (5+)',
       'Cold-blooded — roll 3D6 for Leadership tests, discard highest',
       'One attack is a bite attack (at basic Saurus Strength, no weapon bonus)',
-      'May ride a Cold One (+10 pts)',
     ],
   },
   {
@@ -244,9 +244,13 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     // p.70: Terradons, Salamanders and Stegadons "can include champions as individual crew members or riders".
-    leads: ['lz-skink-warriors', 'lz-terradons', 'lz-stegadon', 'lz-salamander'],
+    leads: ['lz-skink-warriors', 'lz-cold-one-riders', 'lz-terradons', 'lz-stegadon', 'lz-salamander'],
+    takesRegimentKit: true,
+    mounts: [
+      { ...COLD_ONE_MOUNT, withRegiments: { ids: ['lz-cold-one-riders'] } },
+      { ...TERRADON_MOUNT, withRegiments: { ids: ['lz-terradons'] } },
+    ],
     canBeGeneral: false,
-    mounts: SKINK_MOUNTS,
     specialRules: [
       'Leads a Skink regiment',
       'Scaly skin save (6+)',
@@ -262,6 +266,7 @@ const units: UnitProfile[] = [
   // SAURUS TEMPLE GUARDS (p.75) — 0-1 per Slann Mage-Priest in the army.
   {
     id: 'lz-temple-guard',
+    championKit: ['halberd'],
     name: 'Saurus Temple Guards',
     nameEs: 'Guardianes del Templo Saurus',
     role: 'regiment',
@@ -283,6 +288,7 @@ const units: UnitProfile[] = [
   // SAURUS WARRIORS (p.75) — any number of regiments.
   {
     id: 'lz-saurus-warriors',
+    championKit: ['shield'],
     name: 'Saurus Warriors',
     nameEs: 'Guerreros Saurus',
     role: 'regiment',
@@ -302,6 +308,7 @@ const units: UnitProfile[] = [
   // SKINK WARRIORS (p.76) — any number of regiments; units may include Kroxigor.
   {
     id: 'lz-skink-warriors',
+    championKit: [],
     name: 'Skink Warriors',
     nameEs: 'Guerreros Skink',
     role: 'regiment',
@@ -323,6 +330,7 @@ const units: UnitProfile[] = [
   // COLD ONE RIDERS (p.76) — any number of regiments.
   {
     id: 'lz-cold-one-riders',
+    championKit: ['spear', 'shield'],
     name: 'Cold One Riders',
     nameEs: 'Jinetes de Saurio Frío',
     role: 'regiment',
@@ -366,6 +374,7 @@ const units: UnitProfile[] = [
   // TERRADONS (p.77) — 0-1 unit per Slann Mage-Priest; army always entitled to at least one unit.
   {
     id: 'lz-terradons',
+    championKit: ['short-bow'],
     name: 'Terradons',
     nameEs: 'Terradones',
     role: 'regiment',
@@ -391,6 +400,7 @@ const units: UnitProfile[] = [
   // STEGADON & 4 SKINKS (p.77) — as many as eligible regiments (see specialRules).
   {
     id: 'lz-stegadon',
+    championKit: ['spear', 'short-bow', 'javelin', 'poison', 'shield'],
     name: 'Stegadon & 4 Skinks',
     nameEs: 'Estegadón y 4 Skinks',
     // p.77 lists it with the regiments: the Monsters List and its 25% start on p.78. A lone one is
@@ -425,6 +435,7 @@ const units: UnitProfile[] = [
   // SALAMANDER HUNTING PACK (p.78) — as many as eligible regiments (see specialRules).
   {
     id: 'lz-salamander',
+    championKit: ['spear'],
     name: 'Salamander Hunting Pack',
     nameEs: 'Manada de Salamandras',
     // p.78 prints it above the Monsters List, so it is paid for as a regiment.
@@ -781,8 +792,9 @@ export const LIZARDMEN: Army = {
       { unitId: 'lz-temple-guard', perUnit: { ids: SLANN }, labelEn: 'Temple Guard', labelEs: 'Guardianes del Templo Saurus' },
       { unitId: 'lz-terradons', perUnit: { ids: SLANN }, floor: 1, labelEn: 'Terradons', labelEs: 'Terradones' },
       { unitId: 'lz-stegadon', perUnit: { ids: CORE_REGIMENTS }, countModels: true, labelEn: 'Stegadons', labelEs: 'Estegadones' },
-      // p.78 says "units of Saurus or Skinks"; Temple Guards and Cold One Riders are Saurus too.
-      { unitId: 'lz-salamander', perUnit: { ids: CORE_REGIMENTS }, countModels: true, labelEn: 'Salamanders', labelEs: 'Salamandras' },
+      // p.78 says only "units of Saurus or Skinks", where p.77 names the Temple Guard and the Cold One
+      // Riders apart for the Stegadon: they do not count here (owner ruling, 2026-12-22).
+      { unitId: 'lz-salamander', perUnit: { ids: ['lz-saurus-warriors', 'lz-skink-warriors'] }, countModels: true, labelEn: 'Salamanders', labelEs: 'Salamandras' },
     ],
   },
 }

@@ -337,15 +337,14 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: PALADIN_REGIMENTS,
+    takesRegimentKit: true,
+    mounts: [
+      { ...ELVEN_STEED_MOUNT, withRegiments: { ids: ['he-dragon-princes', 'he-silver-helms', 'he-ellyrian-reavers'] } },
+      { ...TIRANOC_CHARIOT_MOUNT, withRegiments: { ids: ['he-tiranoc-chariot'] } },
+    ],
     // Printed p.74 = PDF 76, Reglas Especiales: "Si forma parte de un regimiento
     // de Carruajes de Guerra de Tiranoc, el Paladín también monta en un carruaje
     // […] sustituirá a un tripulante y el coste del carruaje se sumará al suyo."
-    // The chariot is his ONLY buyable mount (a cavalry Paladin's steed is the
-    // regiment's, already paid for in the regiment's points). The app cannot
-    // enforce "only as part of a chariot regiment" — offering the option and
-    // stating the condition in the rule line beats silently dropping a legal
-    // choice or silently blessing an illegal one.
-    mounts: [TIRANOC_CHARIOT_MOUNT],
     specialRules: [
       'Always strikes first',
       'Equipped identically to the regiment; cavalry Paladins ride the same mount',
@@ -449,6 +448,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'he-maidens',
+    championKit: ['spear', 'light-armour', 'longbow'],
     name: 'Handmaidens of the Everqueen',
     nameEs: 'Doncellas de la Reina Eterna',
     role: 'regiment',
@@ -496,6 +496,7 @@ const units: UnitProfile[] = [
     statLine: elf({ WS: 7, BS: 6, S: 5, T: 4, W: 2, I: 8, A: 3, Ld: 9 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['he-white-lions'],
     max: 1,
     options: [itemsOnTop(75, 'p.91', 198, 'Chayal axe 65, Pelt of Charandis 10 (75 pts)', 'Hacha Chayal 65, Piel de Charandis 10 (75 pts)')],
     specialRules: [
@@ -516,6 +517,7 @@ const units: UnitProfile[] = [
     statLine: elf({ WS: 5, BS: 5, S: 4, T: 3, W: 1, I: 7, A: 2, Ld: 9 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['he-phoenix-guard'],
     max: 1,
     specialRules: [
       'Special character (Paladin of a Phoenix Guard regiment)',
@@ -594,6 +596,7 @@ const units: UnitProfile[] = [
   // ===== Regiments (25%+) =====
   {
     id: 'he-dragon-princes',
+    championKit: ['heavy-armour', 'shield', 'lance', 'barding'],
     name: 'Dragon Princes of Caledor',
     nameEs: 'Príncipes Dragoneros de Caledor',
     role: 'regiment',
@@ -618,6 +621,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'he-silver-helms',
+    championKit: ['light-armour', 'lance'],
     name: 'Silver Helms',
     nameEs: 'Yelmos Plateados',
     role: 'regiment',
@@ -634,6 +638,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'he-ellyrian-reavers',
+    championKit: ['light-armour'],
     name: 'Ellyrian Reavers (Shadow Knights)',
     nameEs: 'Caballeros Segadores',
     role: 'regiment',
@@ -659,6 +664,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'he-white-lions',
+    championKit: ['heavy-armour', 'great-weapon'],
     name: 'White Lions of Chrace',
     nameEs: 'Leones Blancos de Cracia',
     role: 'regiment',
@@ -683,6 +689,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'he-phoenix-guard',
+    championKit: ['halberd', 'light-armour'],
     name: 'Phoenix Guard',
     nameEs: 'Guardia del Fénix',
     role: 'regiment',
@@ -701,6 +708,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'he-sword-masters',
+    championKit: ['heavy-armour', 'great-weapon'],
     name: 'Sword Masters of Hoeth',
     nameEs: 'Maestros de la Espada de Hoeth',
     role: 'regiment',
@@ -720,6 +728,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'he-sea-guard',
+    championKit: ['light-armour', 'shield', 'spear', 'bow'],
     name: 'Lothern Sea Guard',
     nameEs: 'Guardia del Mar de Lothern',
     role: 'regiment',
@@ -736,6 +745,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'he-spearmen',
+    championKit: ['light-armour', 'shield', 'spear'],
     name: 'High Elf Spearmen (Lancers)',
     nameEs: 'Lanceros Elfos',
     role: 'regiment',
@@ -752,6 +762,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'he-shadow-warriors',
+    championKit: ['bow', 'shield'],
     name: 'Shadow Warriors',
     nameEs: 'Guerreros Sombríos',
     role: 'regiment',
@@ -781,6 +792,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'he-archers',
+    championKit: ['bow'],
     name: 'High Elf Archers',
     nameEs: 'Arqueros Altos Elfos',
     role: 'regiment',
@@ -822,6 +834,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'he-tiranoc-chariot',
+    championKit: [],
     name: 'Tiranoc Chariot',
     nameEs: 'Auriga de Tiranoc',
     role: 'chariot',
@@ -974,7 +987,6 @@ export const HIGH_ELVES: Army = {
     dependencies: [
       { unitId: 'he-alith-anar', requiresAnyOf: ['he-shadow-warriors'], labelEn: 'Alith Anar, the Shadow King', labelEs: 'Alith Anar, el Rey Sombrío' },
       { unitId: 'he-belannaer', requiresAnyOf: ['he-sword-masters'], labelEn: 'Belannaer, Loremaster of Hoeth', labelEs: 'Belannaer, Señor del Saber de Hoeth' },
-      { unitId: 'he-korhil', requiresAnyOf: ['he-white-lions'], labelEn: 'Korhil, Captain of the White Lions', labelEs: 'Korhil, Capitán Cazador de los Leones Blancos' },
     ],
   },
 }

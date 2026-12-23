@@ -4,6 +4,7 @@ import { hasUnitSize } from '../data/unitSize'
 import { clampOptionCount, defaultMount, findMagicItem, findUnit, isFixedMagicItem } from '../rules/points'
 import { isMagicItemAllowed } from '../rules/magicItems'
 import { entrySection } from '../rules/entryView'
+import { ledRegiment, mountFitsRegiment, regimentMount } from '../rules/championKit'
 
 let counter = 0
 /**
@@ -85,9 +86,12 @@ export function duplicateEntry(roster: Roster, entryId: string, id?: string): Ro
     optionIds: [...src.optionIds],
     magicItemIds: [...src.magicItemIds],
     ...(src.companionMagicItemIds ? { companionMagicItemIds: [...src.companionMagicItemIds] } : {}),
+    ...(src.leftOutIds ? { leftOutIds: [...src.leftOutIds] } : {}),
     ...(src.optionCounts ? { optionCounts: { ...src.optionCounts } } : {}),
     isGeneral: false,
     isBSB: false,
+    // Each regiment has one champion, so the copy needs another.
+    leadsEntryId: undefined,
   }
   const entries = [...roster.entries]
   entries.splice(idx + 1, 0, copy)
@@ -191,14 +195,29 @@ export function selectMagicStandard(roster: Roster, entryId: string, itemId: str
 }
 
 /**
+ * Leave out, or take back, a fixed magic item or rune group of a character whose
+ * page lets the player choose (`fixedItemsOptional`, Enanos p.81). Any other
+ * character's fixed items are locked: the roster comes back unchanged.
+ */
+export function toggleFixed(roster: Roster, entryId: string, id: string, army: Army): Roster {
+  const entry = roster.entries.find((e) => e.id === entryId)
+  const unit = entry ? findUnit(army, entry.unitId) : undefined
+  if (!entry || !unit?.fixedItemsOptional) return roster
+  const { leftOutIds = [], ...rest } = entry
+  const next = leftOutIds.includes(id) ? leftOutIds.filter((x) => x !== id) : [...leftOutIds, id]
+  const updated: RosterEntry = next.length > 0 ? { ...rest, leftOutIds: next } : rest
+  return { ...roster, entries: roster.entries.map((e) => (e.id === entryId ? updated : e)) }
+}
+
+/**
  * Toggle a magic item on a character entry. An item the unit's own page fixes
- * (OLD-63) is locked: the roster comes back unchanged. An item the page forbids
+ * (OLD-63) goes through `toggleFixed`. An item the page forbids
  * (OLD-69) is never added, though a saved roster that holds one can drop it.
  */
 export function toggleMagicItem(roster: Roster, entryId: string, itemId: string, army: Army): Roster {
   const entry = roster.entries.find((e) => e.id === entryId)
   const unit = entry ? findUnit(army, entry.unitId) : undefined
-  if (unit && isFixedMagicItem(unit, itemId)) return roster
+  if (unit && isFixedMagicItem(unit, itemId)) return toggleFixed(roster, entryId, itemId, army)
   if (entry && unit && !entry.magicItemIds.includes(itemId) && !isMagicItemAllowed(unit, itemId)) return roster
   return {
     ...roster,
@@ -261,6 +280,22 @@ export function selectMount(roster: Roster, entryId: string, army: Army, mountId
   })
 }
 
+/**
+ * Put a champion at the head of a regiment, or of none with `null`. He gets on the
+ * mount his regiment rides, and off one that only goes with another regiment.
+ */
+export function selectRegiment(roster: Roster, entryId: string, army: Army, regimentEntryId: string | null): Roster {
+  const entry = roster.entries.find((e) => e.id === entryId)
+  const unit = entry && findUnit(army, entry.unitId)
+  if (!entry || !unit?.leads) return roster
+  const leads = { ...entry, leadsEntryId: regimentEntryId ?? undefined }
+  const regiment = ledRegiment(leads, unit, roster.entries, army)?.unit
+  const current = unit.mounts?.find((m) => m.id === entry.mountId)
+  const kept = current && mountFitsRegiment(current, regiment) ? current : undefined
+  const mount = regimentMount(unit, regiment) ?? kept
+  return selectMount(updateEntry(roster, entryId, leads), entryId, army, mount?.id ?? null)
+}
+
 /** Select the wizard's lore of magic, or clear it with `null`. */
 export function selectLore(roster: Roster, entryId: string, loreId: string | null): Roster {
   return updateEntry(roster, entryId, { loreId: loreId ?? undefined })
@@ -305,9 +340,11 @@ export interface EntryActions {
   toggleOption(optionId: string): void
   setOptionCount(optionId: string, n: number): void
   selectMount(mountId: string | null): void
+  selectRegiment(regimentEntryId: string | null): void
   selectWizardLevel(optionId: string | null): void
   selectLore(loreId: string | null): void
   toggleMagicItem(itemId: string): void
+  toggleFixed(id: string): void
   toggleCompanionMagicItem(itemId: string): void
   selectMagicStandard(itemId: string | null): void
   setGeneral(): void
@@ -333,9 +370,11 @@ export function entryActions(
     toggleOption: (optionId) => commit((prev) => toggleOption(prev, entryId, optionId)),
     setOptionCount: (optionId, n) => commit((prev) => setOptionCount(prev, entryId, army, optionId, n)),
     selectMount: (mountId) => commit((prev) => selectMount(prev, entryId, army, mountId)),
+    selectRegiment: (regimentEntryId) => commit((prev) => selectRegiment(prev, entryId, army, regimentEntryId)),
     selectWizardLevel: (optionId) => commit((prev) => selectWizardLevel(prev, entryId, army, optionId)),
     selectLore: (loreId) => commit((prev) => selectLore(prev, entryId, loreId)),
     toggleMagicItem: (itemId) => commit((prev) => toggleMagicItem(prev, entryId, itemId, army)),
+    toggleFixed: (id) => commit((prev) => toggleFixed(prev, entryId, id, army)),
     toggleCompanionMagicItem: (itemId) => commit((prev) => toggleCompanionMagicItem(prev, entryId, itemId, army)),
     selectMagicStandard: (itemId) => commit((prev) => selectMagicStandard(prev, entryId, itemId)),
     setGeneral: () => commit((prev) => setGeneral(prev, entryId)),

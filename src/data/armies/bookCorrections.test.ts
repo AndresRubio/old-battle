@@ -85,7 +85,7 @@ describe('OLD-73 corrected profiles', () => {
     it('a saved roster keeps the steed price', () => {
       const e: RosterEntry = { id: 'e', unitId: 'ud-vampire', size: 1, optionIds: [], mountId: 'mount-nightmare', magicItemIds: [] }
       const bare: RosterEntry = { ...e, mountId: undefined }
-      expect(entryPoints(e, getArmy('undead')!) - entryPoints(bare, getArmy('undead')!)).toBe(2)
+      expect(entryPoints(e, getArmy('undead')!, []) - entryPoints(bare, getArmy('undead')!, [])).toBe(2)
     })
   })
 
@@ -178,7 +178,7 @@ describe('OLD-77 Chaos prices', () => {
   const entry = (unitId: string, extra: Partial<RosterEntry> = {}): RosterEntry => ({
     id: `e-${unitId}`, unitId, size: 1, optionIds: [], magicItemIds: [], ...extra,
   })
-  const pts = (e: RosterEntry) => entryPoints(e, chaos)
+  const pts = (e: RosterEntry) => entryPoints(e, chaos, [])
   const findings = (entries: RosterEntry[]) => {
     const roster: Roster = { id: 'r', name: 'r', armyId: 'chaos', pointsLimit: 0, entries }
     return validateRoster(roster, chaos, 'en').map((v) => v.rule)
@@ -298,12 +298,12 @@ describe('Reino del Caos pp.113-117: daemonic Paladins and unit casting', () => 
     ['ch-plaguebearer-champion', 70, 'mount-beast-of-nurgle', 145],
     ['ch-daemonette-champion', 75, 'mount-steed-of-slaanesh', 100],
   ])('%s costs %d on foot and %d mounted', (id, foot, mountId, mounted) => {
-    expect(entryPoints(entry(id), chaos)).toBe(foot)
-    expect(entryPoints(entry(id, { mountId }), chaos)).toBe(mounted)
+    expect(entryPoints(entry(id), chaos, [])).toBe(foot)
+    expect(entryPoints(entry(id, { mountId }), chaos, [])).toBe(mounted)
   })
 
   it('the Pink Horror Champion costs 75 and has no mount', () => {
-    expect(entryPoints(entry('ch-pink-horror-champion'), chaos)).toBe(75)
+    expect(entryPoints(entry('ch-pink-horror-champion'), chaos, [])).toBe(75)
     expect(unitOf('chaos', 'ch-pink-horror-champion').mounts).toBeUndefined()
   })
 
@@ -459,7 +459,7 @@ describe('Reino del Caos pp.102 and 107: the Chaos and Beastman Battle Standard 
 // at the price of an ordinary model, where the app charged double.
 describe('command models at the price of an ordinary model', () => {
   const pts = (armyId: string, unitId: string, size: number, optionIds: string[]) =>
-    entryPoints({ id: 'e', unitId, size, optionIds, magicItemIds: [] }, getArmy(armyId)!)
+    entryPoints({ id: 'e', unitId, size, optionIds, magicItemIds: [] }, getArmy(armyId)!, [])
 
   // Bretonnia printed p.58 (English): "Knight units are permitted to include a standard
   // bearer and/or musician at no extra cost. The points value of the model is the same
@@ -509,7 +509,7 @@ describe('Dragon Princes: the Standard of Caledor', () => {
 
   it('may carry a magic standard, at half its card value', () => {
     expect(banner).toBeDefined()
-    expect(entryPoints(entry({ magicStandardId: banner.id }), he)).toBe(6 * 43 + banner.points / 2)
+    expect(entryPoints(entry({ magicStandardId: banner.id }), he, [])).toBe(6 * 43 + banner.points / 2)
     expect(magicStandardPoints(princes, banner)).toBe(banner.points / 2)
   })
 
@@ -528,7 +528,7 @@ describe('Dragon Princes: the Standard of Caledor', () => {
 // value and its printed page.
 describe('review 2026-12-21: corrected prices', () => {
   const total = (armyId: string, unitId: string, size: number, optionIds: string[] = []) =>
-    entryPoints({ id: 'e', unitId, size, optionIds, magicItemIds: [] }, getArmy(armyId)!)
+    entryPoints({ id: 'e', unitId, size, optionIds, magicItemIds: [] }, getArmy(armyId)!, [])
 
   it.each([
     ['empire', 'emp-wizard', 1, ['wizard-l2'], 118, 'Imperio p.58'],
@@ -699,6 +699,34 @@ describe('rule gaps closed after the full review', () => {
     expect(found('lizardmen', [skinks, entry(id, { size: 2 })])).toContain('unit-ratio-max')
   })
 
+  // p.78 (owner ruling, 2026-12-22): Saurus Warriors and Skink Warriors, no other Saurus or Skinks.
+  it.each([['lz-temple-guard', 5], ['lz-cold-one-riders', 5]])('%s do not bring a Salamander', (id, size) => {
+    // Mazdamundi, so that the Temple Guard themselves are allowed.
+    const base = [entry('lz-lord-mazdamundi'), entry(id, { size })]
+    expect(found('lizardmen', [...base, entry('lz-salamander')])).toContain('unit-ratio-max')
+    expect(found('lizardmen', [...base, entry('lz-stegadon')])).not.toContain('unit-ratio-max')
+  })
+
+  it('the War Hawk has one profile, ridden by a character or by the riders (Elfos Silvanos pp.63-81)', () => {
+    const hawk = line(2, 4, 0, 3, 3, 1, 5, 1, 7)
+    expect(unitOf('wood-elves', 'we-general').mounts!.find((m) => m.id === 'mount-war-hawk')!.statLine).toEqual(hawk)
+    expect(unitOf('wood-elves', 'we-warhawk-riders').mount!.statLine).toEqual(hawk)
+  })
+
+  // Orcos y Goblins pp.79-81 and pp.90-92: "tu ejército deberá incluir al menos una Peña de la misma raza".
+  it.each([
+    ['og-warboss-black-orc', 'og-black-orcs', 'og-orc-boyz'],
+    ['og-bsb-forest-goblin', 'og-forest-goblins', 'og-goblins'],
+    ['og-bigboss-savage-orc', 'og-savage-boar-boyz', 'og-orc-boyz'],
+    ['og-shaman-night-goblin', 'og-night-goblins', 'og-goblins'],
+    ['og-gorfang', 'og-orc-boyz', 'og-black-orcs'],
+    ['og-morglum', 'og-black-orcs', 'og-orc-boyz'],
+    ['og-grom', 'og-goblins', 'og-night-goblins'],
+  ])('%s needs a mob of his race: %s, not %s', (character, own, other) => {
+    expect(found('orcs-and-goblins', [entry(character), entry(own, { size: 10 })])).not.toContain('unit-requires')
+    expect(found('orcs-and-goblins', [entry(character), entry(other, { size: 10 })])).toContain('unit-requires')
+  })
+
   it('a Stegadon carries its standard on the howdah, with no bearer', () => {
     const steg = entry('lz-stegadon', { magicStandardId: eligibleMagicStandards(unitOf('lizardmen', 'lz-stegadon'), getArmy('lizardmen')!)[0].id })
     expect(found('lizardmen', [steg]).filter((r) => r.startsWith('magic-standard'))).toEqual([])
@@ -738,19 +766,6 @@ describe('rule gaps closed after the full review', () => {
       expect(one).not.toContain('champion-shares-regiment')
       expect(found('chaos-dwarfs', [entry(id), entry(id), entry(r, { size: 10 })])).toContain('champion-shares-regiment')
     }
-  })
-
-  // p.57 "EQUIPO: ... Consulta la Lista de Equipo para el valor en puntos"; prices p.55.
-  it.each([
-    ['cd-champion', { shield: 1, 'heavy-armour': 3, 'two-hand': 2 }],
-    ['cd-bull-centaur-champion', { shield: 1, 'light-armour': 2, 'two-hand': 2 }],
-    ['cd-hobgoblin-champion', { shield: 1, 'light-armour': 2, 'add-hand-weapon': 1, bows: 2, 'short-bow': 1 }],
-    ['cd-orc-champion', { shield: 1, 'light-armour': 2, 'add-hand-weapon': 1, 'two-hand': 2, halberd: 2, spears: 1, bows: 2 }],
-    ['cd-black-orc-champion', { shield: 1, 'light-armour': 2, 'add-hand-weapon': 1, 'two-hand': 2, halberd: 2, spears: 1, bows: 2, 'short-bow': 1 }],
-    ['cd-goblin-champion', { shield: 1, 'light-armour': 2, 'two-hand': 2, halberd: 2, spears: 1, 'short-bow': 1 }],
-  ])('%s buys the kit of the units he leads from the equipment list', (id, kit) => {
-    const options = unitOf('chaos-dwarfs', id).options ?? []
-    expect(Object.fromEntries(options.map((o) => [o.id, o.pointsPerModel]))).toEqual(kit)
   })
 
   it('a Hobgoblin Hero rides a Giant Wolf and needs a Hobgoblin regiment (Enanos del Caos p.57)', () => {

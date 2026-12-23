@@ -4,6 +4,8 @@ import type { MagicLore, Spell } from '../data/lores'
 import { RULE_PHRASE_ES } from './rulePhrases'
 import { wizardLevelOf } from '../data/unitOptions'
 import { findOptionRule } from '../data/rules'
+import { EQUIPMENT_LIST, type KitItem } from '../data/equipmentList'
+import { kitPoints } from '../rules/championKit'
 
 export type Lang = 'en' | 'es'
 
@@ -267,6 +269,12 @@ const STRINGS = {
   fixedItem: { en: 'fixed', es: 'fijo' },
   includedInCost: { en: 'included', es: 'incluido' },
   fixedEquipment: { en: 'Fixed equipment', es: 'Equipo fijo' },
+  leadsRegiment: { en: 'Leads', es: 'Dirige' },
+  chooseRegiment: { en: 'Choose a regiment', es: 'Elige un regimiento' },
+  noRegimentToLead: { en: 'No regiment in the list this champion can lead.', es: 'No hay en la lista ningún regimiento que pueda dirigir.' },
+  regimentKit: { en: 'Kit of the regiment', es: 'Equipo del regimiento' },
+  // Enanos p.81: a Dwarf special character may leave his items out.
+  ownEquipment: { en: 'Own equipment (may be left out)', es: 'Equipo propio (se puede dejar)' },
   // OLD-69: an item a special character's page does not let him take.
   itemNotForCharacter: { en: 'Not available to this character', es: 'Este personaje no puede llevarlo' },
   bannerBsbOnly: {
@@ -411,6 +419,7 @@ const OPTION_ES: Record<string, string> = {
   'Bretonnian Warhorse': 'Caballo de guerra bretoniano',
   'Barded Elven Steed': 'Corcel élfico con barda',
   'Extra 2 Elven Steeds': '2 corceles élficos adicionales',
+  'Third crewman (light armour)': 'Tercer tripulante (armadura ligera)',
   'Rune of Stone (Paladin)': 'Runa de Piedra (Paladín)',
   'Poisoned arrows / javelins (S4)': 'Flechas / jabalinas envenenadas (F4)',
   'Poisoned arrows / javelin tips (S4)': 'Puntas de flecha / jabalina envenenadas (F4)',
@@ -451,6 +460,14 @@ const OPTION_ES: Record<string, string> = {
 /** Translate an equipment option label. Falls back to the stored name. */
 export const optionText = (name: string, lang: Lang): string =>
   lang === 'es' ? OPTION_ES[name] ?? name : name
+
+/** "Kit of the regiment: Shield, Light armour (+3)", or nothing for a champion with no kit to buy. */
+export const kitLabel = (kit: KitItem[], lang: Lang): string | undefined =>
+  kit.length === 0
+    ? undefined
+    : `${t('regimentKit', lang)}: ${kit
+        .map((item) => (lang === 'es' ? EQUIPMENT_LIST[item].nameEs : EQUIPMENT_LIST[item].name))
+        .join(', ')} (+${kitPoints(kit)})`
 
 /** EN+ES name match for the unit / magic-item pickers, ignoring case and accents. */
 export const matchesQuery = (x: { name: string; nameEs?: string }, q: string): boolean =>

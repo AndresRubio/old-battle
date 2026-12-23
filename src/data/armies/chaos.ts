@@ -282,6 +282,35 @@ const DAEMON_REGIMENTS = {
   Slaanesh: ['ch-daemonettes', 'ch-mounted-daemonettes'],
 }
 
+/** The daemon regiments that ride: "Must ride its god's steed if its unit does" (pp.113-117). */
+const MOUNTED_DAEMONS = ['ch-bloodletters-juggernaut', 'ch-plague-riders', 'ch-mounted-daemonettes']
+const daemonSteeds = (mounts: readonly MountOption[], leads: string[]): MountOption[] =>
+  mounts.map((m) => ({ ...m, withRegiments: { ids: leads.filter((id) => MOUNTED_DAEMONS.includes(id)) } }))
+
+/** Who may form a warlord's host (Reino del Caos pp.100-117). The Grey Infernal (pp.118-120) are allies, in nobody's host. */
+const WARRIOR_HOST = [
+  'ch-warriors', 'ch-knights', 'ch-swords-of-chaos-warriors', 'ch-swords-of-chaos-knights', 'ch-marauders',
+  'ch-marauder-horsemen', 'ch-hounds', 'ch-ogres', 'ch-chariot', 'ch-marauder-chariot',
+]
+const BEAST_HOST = [
+  'ch-gors', 'ch-ungors', 'ch-bestigors', 'ch-minotaurs', 'ch-beast-hounds', 'ch-khazrak-hounds', 'ch-beast-chariot',
+  // A unit's Paladín is part of it.
+  'ch-beast-champion', 'ch-beast-hound-keeper', 'ch-bestigor-champion',
+]
+const DAEMON_HOST = {
+  Khorne: [...DAEMON_REGIMENTS.Khorne, 'ch-khorne-hounds', 'ch-bloodletter-champion', 'ch-daemon-bsb'],
+  Nurgle: [...DAEMON_REGIMENTS.Nurgle, 'ch-nurglings', 'ch-beasts-of-nurgle', 'ch-plaguebearer-champion', 'ch-daemon-bsb-nurgle'],
+  Tzeentch: [...DAEMON_REGIMENTS.Tzeentch, 'ch-flamers', 'ch-pink-horror-champion', 'ch-daemon-bsb-tzeentch'],
+  Slaanesh: [...DAEMON_REGIMENTS.Slaanesh, 'ch-fiends-of-slaanesh', 'ch-daemonette-champion', 'ch-daemon-bsb-slaanesh'],
+}
+const ANY_DAEMONS = Object.values(DAEMON_HOST).flat()
+/** A daemon lord may also take Spawn: "en la hueste de cualquier Señor Demonio" (p.113). For the others they are allies (p.120). */
+const withSpawn = (daemons: string[]) => [...daemons, 'ch-chaos-spawn']
+const DAEMON_LORDS = [
+  'ch-bloodthirster', 'ch-lord-of-change', 'ch-great-unclean-one', 'ch-keeper-of-secrets', 'ch-daemon-prince',
+  'ch-amon-chakai', 'ch-azazel',
+]
+
 const units: UnitProfile[] = [
   // ===================================================================
   // CHARACTERS (0-50%)
@@ -297,6 +326,7 @@ const units: UnitProfile[] = [
     statLine: statline({ WS: 9, BS: 9, S: 5, T: 5, W: 3, I: 9, A: 5, Ld: 10 }),
     isCharacter: true,
     characterRank: 'lord',
+    warband: { units: WARRIOR_HOST },
     canBeGeneral: true,
     options: [
       ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, CAV_LANCE_2,
@@ -315,6 +345,7 @@ const units: UnitProfile[] = [
     statLine: statline({ WS: 8, BS: 8, S: 5, T: 5, W: 2, I: 8, A: 4, Ld: 10 }),
     isCharacter: true,
     characterRank: 'hero',
+    warband: { units: WARRIOR_HOST },
     canBeGeneral: true,
     options: [
       ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, CAV_LANCE_2,
@@ -333,6 +364,7 @@ const units: UnitProfile[] = [
     statLine: statline({ WS: 7, BS: 7, S: 5, T: 4, W: 1, I: 7, A: 3, Ld: 9 }),
     isCharacter: true,
     characterRank: 'champion',
+    warband: { units: WARRIOR_HOST },
     options: [
       ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, CAV_LANCE_2,
       SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3, CHAOS_ARMOUR_10,
@@ -351,6 +383,7 @@ const units: UnitProfile[] = [
     statLine: statline({ WS: 8, BS: 7, S: 5, T: 4, W: 2, I: 7, A: 4, Ld: 9 }),
     isCharacter: true,
     characterRank: 'hero',
+    warband: { units: WARRIOR_HOST },
     canBeBSB: true,
     isBSB: true,
     max: 1,
@@ -376,6 +409,7 @@ const units: UnitProfile[] = [
     statLine: statline({ WS: 6, BS: 6, S: 4, T: 5, W: 1, I: 7, A: 2, Ld: 9 }),
     isCharacter: true,
     characterRank: 'wizard1',
+    warband: { units: WARRIOR_HOST },
     lores: ['tzeentch', 'nurgle', 'slaanesh', 'dark'],
     canBeGeneral: true,
     options: [
@@ -399,6 +433,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 4, WS: 7, BS: 6, S: 4, T: 5, W: 4, I: 6, A: 4, Ld: 9 }),
     isCharacter: true,
     characterRank: 'lord',
+    warband: { units: BEAST_HOST },
     canBeGeneral: true,
     // p.106: "Escudo (+1), Armadura Ligera (+2) o Armadura Pesada (+3)".
     options: [ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
@@ -413,6 +448,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 4, WS: 6, BS: 5, S: 4, T: 5, W: 3, I: 5, A: 3, Ld: 8 }),
     isCharacter: true,
     characterRank: 'hero',
+    warband: { units: BEAST_HOST },
     canBeGeneral: true,
     // p.106: "Escudo (+1), Armadura Ligera (+2) o Armadura Pesada (+3)".
     options: [ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
@@ -427,6 +463,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 4, WS: 4, BS: 3, S: 3, T: 5, W: 2, I: 4, A: 1, Ld: 7 }),
     isCharacter: true,
     characterRank: 'wizard1',
+    warband: { units: BEAST_HOST },
     lores: ['tzeentch', 'nurgle', 'slaanesh', 'dark'],
     options: BEAST_SHAMAN_LEVELS,
     specialRules: ['Wizard', 'Uses the three Chaos spell decks or Dark Magic', 'Beast'],
@@ -441,6 +478,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 4, WS: 6, BS: 4, S: 4, T: 4, W: 2, I: 4, A: 3, Ld: 7 }),
     isCharacter: true,
     characterRank: 'hero',
+    warband: { units: BEAST_HOST },
     canBeBSB: true,
     isBSB: true,
     max: 1,
@@ -453,10 +491,9 @@ const units: UnitProfile[] = [
   },
   // OLD-80: the Paladín Hombre Bestia, officer of the Beastman host (printed pp.108-110, row
   // "10 5 4 4 4 2 4 2 7" read on the p.110 scan). He "puede poseer un objeto mágico", so he is a
-  // champion-rank character, like the Chaos Champion. 60 points with Gors, Ungors or Chaos Hounds;
-  // the options are p.110's hound-keeper kit, of which the Gor and Ungor kits are subsets (p.108:
-  // "armado y equipado exactamente igual que el resto del regimiento"; Ungors "Lanza +1 punto,
-  // Escudo +1 punto"). The selection rules below tie him to a unit he may lead.
+  // champion-rank character, like the Chaos Champion. 60 points with Gors, Ungors or Chaos Hounds.
+  // With Gors and Ungors he is "armado y equipado exactamente igual que el resto del regimiento"
+  // (p.108). With Chaos Hounds he buys his own kit (p.110), so that is an entry of its own.
   {
     id: 'ch-beast-champion',
     name: 'Beastman Champion',
@@ -467,9 +504,22 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     // OLD-80, pp.108-110: each of these units "puede estar al mando de un Paladín Hombre Bestia".
-    leads: ['ch-gors', 'ch-ungors', 'ch-beast-hounds', 'ch-khazrak-hounds'],
+    leads: ['ch-gors', 'ch-ungors'],
+    takesRegimentKit: true,
+    specialRules: ['Beast', 'Leads a unit of Gors or Ungors, equipped like his unit'],
+  },
+  {
+    id: 'ch-beast-hound-keeper',
+    name: 'Beastman Champion with Hounds',
+    nameEs: 'Paladín Hombre Bestia con Mastines',
+    role: 'character',
+    pointsPerModel: 60,
+    statLine: statline({ M: 4, WS: 5, BS: 4, S: 4, T: 4, W: 2, I: 4, A: 2, Ld: 7 }),
+    isCharacter: true,
+    characterRank: 'champion',
+    leads: ['ch-beast-hounds', 'ch-khazrak-hounds'],
     options: [ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
-    specialRules: ['Beast', 'Leads a unit of Gors, Ungors or Beastman-host Chaos Hounds, equipped like his unit'],
+    specialRules: ['Beast', 'Leads a unit of Beastman-host Chaos Hounds'],
   },
   // p.109: the Bestigors' Paladín costs 65 and carries their halberd and heavy armour. Only
   // one Bestigor unit may be fielded, so only one of him.
@@ -483,8 +533,8 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: ['ch-bestigors'],
+    takesRegimentKit: true,
     max: 1,
-    options: [SHIELD_1],
     specialRules: ['Beast', 'Leads the Bestigors', 'Halberd & heavy armour (5+ save)'],
   },
 
@@ -504,6 +554,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 8, WS: 9, BS: 8, S: 6, T: 5, W: 3, I: 8, A: 2, Ld: 10 }),
     isCharacter: true,
     characterRank: 'lord',
+    warband: { units: [...WARRIOR_HOST, ...DAEMON_HOST.Khorne], min: 570 },
     // Paladines del Caos p.29 (OLD-69): two Rewards and no other magic item.
     magicItemSlots: 0,
     allowedMagicItems: [],
@@ -531,6 +582,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 8, WS: 8, BS: 7, S: 5, T: 5, W: 2, I: 10, A: 5, Ld: 10 }),
     isCharacter: true,
     characterRank: 'lord',
+    warband: { units: WARRIOR_HOST, min: 355 },
     canBeGeneral: true,
     max: 1,
     specialRules: [
@@ -556,6 +608,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 12, WS: 9, BS: 9, S: 5, T: 5, W: 4, I: 9, A: 5, Ld: 10 }),
     isCharacter: true,
     characterRank: 'lord',
+    warband: { units: WARRIOR_HOST, min: 630, plusOneOf: [...BEAST_HOST, ...ANY_DAEMONS] },
     canBeGeneral: true,
     mustBeGeneral: true,
     max: 1,
@@ -581,6 +634,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 4, WS: 8, BS: 8, S: 5, T: 5, W: 2, I: 8, A: 4, Ld: 10 }),
     isCharacter: true,
     characterRank: 'lord',
+    warband: { units: WARRIOR_HOST, min: 248 },
     canBeGeneral: false,
     max: 1,
     specialRules: [
@@ -638,6 +692,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 4, WS: 8, BS: 8, S: 5, T: 6, W: 2, I: 8, A: 4, Ld: 10 }),
     isCharacter: true,
     characterRank: 'lord',
+    warband: { units: WARRIOR_HOST, min: 340 },
     canBeGeneral: true,
     max: 1,
     specialRules: [
@@ -663,6 +718,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 4, WS: 6, BS: 6, S: 5, T: 5, W: 4, I: 9, A: 4, Ld: 10 }),
     isCharacter: true,
     characterRank: 'wizard4',
+    warband: { units: WARRIOR_HOST, min: 521 },
     // Paladines del Caos p.33 (OLD-69): Rune Sword, Familiar, Skull of Katam and a Reward,
     // all in the 521; no other magic item.
     magicItemSlots: 0,
@@ -723,6 +779,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 8, WS: 9, BS: 9, S: 7, T: 7, W: 8, I: 9, A: 6, Ld: 10 }),
     isCharacter: true,
     characterRank: 'wizard4',
+    warband: { units: withSpawn(DAEMON_HOST.Tzeentch), min: 855 },
     lores: ['tzeentch', 'dark', 'battle'],
     canBeGeneral: true,
     max: 1,
@@ -747,6 +804,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 6, WS: 7, BS: 7, S: 6, T: 5, W: 5, I: 9, A: 6, Ld: 10 }),
     isCharacter: true,
     characterRank: 'wizard2',
+    warband: { units: withSpawn(DAEMON_HOST.Slaanesh), min: 570 },
     lores: ['slaanesh'],
     canBeGeneral: true,
     max: 1,
@@ -772,6 +830,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 4, WS: 6, BS: 5, S: 5, T: 5, W: 3, I: 5, A: 3, Ld: 8 }),
     isCharacter: true,
     characterRank: 'lord',
+    warband: { units: BEAST_HOST, min: 240 },
     // Paladines del Caos p.43 (OLD-69): one item, the Scourge, and no other.
     magicItemSlots: 0,
     allowedMagicItems: [],
@@ -798,6 +857,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 7, WS: 6, BS: 4, S: 4, T: 5, W: 4, I: 5, A: 4, Ld: 10 }),
     isCharacter: true,
     characterRank: 'wizard3',
+    warband: { units: BEAST_HOST, min: 400 },
     lores: ['tzeentch', 'nurgle', 'slaanesh', 'dark'],
     canBeGeneral: true,
     // Paladines del Caos p.44 (OLD-73): "Si se incluye a Gorthor siempre será el General."
@@ -1013,6 +1073,7 @@ const units: UnitProfile[] = [
   // ----- Beastman host (Reino del Caos pp.108-110) -----
   {
     id: 'ch-gors',
+    championKit: [],
     godStandards: 'any',
     name: 'Gor Beastmen',
     nameEs: 'Gors Hombres Bestia',
@@ -1025,6 +1086,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'ch-ungors',
+    championKit: [],
     name: 'Ungor Beastmen',
     nameEs: 'Ungors Hombres Bestia',
     role: 'regiment',
@@ -1036,6 +1098,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'ch-bestigors',
+    championKit: [],
     godStandards: 'any',
     name: 'Bestigors',
     nameEs: 'Bestigors',
@@ -1182,6 +1245,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 6, WS: 10, BS: 10, S: 8, T: 7, W: 10, I: 8, A: 10, Ld: 10 }),
     isCharacter: true,
     characterRank: 'lord',
+    warband: { units: withSpawn(DAEMON_HOST.Khorne), onlyIfGeneral: DAEMON_LORDS },
     canBeGeneral: true,
     max: 1,
     specialRules: [
@@ -1203,6 +1267,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 8, WS: 9, BS: 10, S: 7, T: 7, W: 7, I: 10, A: 6, Ld: 10 }),
     isCharacter: true,
     characterRank: 'lord',
+    warband: { units: withSpawn(DAEMON_HOST.Tzeentch), onlyIfGeneral: DAEMON_LORDS },
     lores: ['tzeentch'],
     canBeGeneral: true,
     max: 1,
@@ -1227,6 +1292,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 4, WS: 7, BS: 7, S: 7, T: 8, W: 10, I: 4, A: 7, Ld: 10 }),
     isCharacter: true,
     characterRank: 'lord',
+    warband: { units: withSpawn(DAEMON_HOST.Nurgle), onlyIfGeneral: DAEMON_LORDS },
     canBeGeneral: true,
     max: 1,
     specialRules: [
@@ -1247,6 +1313,7 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 6, WS: 9, BS: 10, S: 7, T: 7, W: 8, I: 7, A: 6, Ld: 10 }),
     isCharacter: true,
     characterRank: 'lord',
+    warband: { units: withSpawn(DAEMON_HOST.Slaanesh), onlyIfGeneral: DAEMON_LORDS },
     canBeGeneral: true,
     max: 1,
     specialRules: [
@@ -1266,6 +1333,13 @@ const units: UnitProfile[] = [
     statLine: statline({ M: 6, WS: 7, BS: 7, S: 6, T: 5, W: 4, I: 8, A: 5, Ld: 10 }),
     isCharacter: true,
     characterRank: 'hero',
+    warband: {
+      units: withSpawn(ANY_DAEMONS),
+      unitsByMark: {
+        'mark-khorne': withSpawn(DAEMON_HOST.Khorne), 'mark-nurgle': withSpawn(DAEMON_HOST.Nurgle),
+        'mark-slaanesh': withSpawn(DAEMON_HOST.Slaanesh), 'mark-tzeentch': withSpawn(DAEMON_HOST.Tzeentch),
+      },
+    },
     canBeGeneral: true,
     options: [MARK_KHORNE, MARK_NURGLE, MARK_SLAANESH, MARK_TZEENTCH],
     specialRules: [
@@ -1329,7 +1403,7 @@ const units: UnitProfile[] = [
     magicItemSlots: 0,
     allowedMagicItems: [],
     max: 1,
-    ...(b.mounts.length ? { mounts: [...b.mounts] } : {}),
+    ...(b.mounts.length ? { mounts: daemonSteeds(b.mounts, DAEMON_REGIMENTS[b.god]) } : {}),
     specialRules: [
       '0-1 per Daemon lord host',
       `Daemon of ${b.god}`,
@@ -1392,7 +1466,7 @@ const units: UnitProfile[] = [
     leads: DAEMON_REGIMENTS[c.god],
     magicItemSlots: 0,
     allowedMagicItems: [],
-    ...(c.mounts.length ? { mounts: [...c.mounts] } : {}),
+    ...(c.mounts.length ? { mounts: daemonSteeds(c.mounts, DAEMON_REGIMENTS[c.god]) } : {}),
     specialRules: [
       `Daemon of ${c.god}`,
       c.save ? 'Daemonic (4+ aura save)' : 'No daemonic aura save',

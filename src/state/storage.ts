@@ -32,6 +32,8 @@ function isEntry(x: unknown): x is RosterEntry {
     Array.isArray(e.optionIds) &&
     Array.isArray(e.magicItemIds) &&
     (e.companionMagicItemIds === undefined || Array.isArray(e.companionMagicItemIds)) &&
+    (e.leadsEntryId === undefined || typeof e.leadsEntryId === 'string') &&
+    (e.leftOutIds === undefined || Array.isArray(e.leftOutIds)) &&
     isOptionCounts(e.optionCounts)
   )
 }

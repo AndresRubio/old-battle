@@ -110,22 +110,25 @@ export function UnitOptions({ toggles, counted, ...rest }: UnitOptionsProps) {
   )
 }
 
-interface MountProps extends Omit<ListProps, 'options'> {
+interface MountProps extends Omit<ListProps, 'options' | 'unit'> {
+  mounts: MountOption[]
+  /** He always rides one: no "on foot" choice. */
+  required?: boolean
   selectedMount: MountOption | undefined
 }
 
 /** The mounts on offer, then the chosen one's own options. Its profile is shown by EntryProfiles. */
-export function MountPicker({ entry, unit, selectedMount, actions, onInfo }: MountProps) {
+export function MountPicker({ entry, mounts, required, selectedMount, actions, onInfo }: MountProps) {
   const [lang] = useLang()
-  if (!unit.mounts?.length) return null
+  if (mounts.length === 0) return null
   const labelId = `${entry.id}-mount-label`
   return (
     <div className="opt-group">
       <span className="opt-label" id={labelId}>{t('mount', lang)}</span>
       <MountSelector
-        mounts={unit.mounts}
+        mounts={mounts}
         selectedId={entry.mountId}
-        required={unit.mountRequired}
+        required={required}
         onSelect={actions.selectMount}
         lang={lang}
         name={entry.id}

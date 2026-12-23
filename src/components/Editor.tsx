@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Roster, RosterEntry, UnitProfile } from '../data/types'
 import type { useRosters } from '../state/useRosters'
 import { getArmy } from '../data/armies'
@@ -23,6 +23,18 @@ interface Props {
 /** How long a removed entry can be brought back. */
 const UNDO_MS = 8000
 
+function CannotOpen({ onBack, children }: { onBack: () => void; children: ReactNode }) {
+  const [lang] = useLang()
+  return (
+    <div className="editor">
+      <button className="btn btn-ghost" onClick={onBack}>
+        {t('backToLists', lang)}
+      </button>
+      <p className="muted">{children}</p>
+    </div>
+  )
+}
+
 export function Editor({ rosterId, store, onBack }: Props) {
   // The store is the single source of truth — the editor renders the stored
   // roster and commits edits through the store's functional `update`, which
@@ -46,28 +58,10 @@ export function Editor({ rosterId, store, onBack }: Props) {
     return () => clearTimeout(timer)
   }, [removed])
 
-  if (!roster) {
-    return (
-      <div className="editor">
-        <button className="btn btn-ghost" onClick={onBack}>
-          {t('backToLists', lang)}
-        </button>
-        <p className="muted">{t('listNotFound', lang)}</p>
-      </div>
-    )
-  }
+  if (!roster) return <CannotOpen onBack={onBack}>{t('listNotFound', lang)}</CannotOpen>
 
   const army = getArmy(roster.armyId)
-  if (!army) {
-    return (
-      <div className="editor">
-        <button className="btn btn-ghost" onClick={onBack}>
-          {t('backToLists', lang)}
-        </button>
-        <p className="muted">{t('unknownArmy', lang)} "{roster.armyId}".</p>
-      </div>
-    )
-  }
+  if (!army) return <CannotOpen onBack={onBack}>{t('unknownArmy', lang)} "{roster.armyId}".</CannotOpen>
 
   const onAdd = (unit: UnitProfile) => commit((prev) => addEntry(prev, unit))
 
@@ -83,6 +77,7 @@ export function Editor({ rosterId, store, onBack }: Props) {
         key={entry.id}
         entry={entry}
         army={army}
+        entries={roster.entries}
         actions={{
           ...actions,
           remove: () => {

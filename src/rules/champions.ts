@@ -1,5 +1,6 @@
-import type { Army, Roster, UnitProfile } from '../data/types'
-import type { Finding } from './messages'
+import type { Army, Roster, RosterEntry, UnitProfile } from '../data/types'
+import { ledRegiment, mountFitsRegiment, possibleRegiments, regimentMount, type Regiment } from './championKit'
+import { finding, type Finding } from './messages'
 import { findUnit } from './points'
 
 /**
@@ -88,6 +89,18 @@ export function unitsOfChampionsOnly(roster: Roster, army: Army): string[] {
   })
 }
 
+/** Slayer Paladins count towards the minimum size of the unit they join, or of several between them (Enanos p.79). */
+export function championsFillUnits(unit: UnitProfile, entries: RosterEntry[], army: Army): boolean {
+  const joining = entries.filter((e) => {
+    const champion = findUnit(army, e.unitId)
+    return champion?.sharesRegiment && champion.leads!.includes(unit.id)
+  }).length
+  const missing = entries
+    .filter((e) => e.unitId === unit.id)
+    .reduce((sum, e) => sum + Math.max(0, (unit.minSize ?? 1) - e.size), 0)
+  return missing <= joining
+}
+
 export function championFindings(roster: Roster, army: Army): Finding[] {
   const units = roster.entries.map((e) => findUnit(army, e.unitId))
   const choices: Choices = new Map()
@@ -96,7 +109,9 @@ export function championFindings(roster: Roster, army: Army): Finding[] {
   units.forEach((unit, champion) => {
     if (!unit?.leads) return
     if (unit.sharesRegiment && unit.leads.some((id) => ownUnits.includes(id))) return
-    const regiments = units.flatMap((u, i) => (u && unit.leads!.includes(u.id) ? [i] : []))
+    const led = ledRegiment(roster.entries[champion], unit, roster.entries, army)
+    // The one the player chose, else any he could lead.
+    const regiments = led ? [roster.entries.indexOf(led.entry)] : units.flatMap((u, i) => (u && unit.leads!.includes(u.id) ? [i] : []))
     if (regiments.length === 0) withoutRegiment.add(unit)
     else if (!unit.sharesRegiment) choices.set(champion, regiments)
   })
@@ -120,4 +135,31 @@ export function championFindings(roster: Roster, army: Army): Finding[] {
       },
     })),
   ]
+}
+
+/**
+ * What a champion takes from his own regiment: until the player says which one it
+ * is, his kit is missing from his price; and he rides what the regiment rides.
+ */
+export function championRegimentFindings(roster: Roster, army: Army): Finding[] {
+  return roster.entries.flatMap((entry): Finding[] => {
+    const unit = findUnit(army, entry.unitId)
+    if (!unit?.leads) return []
+    const regiment = ledRegiment(entry, unit, roster.entries, army)?.unit
+    const mount = unit.mounts?.find((m) => m.id === entry.mountId)
+    const due = regimentMount(unit, regiment)
+    const found: Finding[] = []
+    // A daemon champion has no kit to copy, but must ride if his regiment does.
+    const matters = (r: Regiment) => unit.takesRegimentKit || regimentMount(unit, r.unit) !== undefined
+    if (!regiment && possibleRegiments(unit, roster.entries, army).some(matters)) {
+      found.push(finding('warning', 'champion-regiment-unset', { unit }, entry.id))
+    }
+    if (mount && !mountFitsRegiment(mount, regiment)) {
+      const regiments = mount.withRegiments!.ids.flatMap((id) => findUnit(army, id) ?? [])
+      found.push(finding('warning', 'champion-mount-other-regiment', { unit, mount, regiments }, entry.id))
+    } else if (regiment && due && due !== mount) {
+      found.push(finding('warning', 'champion-mount-missing', { unit, mount: due, regiment }, entry.id))
+    }
+    return found
+  })
 }

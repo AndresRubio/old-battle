@@ -1,5 +1,6 @@
 import type { Army, EquipmentOption, Roster, RosterEntry, StatLine, StatNotes, UnitProfile } from '../data/types'
-import { type CarriedMagicItem, bsbPoints, carriedMagicItems, companionCarriedItems, countedOptionCount, effectiveStatLine, entryPoints, findMagicItem, findUnit, magicStandardPoints, unitOptionCost } from './points'
+import { championKit } from './championKit'
+import { type CarriedMagicItem, bsbPoints, carriedExtras, carriedMagicItems, companionCarriedItems, countedOptionCount, effectiveStatLine, entryPoints, findMagicItem, findUnit, magicStandardPoints, unitOptionCost } from './points'
 import { summarize } from './summary'
 import { validateRoster } from './validate'
 import {
@@ -18,6 +19,7 @@ import {
   fixedExtraName,
   loreName,
   companionName,
+  kitLabel,
   ruleText,
   wizardLevelLabel,
   t,
@@ -81,8 +83,8 @@ function loreLabels(unit: UnitProfile, entry: RosterEntry, lang: Lang): string[]
 }
 
 /** The unit's fixed extras (OLD-63), one `+ <name> (+N pts)` label each. */
-function fixedExtraLabels(unit: UnitProfile, lang: Lang): string[] {
-  return (unit.fixedExtras ?? []).map((x) => `+ ${fixedExtraName(x, lang)} (+${x.points} ${t('pts', lang)})`)
+function fixedExtraLabels(unit: UnitProfile, entry: RosterEntry, lang: Lang): string[] {
+  return carriedExtras(entry, unit).map((x) => `+ ${fixedExtraName(x, lang)} (+${x.points} ${t('pts', lang)})`)
 }
 
 /** The nine characteristic columns, in the canonical M/WS/BS/S/T/W/I/A/Ld order. */
@@ -117,12 +119,22 @@ function statTableLines(
   return lines
 }
 
+/** What he has besides his options: the kit of the regiment he leads, and what his own page gives him. */
+function equipmentLines(entry: RosterEntry, unit: UnitProfile, entries: RosterEntry[], army: Army, lang: Lang): string[] {
+  const kit = kitLabel(championKit(entry, unit, entries, army), lang)
+  const extras = fixedExtraLabels(unit, entry, lang)
+  return [
+    ...(kit ? [`  ${kit}`] : []),
+    ...(extras.length > 0 ? [`  ${t('fixedEquipment', lang)}:`, ...extras.map((x) => `    ${x}`)] : []),
+  ]
+}
+
 /**
  * A full detail block for one roster entry: total points, the quick-reference
  * stat table (plus any mount / chariot profiles), selected options, special
  * abilities, and magic items with their points and rules text.
  */
-function unitDetailBlock(entry: RosterEntry, army: Army, lang: Lang): string[] {
+function unitDetailBlock(entry: RosterEntry, entries: RosterEntry[], army: Army, lang: Lang): string[] {
   const unit = findUnit(army, entry.unitId)
   if (!unit) return []
   const lines: string[] = []
@@ -130,7 +142,7 @@ function unitDetailBlock(entry: RosterEntry, army: Army, lang: Lang): string[] {
   const prefix = hasUnitSize(unit) ? `${entry.size}x ` : ''
   const star = entry.isGeneral ? `[${t('general', lang)}] ` : ''
   lines.push('')
-  lines.push(`${star}${prefix}${unitName(unit, lang)} — ${entryPoints(entry, army)} ${t('pts', lang)}`)
+  lines.push(`${star}${prefix}${unitName(unit, lang)} — ${entryPoints(entry, army, entries)} ${t('pts', lang)}`)
 
   // Some options (e.g. O&G shaman wizard levels) replace the whole statLine.
   const statLine = effectiveStatLine(unit, entry.optionIds)
@@ -178,11 +190,7 @@ function unitDetailBlock(entry: RosterEntry, army: Army, lang: Lang): string[] {
     lines.push(`  ${t('specialAbilities', lang)}: ${rules.join(', ')}`)
   }
 
-  const extras = fixedExtraLabels(unit, lang)
-  if (extras.length > 0) {
-    lines.push(`  ${t('fixedEquipment', lang)}:`)
-    for (const x of extras) lines.push(`    ${x}`)
-  }
+  lines.push(...equipmentLines(entry, unit, entries, army, lang))
 
   const items = carriedMagicItems(entry, unit, army)
   if (items.length > 0) {
@@ -240,7 +248,7 @@ export function exportRosterText(roster: Roster, army: Army, lang: Lang = 'en'):
       if (!unit) continue
       const prefix = hasUnitSize(unit) ? `${e.size}x ` : ''
       const star = e.isGeneral ? `[${t('general', lang)}] ` : ''
-      lines.push(`${star}${prefix}${unitName(unit, lang)} ............ ${entryPoints(e, army)} ${t('pts', lang)}`)
+      lines.push(`${star}${prefix}${unitName(unit, lang)} ............ ${entryPoints(e, army, roster.entries)} ${t('pts', lang)}`)
 
       for (const o of toggledOptions(unit, e.optionIds)) {
         lines.push(`    + ${optionLabel(unit, o, e.optionIds, e.optionCounts, lang)}`)
@@ -256,7 +264,9 @@ export function exportRosterText(roster: Roster, army: Army, lang: Lang = 'en'):
           lines.push(`      + ${optionText(o.name, lang)}`)
         }
       }
-      for (const x of fixedExtraLabels(unit, lang)) lines.push(`    ${x}`)
+      const kit = kitLabel(championKit(e, unit, roster.entries, army), lang)
+      if (kit) lines.push(`    + ${kit}`)
+      for (const x of fixedExtraLabels(unit, e, lang)) lines.push(`    ${x}`)
       for (const c of carriedMagicItems(e, unit, army)) lines.push(`    * ${carriedItemLabel(c, lang)}`)
       for (const item of companionCarriedItems(e, unit, army)) {
         lines.push(`    * ${companionName(unit.companionMagicItems!, lang)}: ${magicItemName(item, lang)} (${item.points} ${t('pts', lang)})`)
@@ -273,7 +283,7 @@ export function exportRosterText(roster: Roster, army: Army, lang: Lang = 'en'):
       const u = findUnit(army, e.unitId)
       return u ? unitGroup(u) === group : false
     })
-    for (const e of entries) detailLines.push(...unitDetailBlock(e, army, lang))
+    for (const e of entries) detailLines.push(...unitDetailBlock(e, roster.entries, army, lang))
   }
   if (detailLines.length > 0) {
     lines.push('')

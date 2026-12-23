@@ -1,18 +1,19 @@
 import type { Army, RosterEntry, UnitProfile } from '../data/types'
 import { STANDARD_BEARER_ID } from '../data/unitOptions'
+import { championsFillUnits } from './champions'
 import { isValidMagicStandard, magicStandardNeedsBearer } from './entryView'
 import { companionMagicItemFindings, entryMagicItemFindings } from './magicItems'
 import { finding, type Finding } from './messages'
 import { findMagicItem, findUnit, isOptionBought, unmetRequirement } from './points'
 
-/** Muster Check rules about one roster entry on its own: size, items, options and mount. */
+/** Muster Check rules about one roster entry: size, items, options and mount. */
 
-type EntryCheck = (entry: RosterEntry, unit: UnitProfile, army: Army) => Finding[]
+type EntryCheck = (entry: RosterEntry, unit: UnitProfile, army: Army, entries: RosterEntry[]) => Finding[]
 
-const sizeFindings: EntryCheck = (e, unit) => {
+const sizeFindings: EntryCheck = (e, unit, army, entries) => {
   const { minSize, maxSize } = unit
   const found: Finding[] = []
-  if (minSize !== undefined && e.size < minSize) {
+  if (minSize !== undefined && e.size < minSize && !championsFillUnits(unit, entries, army)) {
     found.push(finding('warning', 'min-size', { unit, size: e.size, minSize }, e.id))
   }
   if (maxSize !== undefined && e.size > maxSize) {
@@ -136,8 +137,8 @@ const ENTRY_CHECKS: EntryCheck[] = [
   mountRequirementFindings,
 ]
 
-export function entryFindings(entry: RosterEntry, army: Army): Finding[] {
+export function entryFindings(entry: RosterEntry, army: Army, entries: RosterEntry[]): Finding[] {
   const unit = findUnit(army, entry.unitId)
   if (!unit) return [finding('error', 'unknown-unit', { unitId: entry.unitId }, entry.id)]
-  return ENTRY_CHECKS.flatMap((check) => check(entry, unit, army))
+  return ENTRY_CHECKS.flatMap((check) => check(entry, unit, army, entries))
 }

@@ -5,7 +5,9 @@ additional-hand-weapon	extra-hand-weapon	Additional hand weapon (+1 Attack)
 additional-hand-weapon	officer-add-hand-weapon	Officer: additional hand weapon
 barding	barding	Barding (steeds)
 barding	barding	Barding for warhorse
+barding	chariot-barding	Barding (both Elven Steeds)
 barding	mount-chaos-steed-barding	Barding
+barding	mount-war-chariot-barding	Barding (both Elven Steeds)
 barding	nightmare-barding	Nightmare barding
 bow	bow	Bow
 bow	bow	Bows
@@ -45,6 +47,7 @@ light-armour	crew-light-armour	Light armour for the Dwarf crew
 light-armour	light-armour	Light armour
 light-armour	quilted-jackets	Quilted jackets (count as light armour)
 light-armour	rider-light-armour	Light armour for the rider
+light-armour	third-crewman	Third crewman (light armour)
 longbow	longbow	Longbows
 longbow	longbow	Longbows (upgrade from bows)
 poisoned-attacks	poison-tips	Poisoned arrows / javelin tips (S4)

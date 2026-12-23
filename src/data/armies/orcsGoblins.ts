@@ -1,4 +1,4 @@
-import type { Army, EquipmentOption, MountOption, ProfileBlock, StatLine, UnitProfile } from '../types'
+import type { Army, EquipmentOption, MountOption, ProfileBlock, SelectionRules, StatLine, UnitProfile } from '../types'
 import { STANDARD_5E_COMPOSITION } from '../types'
 import { COMMON_MAGIC_ITEMS } from '../magicItems'
 
@@ -628,7 +628,7 @@ const units: UnitProfile[] = [
     characterRank: 'champion',
     // p.80: "Un Jefe es siempre de la misma raza que la de la Peña a la que pertenece".
     leads: ['og-black-orcs'],
-    options: OG_CHARACTER_EQUIPMENT,
+    takesRegimentKit: true,
     specialRules: ['Equipped as his regiment (Equipment List prices)', 'Leads a Black Orc regiment', 'Immune to Animosity'],
   },
   {
@@ -642,7 +642,10 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: ['og-orc-boyz', 'og-arrer-boyz', 'og-big-uns', 'og-orc-boar-boyz'],
-    options: OG_CHARACTER_EQUIPMENT,
+    takesRegimentKit: true,
+    mounts: [
+      { ...WAR_BOAR_MOUNT, withRegiments: { ids: ['og-orc-boar-boyz'] } },
+    ],
     specialRules: ['Equipped as his regiment (Equipment List prices)', 'Leads an Orc regiment', 'Animosity'],
   },
   {
@@ -656,7 +659,10 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: ['og-savage-orcs', 'og-savage-boar-boyz'],
-    options: OG_CHARACTER_EQUIPMENT,
+    takesRegimentKit: true,
+    mounts: [
+      { ...WAR_BOAR_MOUNT, withRegiments: { ids: ['og-savage-boar-boyz'] } },
+    ],
     specialRules: ['Equipped as his regiment (Equipment List prices)', 'Leads a Savage Orc regiment', 'Animosity', 'Frenzy (Savage Orcs)'],
   },
   {
@@ -670,7 +676,10 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: ['og-goblins', 'og-goblin-wolf-riders'],
-    options: OG_CHARACTER_EQUIPMENT,
+    takesRegimentKit: true,
+    mounts: [
+      { ...GIANT_WOLF_MOUNT, withRegiments: { ids: ['og-goblin-wolf-riders'] } },
+    ],
     specialRules: ['Equipped as his regiment (Equipment List prices)', 'Leads a Goblin regiment', 'Animosity', 'Fear Elves'],
   },
   {
@@ -684,7 +693,10 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: ['og-forest-goblins', 'og-forest-goblin-spider-riders'],
-    options: OG_CHARACTER_EQUIPMENT,
+    takesRegimentKit: true,
+    mounts: [
+      { ...GIANT_SPIDER_MOUNT, withRegiments: { ids: ['og-forest-goblin-spider-riders'] } },
+    ],
     specialRules: ['Equipped as his regiment (Equipment List prices)', 'Leads a Forest Goblin regiment', 'Animosity', 'Fear Elves'],
   },
   {
@@ -699,7 +711,7 @@ const units: UnitProfile[] = [
     characterRank: 'champion',
     // p.85 gives the Squig Hunters and the Nets & Clubs mob a Boss too; p.86 gives the Squig Hoppers none.
     leads: ['og-night-goblins', 'og-night-goblin-nets-clubs', 'og-squig-hunters'],
-    options: OG_CHARACTER_EQUIPMENT,
+    takesRegimentKit: true,
     specialRules: ['Equipped as his regiment (Equipment List prices)', 'Leads a Night Goblin regiment', 'Animosity', 'Fear Elves', 'Hatred of Dwarfs'],
   },
 
@@ -987,6 +999,7 @@ const units: UnitProfile[] = [
   // --- Cavalry / Mounted ---
   {
     id: 'og-savage-boar-boyz',
+    championKit: ['shield'],
     name: 'Savage Orc Boar Boyz',
     nameEs: 'Orcos Salvajes Jinetes de Jabalí',
     role: 'regiment',
@@ -1001,6 +1014,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'og-orc-boar-boyz',
+    championKit: ['light-armour', 'shield'],
     name: 'Orc Boar Boyz',
     nameEs: 'Orcos Jinetes de Jabalí',
     role: 'regiment',
@@ -1014,6 +1028,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'og-goblin-wolf-riders',
+    championKit: [],
     name: 'Goblin Wolf Riders',
     nameEs: 'Goblins Jinetes de Lobo',
     role: 'regiment',
@@ -1027,6 +1042,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'og-forest-goblin-spider-riders',
+    championKit: [],
     name: 'Forest Goblin Spider Riders',
     nameEs: 'Goblins Silvanos Jinetes de Araña',
     role: 'regiment',
@@ -1042,6 +1058,7 @@ const units: UnitProfile[] = [
   // --- Infantry ---
   {
     id: 'og-big-uns',
+    championKit: [],
     name: "Orc Big 'Uns",
     nameEs: 'Orcos Grandotes',
     role: 'regiment',
@@ -1055,6 +1072,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'og-orc-boyz',
+    championKit: [],
     name: 'Orc Warriors',
     nameEs: 'Guerreros Orcos',
     role: 'regiment',
@@ -1067,6 +1085,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'og-arrer-boyz',
+    championKit: ['bow'],
     name: 'Orc Archers',
     nameEs: 'Arqueros Orcos',
     role: 'regiment',
@@ -1079,6 +1098,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'og-black-orcs',
+    championKit: ['light-armour'],
     name: 'Black Orcs',
     nameEs: 'Orcos Negros',
     role: 'regiment',
@@ -1092,6 +1112,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'og-savage-orcs',
+    championKit: [],
     name: 'Savage Orcs',
     nameEs: 'Orcos Salvajes',
     role: 'regiment',
@@ -1104,6 +1125,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'og-goblins',
+    championKit: [],
     name: 'Goblins',
     nameEs: 'Goblins',
     role: 'regiment',
@@ -1116,6 +1138,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'og-forest-goblins',
+    championKit: [],
     name: 'Forest Goblins',
     nameEs: 'Goblins Silvanos',
     role: 'regiment',
@@ -1128,6 +1151,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'og-night-goblins',
+    championKit: [],
     name: 'Night Goblins',
     nameEs: 'Goblins Nocturnos',
     role: 'regiment',
@@ -1140,6 +1164,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'og-squig-hunters',
+    championKit: [],
     name: 'Night Goblin Squig Hunters',
     nameEs: 'Cazadores de Garrapatos Goblins Nocturnos',
     role: 'regiment',
@@ -1162,6 +1187,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'og-night-goblin-nets-clubs',
+    championKit: [],
     name: 'Night Goblins with Nets & Clubs',
     nameEs: 'Goblins Nocturnos con Redes y Garrotes',
     role: 'regiment',
@@ -1620,6 +1646,26 @@ const GOBLIN_UNITS = [
 const COMMON_GOBLIN_UNITS = ['og-goblins', 'og-goblin-wolf-riders']
 const NIGHT_GOBLIN_UNITS = ['og-night-goblins']
 
+type Dependency = NonNullable<SelectionRules['dependencies']>[number]
+
+/**
+ * Every Orc and Goblin character needs a mob of his own race in the army: the
+ * Warlord and the Battle Standard Bearer (p.79), the Big Bosses (p.80), the Shamans
+ * (p.81). The mobs of a race are those its Boss leads. A Boss is a regiment
+ * champion: `leads` already covers him.
+ */
+const RACES = ['black-orc', 'orc', 'savage-orc', 'goblin', 'forest-goblin', 'night-goblin']
+const mobsOf = (race: string): string[] => units.find((u) => u.id === `og-boss-${race}`)!.leads!
+const needsMob = (unitId: string, race: string): Dependency[] =>
+  units.flatMap((u) => (u.id === unitId ? [{ unitId, requiresAnyOf: mobsOf(race), labelEn: u.name, labelEs: u.nameEs ?? u.name }] : []))
+const CHARACTER_MOBS: Dependency[] = [
+  ...RACES.flatMap((race) => ['warboss', 'bsb', 'bigboss', 'shaman'].flatMap((rank) => needsMob(`og-${rank}-${race}`, race))),
+  // The special characters' own pages, pp.90-92.
+  ...['og-azhag', 'og-oglok', 'og-gorbad', 'og-gorfang'].flatMap((id) => needsMob(id, 'orc')),
+  ...needsMob('og-grom', 'goblin'),
+  ...needsMob('og-morglum', 'black-orc'),
+]
+
 export const ORCS_AND_GOBLINS: Army = {
   id: 'orcs-and-goblins',
   name: 'Orcs & Goblins',
@@ -1645,6 +1691,7 @@ export const ORCS_AND_GOBLINS: Army = {
       },
     ],
     dependencies: [
+      ...CHARACTER_MOBS,
       { unitId: 'og-rock-lobber-small', requiresAnyOf: ORC_UNITS, labelEn: 'Rock Lobber (Small)', labelEs: 'Lanzador de Rocas Pequeño' },
       { unitId: 'og-rock-lobber-large', requiresAnyOf: ORC_UNITS, labelEn: 'Rock Lobber (Large)', labelEs: 'Lanzador de Rocas Grande' },
       { unitId: 'og-spear-chukka', requiresAnyOf: ORC_UNITS, labelEn: 'Spear Chukka', labelEs: 'Lanzavirotes' },

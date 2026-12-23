@@ -200,6 +200,11 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: PALADIN_REGIMENTS,
+    takesRegimentKit: true,
+    mounts: [
+      { ...BARDED_WARHORSE_MOUNT, withRegiments: { ids: ['emp-white-wolf-knights', 'emp-panther-knights', 'emp-blazing-sun-knights', 'emp-reiksgard-knights'] } },
+      { ...WARHORSE_MOUNT, withRegiments: { ids: ['emp-pistoliers', 'emp-kislev-winged-lancers', 'emp-kislev-horse-archers'] } },
+    ],
     specialRules: [
       'Leads a regiment; equipped identically to its troops',
       'One magic item',
@@ -500,6 +505,7 @@ const units: UnitProfile[] = [
   // ----- Knightly Orders (0-1 each) -----
   {
     id: 'emp-white-wolf-knights',
+    championKit: ['heavy-armour', 'great-weapon'],
     name: 'Knights of the White Wolf',
     nameEs: 'Caballeros del Lobo Blanco',
     role: 'regiment',
@@ -517,6 +523,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'emp-panther-knights',
+    championKit: ['heavy-armour', 'shield', 'lance'],
     name: 'Knights Panther',
     nameEs: 'Caballeros Pantera',
     role: 'regiment',
@@ -534,6 +541,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'emp-blazing-sun-knights',
+    championKit: ['heavy-armour', 'shield', 'lance'],
     name: 'Knights of the Blazing Sun',
     nameEs: 'Caballeros del Sol Llameante',
     role: 'regiment',
@@ -551,6 +559,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'emp-reiksgard-knights',
+    championKit: ['heavy-armour', 'shield', 'lance'],
     name: 'Reiksguard Knights',
     nameEs: 'Caballeros de la Reiksgard',
     role: 'regiment',
@@ -570,6 +579,7 @@ const units: UnitProfile[] = [
   // ----- Mounted state troops -----
   {
     id: 'emp-pistoliers',
+    championKit: ['light-armour', 'pistol', 'pistol'],
     name: 'Pistoliers',
     nameEs: 'Pistoleros',
     role: 'regiment',
@@ -601,6 +611,7 @@ const units: UnitProfile[] = [
   // ----- Foot state troops -----
   {
     id: 'emp-halberdiers',
+    championKit: ['halberd'],
     name: 'Halberdiers',
     nameEs: 'Alabarderos',
     role: 'regiment',
@@ -612,6 +623,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'emp-reiksgard-foot',
+    championKit: ['heavy-armour', 'shield'],
     name: 'Reiksguard Foot Knights',
     nameEs: 'Caballeros a Pie de la Reiksgard',
     role: 'regiment',
@@ -627,6 +639,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'emp-spearmen',
+    championKit: ['spear', 'shield'],
     name: 'Spearmen',
     nameEs: 'Lanceros',
     role: 'regiment',
@@ -638,6 +651,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'emp-greatswords',
+    championKit: ['great-weapon'],
     name: 'Greatswords',
     nameEs: 'Grandes Espaderos',
     role: 'regiment',
@@ -649,6 +663,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'emp-swordsmen',
+    championKit: ['shield'],
     name: 'Swordsmen',
     nameEs: 'Espaderos',
     role: 'regiment',
@@ -660,6 +675,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'emp-handgunners',
+    championKit: ['handgun'],
     name: 'Handgunners',
     nameEs: 'Fusileros',
     role: 'regiment',
@@ -671,6 +687,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'emp-archers',
+    championKit: ['longbow'],
     name: 'Archers',
     nameEs: 'Arqueros',
     role: 'regiment',
@@ -682,6 +699,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'emp-crossbowmen',
+    championKit: ['crossbow'],
     name: 'Crossbowmen',
     nameEs: 'Ballesteros',
     role: 'regiment',
@@ -695,6 +713,7 @@ const units: UnitProfile[] = [
   // ----- Allied / auxiliary troops -----
   {
     id: 'emp-kislev-winged-lancers',
+    championKit: ['light-armour', 'shield', 'lance'],
     name: 'Kislev Winged Lancers',
     nameEs: 'Lanceros Alados de Kislev',
     role: 'regiment',
@@ -710,6 +729,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'emp-kislev-horse-archers',
+    championKit: ['shield', 'bow'],
     name: 'Kislev Horse Archers',
     nameEs: 'Arqueros a Caballo de Kislev',
     role: 'regiment',
@@ -738,6 +758,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'emp-dwarfs',
+    championKit: ['light-armour'],
     name: 'Dwarf Warriors (allies)',
     nameEs: 'Enanos',
     role: 'regiment',
@@ -749,6 +770,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'emp-halflings',
+    championKit: [],
     name: 'Halflings',
     nameEs: 'Halflings',
     role: 'regiment',
@@ -760,6 +782,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'emp-ogres',
+    championKit: [],
     name: 'Ogres',
     nameEs: 'Ogros',
     role: 'regiment',

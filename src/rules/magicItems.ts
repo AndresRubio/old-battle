@@ -2,11 +2,12 @@ import type {
   Army,
   CompanionMagicItems,
   CharacterRank,
+  FixedExtra,
   MagicItemCategory,
   RosterEntry,
   UnitProfile,
 } from '../data/types'
-import { carriedMagicItems, companionCarriedItems, findMagicItem, findUnit, isFixedMagicItem, type CarriedMagicItem } from './points'
+import { carriedExtras, carriedMagicItems, companionCarriedItems, findMagicItem, findUnit, isFixedMagicItem, type CarriedMagicItem } from './points'
 import type { Finding } from './messages'
 
 /**
@@ -72,9 +73,9 @@ export function magicItemAllowance(entry: RosterEntry, unit: UnitProfile): numbe
   return base + delta
 }
 
-/** The unit's fixed extras that are one magic item each: a Dwarf rune group (OLD-69). */
-const magicFixedExtraCount = (unit: UnitProfile): number =>
-  (unit.fixedExtras ?? []).filter((x) => x.magicItem).length
+/** The entry's fixed extras that are one magic item each: a Dwarf rune group (OLD-69). */
+const magicExtras = (entry: RosterEntry, unit: UnitProfile): FixedExtra[] =>
+  carriedExtras(entry, unit).filter((x) => x.magicItem)
 
 /**
  * How many of the allowance the entry uses (OLD-69): every carried item (fixed
@@ -94,7 +95,7 @@ export function usedMagicItemSlots(
   carried: CarriedMagicItem[] = carriedMagicItems(entry, unit, army),
 ): number {
   const freeBanner = entry.isBSB && entry.isGeneral && unit.bsbBannerFree && carried.some((c) => !c.fixed && c.item.category === 'banner')
-  return carried.length - (freeBanner ? 1 : 0) + magicFixedExtraCount(unit)
+  return carried.length - (freeBanner ? 1 : 0) + magicExtras(entry, unit).length
 }
 
 /**
@@ -164,6 +165,7 @@ export function entryMagicItemFindings(entry: RosterEntry, unit: UnitProfile, ar
 
   return carriedItemFindings({
     carried,
+    fixedCategories: magicExtras(entry, unit).flatMap((x) => x.category ?? []),
     used,
     allowance: magicItemAllowance(entry, unit),
     isBSB: canCarryMagicBanner(entry, unit),
@@ -186,6 +188,8 @@ export function entryMagicItemFindings(entry: RosterEntry, unit: UnitProfile, ar
  */
 function carriedItemFindings(o: {
   carried: CarriedMagicItem[]
+  /** The categories his fixed extras fill: a Dwarf's weapon runes are his magic weapon. */
+  fixedCategories?: MagicItemCategory[]
   used: number
   allowance: number
   isBSB: boolean
@@ -221,7 +225,8 @@ function carriedItemFindings(o: {
   }
 
   // One per restricted category
-  for (const [category, { count, picked }] of tally((c) => c.item.category)) {
+  for (const [category, { count: items, picked }] of tally((c) => c.item.category)) {
+    const count = items + (o.fixedCategories ?? []).filter((c) => c === category).length
     if (count > 1 && picked && RESTRICTED_CATEGORIES.has(category)) {
       findings.push({ severity: 'warning', rule: 'magic-items-category', params: { ...who, category, count }, entryId })
     }
@@ -283,7 +288,7 @@ export function armyItemUniquenessFindings(entries: RosterEntry[], army: Army): 
   for (const e of entries) {
     const unit = findUnit(army, e.unitId)
     const ids = new Set(unit ? carriedMagicItems(e, unit, army).map((c) => c.item.id) : e.magicItemIds)
-    for (const x of unit?.fixedExtras ?? []) {
+    for (const x of unit ? carriedExtras(e, unit) : []) {
       for (const id of x.uniqueItemIds ?? []) ids.add(id)
     }
     for (const id of ids) {

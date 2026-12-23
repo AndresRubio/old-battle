@@ -8,7 +8,8 @@ import {
   onePerArmyFindings,
   pointsLimitFindings,
 } from './armyChecks'
-import { championFindings } from './champions'
+import { warbandFindings } from './warbands'
+import { championFindings, championRegimentFindings } from './champions'
 import { entryFindings } from './entryChecks'
 import { armyItemUniquenessFindings, godStandardFindings } from './magicItems'
 import { toViolation, type Finding } from './messages'
@@ -27,8 +28,10 @@ const CHECKS: RosterCheck[] = [
   unitGroupFindings,
   ratioCapFindings,
   championFindings,
+  championRegimentFindings,
+  warbandFindings,
   dependencyFindings,
-  (roster, army) => roster.entries.flatMap((e) => entryFindings(e, army)),
+  (roster, army) => roster.entries.flatMap((e) => entryFindings(e, army, roster.entries)),
   onePerArmyFindings,
   (roster, army) => armyItemUniquenessFindings(roster.entries, army),
   (roster, army) => godStandardFindings(roster.entries, army),

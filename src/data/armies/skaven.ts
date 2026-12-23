@@ -224,6 +224,7 @@ const units: UnitProfile[] = [
     characterRank: 'champion',
     // p.62: "Cualquier regimiento puede incluir un Paladín". The five that p.68 counts as Skaven regiments.
     leads: ['sk-stormvermin', 'sk-clanrats', 'sk-sewer-runners', 'sk-slaves', 'sk-plague-monks'],
+    takesRegimentKit: true,
     specialRules: ['Leads a Skaven regiment', 'Armed as the rest of his unit', 'One magic item'],
   },
 
@@ -391,6 +392,7 @@ const units: UnitProfile[] = [
   // ===== Regiments (25%+) =====
   {
     id: 'sk-stormvermin',
+    championKit: ['light-armour'],
     name: 'Stormvermin',
     nameEs: 'Guerreros Alimaña',
     role: 'regiment',
@@ -410,6 +412,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'sk-clanrats',
+    championKit: ['light-armour', 'shield'],
     name: 'Skaven Clanrats',
     nameEs: 'Guerreros Skaven',
     role: 'regiment',
@@ -425,6 +428,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'sk-sewer-runners',
+    championKit: [],
     name: 'Sewer Runners of Clan Eshin',
     nameEs: 'Correalcantarillas del Clan Eshin',
     role: 'regiment',
@@ -463,6 +467,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'sk-slaves',
+    championKit: [],
     name: 'Skaven Slaves',
     nameEs: 'Esclavos Skaven',
     role: 'regiment',
@@ -477,6 +482,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'sk-plague-monks',
+    championKit: [],
     name: 'Plague Monks of Clan Pestilens',
     nameEs: 'Monjes de la Plaga del Clan Pestilens',
     role: 'regiment',

@@ -30,7 +30,7 @@ describe("OLD-73 — the Paymaster's bodyguard command group is twice a trooper"
     const e = withGuard()
     expect(unitOptionCost(paymaster, opt('bodyguard-standard'), e.optionIds, e.optionCounts)).toBe(24)
     expect(unitOptionCost(paymaster, opt('bodyguard-musician'), e.optionIds, e.optionCounts)).toBe(24)
-    expect(entryPoints(withGuard({ optionIds: ['bodyguard', 'bodyguard-standard'] }), dow)).toBe(125 + 60 + 24)
+    expect(entryPoints(withGuard({ optionIds: ['bodyguard', 'bodyguard-standard'] }), dow, [])).toBe(125 + 60 + 24)
   })
 
   it('costs 26 each when shields are bought (2 x 13)', () => {
@@ -38,7 +38,7 @@ describe("OLD-73 — the Paymaster's bodyguard command group is twice a trooper"
     expect(unitOptionCost(paymaster, opt('bodyguard-standard'), e.optionIds, e.optionCounts)).toBe(26)
     expect(unitOptionCost(paymaster, opt('bodyguard-musician'), e.optionIds, e.optionCounts)).toBe(26)
     const both = withGuard({ optionIds: ['bodyguard', 'bodyguard-standard', 'bodyguard-musician'], optionCounts: { 'bodyguard-shields': 5 } })
-    expect(entryPoints(both, dow)).toBe(125 + 60 + 5 + 26 + 26)
+    expect(entryPoints(both, dow, [])).toBe(125 + 60 + 5 + 26 + 26)
   })
 
   // The book gives no rule for a part-shielded unit; any shield bought makes the trooper a

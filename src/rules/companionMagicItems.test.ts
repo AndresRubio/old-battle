@@ -37,9 +37,9 @@ describe('Grom data', () => {
 
 describe("Niblit's item: points and Grom's own allowance", () => {
   it('adds the item cost to the entry and leaves the base 257 alone', () => {
-    const base = entryPoints(gromEntry(), og)
+    const base = entryPoints(gromEntry(), og, [])
     expect(base).toBe(257)
-    expect(entryPoints(gromEntry({ companionMagicItemIds: [SWORD] }), og)).toBe(base + 20)
+    expect(entryPoints(gromEntry({ companionMagicItemIds: [SWORD] }), og, [])).toBe(base + 20)
   })
 
   it("does not change Grom's own used slots or allowance", () => {
@@ -49,14 +49,14 @@ describe("Niblit's item: points and Grom's own allowance", () => {
   })
 
   it('ignores a companion item id that is not in the army pool', () => {
-    expect(entryPoints(gromEntry({ companionMagicItemIds: ['mi-nope'] }), og)).toBe(257)
+    expect(entryPoints(gromEntry({ companionMagicItemIds: ['mi-nope'] }), og, [])).toBe(257)
   })
 
   it('ignores companion items on a unit with no companion', () => {
     const gorbad = findUnit(og, 'og-gorbad')!
     const e: RosterEntry = { id: 'x', unitId: gorbad.id, size: 1, optionIds: [], magicItemIds: [], companionMagicItemIds: [SWORD] }
     const clean: RosterEntry = { ...e, companionMagicItemIds: undefined }
-    expect(entryPoints(e, og)).toBe(entryPoints(clean, og))
+    expect(entryPoints(e, og, [])).toBe(entryPoints(clean, og, []))
     expect(magicRules(roster(e))).toEqual(magicRules(roster(clean)))
   })
 })
@@ -136,7 +136,7 @@ describe("Niblit's item: findings", () => {
   })
 
   it('does not report a duplicable item shared with Niblit', () => {
-    const SCROLL = 'mi-scroll-of-magic-destruction'
+    const SCROLL = 'mi-dispel-scroll'
     const r = roster(gromEntry({ magicItemIds: [SCROLL], companionMagicItemIds: [SCROLL] }))
     expect(rules(r)).not.toContain('magic-items-unique')
   })
@@ -150,7 +150,7 @@ describe("Niblit's item: findings", () => {
 describe("Niblit's item: fractional points", () => {
   it('adds a half-point item exactly', () => {
     const half = { ...og, magicItems: [...og.magicItems, { id: 'mi-half', name: 'Half', category: 'enchanted' as const, points: 0.5 }] }
-    expect(entryPoints(gromEntry({ companionMagicItemIds: ['mi-half'] }), half)).toBe(257.5)
+    expect(entryPoints(gromEntry({ companionMagicItemIds: ['mi-half'] }), half, [])).toBe(257.5)
   })
 })
 

@@ -40,19 +40,22 @@ interface Props {
   /** Set when the character's page puts the item on every entry (OLD-63). */
   fixed?: CarriedMagicItem
   picked: boolean
+  /** The player may leave a `fixed` item out (`fixedItemsOptional`). */
+  optional?: boolean
   /** Why this holder may not carry the item, if so. */
   blockedReason?: string
   onToggle: (itemId: string) => void
   onInfo: OpenPopup
 }
 
-export function MagicItemRow({ item, fixed, picked, blockedReason, onToggle, onInfo }: Props) {
+export function MagicItemRow({ item, fixed, picked, optional, blockedReason, onToggle, onInfo }: Props) {
   const [lang] = useLang()
   // A fixed item is checked, locked, tagged, and priced at this character's page
   // price ("included" when the headline already contains it).
   const price = fixed?.included ? t('includedInCost', lang) : `${fixed ? fixed.points : item.points} ${t('pts', lang)}`
-  const body = <MagicItemBody item={item} price={price} fixed={Boolean(fixed)} onInfo={onInfo} />
-  if (fixed) {
+  const locked = Boolean(fixed) && !optional
+  const body = <MagicItemBody item={item} price={price} fixed={locked} onInfo={onInfo} />
+  if (locked) {
     return (
       <label className="mi-item mi-item-fixed">
         <input type="checkbox" checked disabled readOnly />
@@ -61,7 +64,7 @@ export function MagicItemRow({ item, fixed, picked, blockedReason, onToggle, onI
     )
   }
   // Special-character items: consultable (ⓘ) but not freely selectable.
-  if (item.special) {
+  if (item.special && !fixed) {
     const title = lang === 'es' ? 'Objeto de personaje especial — no seleccionable' : 'Special-character item — not selectable'
     return <UnavailableItem className="mi-item-special" title={title}>{body}</UnavailableItem>
   }

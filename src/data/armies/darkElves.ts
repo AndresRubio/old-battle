@@ -164,6 +164,11 @@ const units: UnitProfile[] = [
     characterRank: 'champion',
     // p.50: "Cualquier regimiento de Elfos Oscuros puede incluir un Paladín Elfo Oscuro, y cualquier regimiento de Elfas Brujas puede incluir un Paladín Elfa Bruja". Harpies never have one.
     leads: ['de-warriors', 'de-spearmen', 'de-crossbowmen', 'de-corsairs', 'de-city-guard', 'de-scouts', 'de-cold-one-knights', 'de-dark-riders', 'de-executioners', 'de-black-guard'],
+    takesRegimentKit: true,
+    mounts: [
+      { ...COLD_ONE_MOUNT, withRegiments: { ids: ['de-cold-one-knights'] } },
+      { ...DARK_STEED_MOUNT, withRegiments: { ids: ['de-dark-riders'] } },
+    ],
     specialRules: ['Leads a Dark Elf regiment'],
   },
   {
@@ -176,6 +181,7 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: ['de-witch-elves'],
+    takesRegimentKit: true,
     specialRules: ['Leads a Witch Elf regiment', 'Frenzy'],
   },
   {
@@ -353,6 +359,7 @@ const units: UnitProfile[] = [
   // ===== Regiments (25%+) =====
   {
     id: 'de-warriors',
+    championKit: ['light-armour'],
     name: 'Dark Elf Warriors',
     nameEs: 'Guerreros Elfos Oscuros',
     role: 'regiment',
@@ -364,6 +371,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'de-spearmen',
+    championKit: ['spear', 'light-armour'],
     name: 'Dark Elf Spearmen',
     nameEs: 'Lanceros Elfos Oscuros',
     role: 'regiment',
@@ -375,6 +383,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'de-crossbowmen',
+    championKit: ['repeater-crossbow', 'light-armour'],
     name: 'Dark Elf Crossbowmen',
     nameEs: 'Ballesteros Elfos Oscuros',
     role: 'regiment',
@@ -386,6 +395,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'de-corsairs',
+    championKit: [],
     name: 'Corsairs',
     nameEs: 'Corsarios',
     role: 'regiment',
@@ -397,6 +407,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'de-city-guard',
+    championKit: ['spear', 'light-armour'],
     name: 'City Guard',
     nameEs: 'Guardia de la Ciudad',
     role: 'regiment',
@@ -408,6 +419,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'de-witch-elves',
+    championKit: ['hand-weapon'],
     name: 'Witch Elves',
     nameEs: 'Elfas Brujas',
     role: 'regiment',
@@ -419,6 +431,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'de-scouts',
+    championKit: ['repeater-crossbow'],
     name: 'Scouts',
     nameEs: 'Exploradores',
     role: 'regiment',
@@ -430,6 +443,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'de-cold-one-knights',
+    championKit: ['heavy-armour', 'shield'],
     name: 'Cold One Knights',
     nameEs: 'Jinetes de Sangre Fría',
     role: 'regiment',
@@ -448,6 +462,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'de-dark-riders',
+    championKit: ['light-armour'],
     name: 'Dark Riders',
     nameEs: 'Jinetes Oscuros',
     role: 'regiment',
@@ -460,6 +475,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'de-executioners',
+    championKit: ['great-weapon', 'heavy-armour'],
     name: 'Executioners of Har Ganeth',
     nameEs: 'Verdugos de Har Ganeth',
     role: 'regiment',
@@ -478,6 +494,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'de-black-guard',
+    championKit: ['halberd', 'heavy-armour'],
     name: 'Black Guard of Naggaroth',
     nameEs: 'Guardia Negra de Naggaroth',
     role: 'regiment',

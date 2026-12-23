@@ -489,16 +489,14 @@ describe('magic-item uniqueness', () => {
     const r = ros('empire', [ch('a', empChar, ['mi-sword-of-strength']), ch('b', empChar, ['mi-dispel-scroll'])])
     expect(uniqueViolations(r)).toHaveLength(0)
   })
-  // FAQ v2.20 §19.3: Power/Destroy scrolls + Healing/Strength potions are "unlimited"...
-  it('allows two Power Scrolls', () => {
-    const r = ros('empire', [ch('a', empChar, ['mi-power-scroll']), ch('b', empChar, ['mi-power-scroll'])])
-    expect(uniqueViolations(r)).toHaveLength(0)
-  })
-  it('allows two Healing Potions', () => {
-    const r = ros('empire', [ch('a', empChar, ['mi-healing-potion']), ch('b', empChar, ['mi-healing-potion'])])
-    expect(uniqueViolations(r)).toHaveLength(0)
-  })
-  // ...but every OTHER scroll stays unique (e.g. the Skaven Warp Storm Scroll).
+  // Warhammer Magia pp.30-31, over the FAQ's longer list (owner decision, 2026-12-22).
+  it.each(['mi-power-scroll', 'mi-scroll-of-magic-destruction', 'mi-healing-potion', 'mi-potion-of-strength'])(
+    'flags two of %s',
+    (id) => {
+      expect(uniqueViolations(ros('empire', [ch('a', empChar, [id]), ch('b', empChar, [id])]))).toHaveLength(1)
+    },
+  )
+  // The same goes for an army's own scrolls (the Skaven Warp Storm Scroll).
   it('still flags two Warp Storm Scrolls (non-exception scroll)', () => {
     const skaven = getArmy('skaven')!
     const skChar = skaven.units.find((u) => u.isCharacter)!.id

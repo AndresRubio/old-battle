@@ -137,8 +137,8 @@ describe('magic-item catalog completeness', () => {
     expect(ids.has('mi-warrior-familiar')).toBe(true)
   })
   it('marks exactly the documented exceptions as duplicable', () => {
-    // FAQ v2.20 §19.3: Dispel/Power/Destroy scrolls and Healing/Strength potions are
-    // "unlimited" (plus Familiars). All OTHER scrolls/potions stay unique.
+    // Warhammer Magia pp.30-31 names only the Dispel Scrolls and the Familiars. The FAQ
+    // v2.20 §19.3 also frees Power Scrolls and potions; the owner chose the book (2026-12-22).
     const dup = COMMON_MAGIC_ITEMS.filter((i) => i.duplicable).map((i) => i.id).sort()
     expect(dup).toEqual(
       [
@@ -146,10 +146,6 @@ describe('magic-item catalog completeness', () => {
         'mi-power-familiar',
         'mi-warrior-familiar',
         'mi-wizard-familiar',
-        'mi-scroll-of-magic-destruction',
-        'mi-power-scroll',
-        'mi-healing-potion',
-        'mi-potion-of-strength',
       ].sort(),
     )
   })
@@ -260,8 +256,7 @@ describe('selectionRules survive army assembly', () => {
   })
 
   it('High Elves: Korhil requires White Lions', () => {
-    const dep = getArmy('high-elves')!.selectionRules?.dependencies?.find((d) => d.unitId === 'he-korhil')
-    expect(dep?.requiresAnyOf).toContain('he-white-lions')
+    expect(getArmy('high-elves')!.units.find((u) => u.id === 'he-korhil')!.leads).toEqual(['he-white-lions'])
   })
 
   it('Orcs & Goblins: Doom Diver requires a common goblin unit', () => {
@@ -544,16 +539,18 @@ describe('mounts & profiles', () => {
   // kind offer the same seven weapon rows but not those two.
   const OG_SHAMAN_EQUIPMENT_LIST = OG_EQUIPMENT_LIST.filter(([id]) => id !== 'shield' && id !== 'light-armour')
 
-  it('Orcs & Goblins: Warboss, Battle Standard, Big Boss and Boss offer the full p.78 Equipment List at book prices', () => {
+  it('Orcs & Goblins: Warboss, Battle Standard and Big Boss offer the full p.78 Equipment List at book prices', () => {
     const orcs = getArmy('orcs-and-goblins')!
     const characters = orcs.units.filter(
       (u) =>
         u.isCharacter &&
         !(u.specialRules ?? []).some((r) => r.startsWith('Special character')) &&
-        !u.id.startsWith('og-shaman-'),
+        !u.id.startsWith('og-shaman-') &&
+        // A Boss takes his regiment's kit (p.80).
+        !u.takesRegimentKit,
     )
-    // 6 Warbosses + 6 Battle Standards + 6 Big Bosses + 6 Bosses.
-    expect(characters.length, 'non-special, non-Shaman O&G characters').toBe(24)
+    // 6 Warbosses + 6 Battle Standards + 6 Big Bosses.
+    expect(characters.length, 'non-special, non-Shaman O&G characters').toBe(18)
 
     for (const unit of characters) {
       const opts = unit.options ?? []
@@ -821,7 +818,7 @@ describe('OLD-22: Ogres are a Regiment, not a Monster', () => {
       pointsLimit: 1000,
       entries: [{ id: '1', unitId: 'og-ogres', size: 3, optionIds: [], magicItemIds: [] }],
     }
-    const points = entryPoints(roster.entries[0], og)
+    const points = entryPoints(roster.entries[0], og, roster.entries)
     expect(points).toBe(120) // 3 * 40, no options bought
 
     const s = summarize(roster, og)
@@ -911,7 +908,7 @@ describe('OLD-27: Giants are a Regiment, not a Monster', () => {
       pointsLimit: 1000,
       entries: [{ id: '1', unitId: 'og-giant', size: 2, optionIds: [], magicItemIds: [] }],
     }
-    const points = entryPoints(roster.entries[0], og)
+    const points = entryPoints(roster.entries[0], og, roster.entries)
     expect(points).toBe(400) // 2 * 200, no options
 
     const s = summarize(roster, og)
@@ -1002,7 +999,7 @@ describe('OLD-28: Trolls and Snotlings are Regiments, not Monsters', () => {
       ],
     })
 
-    expect(entryPoints(roster(['troll-type-stone']).entries[1], og)).toBe(195) // 3 * 65, type is free
+    expect(entryPoints(roster(['troll-type-stone']).entries[1], og, [])).toBe(195) // 3 * 65, type is free
 
     const groupViolations = (optionIds: string[]) =>
       validateRoster(roster(optionIds), og, 'en').filter((v) => v.rule === 'options-exclusive-group')
@@ -1054,7 +1051,7 @@ describe('OLD-25: war-machine crew equipment is a real priced option', () => {
     const army = getArmy(armyId)!
     return entryPoints(
       { id: 'e', unitId, size: 1, optionIds: ['light-armour'], magicItemIds: [] },
-      army,
+      army, [],
     )
   }
 
@@ -1153,7 +1150,7 @@ describe('OLD-31: the Tiranoc Chariot prices its per-crewman options per crewman
   const withOptions = (...optionIds: string[]): number =>
     entryPoints(
       { id: 'e', unitId: 'he-tiranoc-chariot', size: 1, optionIds, magicItemIds: [] },
-      getArmy('high-elves')!,
+      getArmy('high-elves')!, [],
     )
 
   it('the base chariot is the book\'s 84 points', () => {
@@ -1302,7 +1299,7 @@ describe('OLD-32 — High Elves profiles match the book', () => {
     expect(
       entryPoints(
         { id: 'e', unitId: 'he-silver-helms', size: 5, optionIds: ['barding'], magicItemIds: [] },
-        he(),
+        he(), [],
       ),
     ).toBe(195)
   })
@@ -1463,7 +1460,7 @@ describe('OLD-34 — High Elf characters may ride a Tiranoc Chariot', () => {
   const riding = (unitId: string, ...optionIds: string[]) =>
     entryPoints(
       { id: 'e', unitId, size: 1, optionIds, mountId: 'mount-tiranoc-chariot', magicItemIds: [] },
-      he(),
+      he(), [],
     )
 
   // Every generic character type states the permission in its own entry.
@@ -1828,12 +1825,12 @@ describe('OLD-36 — High Elves army-list gaps', () => {
     expect((reavers.options ?? []).find((o) => o.id === 'cav-lance')!.pointsPerModel).toBe(2)
     // 5 Reavers at 25 + 2 shield each = 135; with bows and lances too: 5 × 33 = 165.
     expect(
-      entryPoints({ id: 'e', unitId: 'he-ellyrian-reavers', size: 5, optionIds: ['shield'], magicItemIds: [] }, he()),
+      entryPoints({ id: 'e', unitId: 'he-ellyrian-reavers', size: 5, optionIds: ['shield'], magicItemIds: [] }, he(), []),
     ).toBe(135)
     expect(
       entryPoints(
         { id: 'e', unitId: 'he-ellyrian-reavers', size: 5, optionIds: ['shield', 'bows', 'cav-lance'], magicItemIds: [] },
-        he(),
+        he(), [],
       ),
     ).toBe(165)
   })
@@ -1857,7 +1854,7 @@ describe('OLD-36 — High Elves army-list gaps', () => {
       }
       // Riding it puts the monster's points on the character's entry.
       expect(
-        entryPoints({ id: 'e', unitId: 'he-hero', size: 1, optionIds: [], mountId: m.id, magicItemIds: [] }, he()),
+        entryPoints({ id: 'e', unitId: 'he-hero', size: 1, optionIds: [], mountId: m.id, magicItemIds: [] }, he(), []),
       ).toBe(104 + m.points)
     })
   }
@@ -1894,7 +1891,7 @@ describe('OLD-36 — High Elves army-list gaps', () => {
       expect(u.isCharacter ?? false).toBe(false)
       // Fielded alone it is a monster, so it lands in the 0-25% monster cap.
       const entry = { id: '1', unitId: m.id, size: 1, optionIds: [], magicItemIds: [] }
-      expect(entryPoints(entry, he())).toBe(m.points)
+      expect(entryPoints(entry, he(), [])).toBe(m.points)
       expect(pointsByRole([entry], he()).monster).toBe(m.points)
     })
   }
@@ -2020,7 +2017,7 @@ describe('Empire — sample legal list validates cleanly', () => {
         { id: '4', unitId: 'emp-white-wolf-knights', size: 5, optionIds: [], magicItemIds: [] },
       ],
     }
-    const total = roster.entries.reduce((s, e) => s + entryPoints(e, empire), 0)
+    const total = roster.entries.reduce((s, e) => s + entryPoints(e, empire, []), 0)
     expect(total).toBeLessThanOrEqual(1000)
     expect(validateRoster(roster, empire)).toEqual([])
   })
@@ -2379,6 +2376,8 @@ describe('OLD-43 — units and mounts print the book\'s own token', () => {
       ...CHASSIS_DICE_ATTACKS.map((r) => `${r.unit}/${r.profile}/A`),
       ...NOTED.map((r) => `${r.mount ?? r.unit}/${r.column}`),
       ...PROFILE_NOTED.map((r) => `${r.unit}/${r.profile}/${r.column}`),
+      // The Undead Chariot's own row, ridden by a character (No Muertos p.84).
+      'mount-skeleton-chariot/Chariot/A',
     ])
     const check = (key: string, notes?: Record<string, string>) => {
       for (const column of Object.keys(notes ?? {})) {
@@ -2396,8 +2395,8 @@ describe('OLD-43 — units and mounts print the book\'s own token', () => {
         const blocks = [
           ...(unit.profiles ?? []),
           ...(unit.mount ? [unit.mount] : []),
-          ...(unit.mounts ?? []).flatMap((m) => m.profiles ?? []),
         ]
+        for (const m of unit.mounts ?? []) for (const p of m.profiles ?? []) check(`${m.id}/${p.name}`, p.statNotes)
         for (const p of blocks) {
           check(`${unit.id}/${p.name}`, p.statNotes)
           check(`${unit.id}/${p.name}`, p.statNotesEs)
@@ -2612,11 +2611,14 @@ describe('a model wears one body armour — light, heavy or Chaos (Reglamento p.
       'cd-general', 'cd-hero', 'cd-hobgoblin-hero', 'cd-sorcerer',
       'ch-battle-standard',
       // OLD-77 — the Beastman characters' p.106-107 list: light or heavy armour.
-      // OLD-80 — the Beastman Champion's p.110 keeper kit: light or heavy armour.
-      'ch-beast-battle-standard', 'ch-beast-champion', 'ch-beast-chieftain', 'ch-beastlord',
+      // OLD-80: the hound keeper's p.110 kit has light or heavy armour.
+      'ch-beast-battle-standard', 'ch-beast-chieftain', 'ch-beast-hound-keeper', 'ch-beastlord',
       'ch-champion', 'ch-hero', 'ch-lord', 'ch-ogres',
       'no-norse-dwarfs',
-      'ud-skeleton-warriors',
+      // p.78's Equipment List, for every Undead character of pp.79-80.
+      'ud-battle-standard', 'ud-general-great-necromancer', 'ud-general-undead-necromancer',
+      'ud-general-vampire-lord', 'ud-mummy-tomb-king', 'ud-necromancer', 'ud-skeleton-warriors',
+      'ud-undead-knight-lord', 'ud-undead-knight-paladin', 'ud-vampire', 'ud-wraith-paladin',
       'vc-skeletons', 'vc-vampire-bsb', 'vc-vampire-count', 'vc-vampire-lord',
       'vc-vampire-neonate', 'vc-wight-bsb', 'vc-wight-lord',
     ])
@@ -2674,12 +2676,12 @@ describe('Reino del Caos pp.100-102 — the Chaos character armoury', () => {
     // Printed p.101 (PDF 103): "No deben invertirse puntos adicionales para ello, pues su
     // coste está incluido en el valor básico"; p.56 says the same.
     const entry = { id: 's', unitId: 'ch-sorcerer', size: 1, optionIds: [markId], magicItemIds: [] }
-    expect(entryPoints(entry, chaos)).toBe(84)
+    expect(entryPoints(entry, chaos, [])).toBe(84)
   })
 
   it('a Chaos Lord still pays for his Mark (Nurgle +40)', () => {
     const entry = { id: 'l', unitId: 'ch-lord', size: 1, optionIds: ['mark-nurgle'], magicItemIds: [] }
-    expect(entryPoints(entry, chaos)).toBe(255 + 40)
+    expect(entryPoints(entry, chaos, [])).toBe(255 + 40)
   })
 
   it('barding (+4) is offered on the Chaos Steed only, to every rider of it', () => {
@@ -2702,7 +2704,7 @@ describe('Reino del Caos pp.100-102 — the Chaos character armoury', () => {
       id: 'l', unitId: 'ch-lord', size: 1, mountId: 'mount-chaos-steed',
       optionIds: ['cav-lance', 'mount-chaos-steed-barding'], magicItemIds: [],
     }
-    expect(entryPoints(entry, chaos)).toBe(265)
+    expect(entryPoints(entry, chaos, [])).toBe(265)
   })
 })
 
@@ -2917,7 +2919,7 @@ describe('OLD-63: special characters charge their book extras', () => {
 
   it.each(rows)('%s %s with %j costs %d', (armyId, unitId, optionIds, expected, extra) => {
     const entry: RosterEntry = { id: 'e', unitId, size: 1, optionIds, magicItemIds: [], ...extra }
-    expect(entryPoints(entry, getArmy(armyId)!)).toBe(expected)
+    expect(entryPoints(entry, getArmy(armyId)!, [])).toBe(expected)
   })
 
   // A locked item cannot be bought on top: a stale pick (a roster saved before
@@ -2950,7 +2952,7 @@ describe('OLD-63: special characters charge their book extras', () => {
   ])('%s %s cannot buy its fixed %s again (stays %d)', (armyId, unitId, itemId, expected) => {
     const a = getArmy(armyId)!
     const entry: RosterEntry = { id: 'e', unitId, size: 1, optionIds: [], magicItemIds: [itemId] }
-    expect(entryPoints(entry, a)).toBe(expected)
+    expect(entryPoints(entry, a, [])).toBe(expected)
     const roster: Roster = { id: 'r', name: 'R', armyId, pointsLimit: 3000, entries: [{ ...entry, magicItemIds: [] }] }
     expect(toggleMagicItem(roster, 'e', itemId, a)).toBe(roster)
   })
@@ -3005,7 +3007,7 @@ describe('OLD-63: special characters charge their book extras', () => {
     ['mount-griffon', 435],
   ])('Karl Franz on %s costs %d', (mountId, expected) => {
     const entry: RosterEntry = { id: 'e', unitId: 'emp-karl-franz', size: 1, optionIds: [], magicItemIds: [], mountId }
-    expect(entryPoints(entry, getArmy('empire')!)).toBe(expected)
+    expect(entryPoints(entry, getArmy('empire')!, [])).toBe(expected)
   })
 
   it('Karl Franz, Helborg and the Patriarch share one mount list', () => {
@@ -3027,7 +3029,7 @@ describe('OLD-63: special characters charge their book extras', () => {
     ['og-skarsnik', 'mount-boar-chariot', 286],
   ])('%s on %s costs %d', (unitId, mountId, expected) => {
     const entry: RosterEntry = { id: 'e', unitId, size: 1, optionIds: [], magicItemIds: [], mountId }
-    expect(entryPoints(entry, getArmy('orcs-and-goblins')!)).toBe(expected)
+    expect(entryPoints(entry, getArmy('orcs-and-goblins')!, [])).toBe(expected)
   })
 
   it('only the special Orcs may ride a Wolf Chariot; the generic Orc characters may not', () => {
@@ -3271,7 +3273,7 @@ describe('special-character rule texts match the book (OLD-68)', () => {
     // The long tag is a statline, not a glossary term, so no article attaches to it.
     expect(findRule(tagStarting(unitOf('high-elves', 'he-tyrion'), 'Rides barded Malhandir'))).toBeUndefined()
     // The character page's 75 stays (the Magia card's 70 is left alone).
-    expect(entryPoints({ id: 'e', unitId: 'he-tyrion', size: 1, optionIds: ['items-on-top'], magicItemIds: [] }, getArmy('high-elves')!)).toBe(675)
+    expect(entryPoints({ id: 'e', unitId: 'he-tyrion', size: 1, optionIds: ['items-on-top'], magicItemIds: [] }, getArmy('high-elves')!, [])).toBe(675)
   })
 
   // Altos Elfos p.82 (PDF 84): Alith Anar fights on foot and leads skirmishing infantry.
@@ -3366,7 +3368,7 @@ describe('special-character rule texts match the book (OLD-68)', () => {
     expect(RULE_PHRASE_ES['May ride a Nightmare (+2)']).toBeUndefined()
     // A roster saved with the old id keeps its price.
     const entry: RosterEntry = { id: 'e', unitId: 'ud-vlad-von-carstein', size: 1, optionIds: [], mountId: 'mount-nightmare', magicItemIds: [] }
-    expect(entryPoints(entry, getArmy('undead')!)).toBe(377)
+    expect(entryPoints(entry, getArmy('undead')!, [])).toBe(377)
   })
 
   // OLD-73: pp.79-80 give the generic vampires the same Corcel Esquelético.
@@ -3390,7 +3392,7 @@ describe('special-character rule texts match the book (OLD-68)', () => {
     expect(clash([])).toHaveLength(0)
     expect(clash(['mi-cruel-sword'])).toHaveLength(1)
     // His fixed Storm Daemon alone keeps the price (340).
-    expect(entryPoints(base, army)).toBe(340)
+    expect(entryPoints(base, army, [])).toBe(340)
   })
 })
 
@@ -3513,7 +3515,7 @@ describe('special characters charge their unit and option costs (OLD-71)', () =>
       expect(u.max).toBe(1)
       expect(u.noCommand).toBe(true)
       expect(u.statLine).toEqual(unitOf('chaos', 'ch-beast-hounds').statLine)
-      expect(entryPoints(entry('ch-khazrak-hounds', { size: 5 }), getArmy('chaos')!)).toBe(50)
+      expect(entryPoints(entry('ch-khazrak-hounds', { size: 5 }), getArmy('chaos')!, [])).toBe(50)
     })
 
     it('leave the ordinary hound units at 12', () => {
@@ -3560,10 +3562,10 @@ describe('special characters charge their unit and option costs (OLD-71)', () =>
 
     it('price per model, equipment and command group included, in Regiments', () => {
       const chaos = getArmy('chaos')!
-      expect(entryPoints(entry('ch-swords-of-chaos-warriors', { size: 10 }), chaos)).toBe(260)
+      expect(entryPoints(entry('ch-swords-of-chaos-warriors', { size: 10 }), chaos, [])).toBe(260)
       // (26 + Chaos armour 7) x 10 + a standard at one equipped model (p.103: no extra points).
-      expect(entryPoints(entry('ch-swords-of-chaos-warriors', { size: 10, optionIds: ['chaos-armour', 'standard'] }), chaos)).toBe(363)
-      expect(entryPoints(entry('ch-swords-of-chaos-knights', { size: 5 }), chaos)).toBe(350)
+      expect(entryPoints(entry('ch-swords-of-chaos-warriors', { size: 10, optionIds: ['chaos-armour', 'standard'] }), chaos, [])).toBe(363)
+      expect(entryPoints(entry('ch-swords-of-chaos-knights', { size: 5 }), chaos, [])).toBe(350)
       const byRole = pointsByRole([entry('ch-archaon'), entry('ch-swords-of-chaos-knights', { size: 5 })], chaos)
       expect(byRole.regiment).toBe(350)
       expect(byRole.character).toBe(630)
@@ -3604,8 +3606,8 @@ describe('special characters charge their unit and option costs (OLD-71)', () =>
 
     it('pay the +1 from Regiments, Bertrand stays 83 in Characters', () => {
       const bret = getArmy('bretonnia')!
-      expect(entryPoints(entry('br-bowmen-of-bergerac', { size: 10 }), bret)).toBe(90)
-      expect(entryPoints(entry('br-bowmen-of-bergerac', { size: 10, optionIds: ['standard'] }), bret)).toBe(108)
+      expect(entryPoints(entry('br-bowmen-of-bergerac', { size: 10 }), bret, [])).toBe(90)
+      expect(entryPoints(entry('br-bowmen-of-bergerac', { size: 10, optionIds: ['standard'] }), bret, [])).toBe(108)
       const byRole = pointsByRole([entry('br-bertrand'), entry('br-bowmen-of-bergerac', { size: 10 })], bret)
       expect(byRole.regiment).toBe(90)
       expect(byRole.character).toBe(83)
@@ -3613,7 +3615,8 @@ describe('special characters charge their unit and option costs (OLD-71)', () =>
 
     it('need Bertrand, and Bertrand needs them', () => {
       expect(selectionFindings('bretonnia', [entry('br-bowmen-of-bergerac', { size: 10 })]).map((v) => v.rule)).toEqual(['unit-requires'])
-      expect(selectionFindings('bretonnia', [entry('br-bertrand')]).map((v) => v.rule)).toEqual(['unit-requires'])
+      expect(selectionFindings('bretonnia', [entry('br-bertrand')])).toEqual([])
+      expect(unitOf('bretonnia', 'br-bertrand').leads).toEqual(['br-bowmen-of-bergerac'])
       expect(selectionFindings('bretonnia', [entry('br-bertrand'), entry('br-bowmen-of-bergerac', { size: 10 })])).toEqual([])
     })
   })
@@ -3626,8 +3629,8 @@ describe('special characters charge their unit and option costs (OLD-71)', () =>
     expect(throne).toMatchObject({ name: 'Throne of Power', pointsPerModel: 140, flat: true })
     expect(throne.description).toMatch(/High King/)
     expect(throne.descEs).toMatch(/Alto Rey/)
-    expect(entryPoints(entry('dw-general'), dwarfs)).toBe(160)
-    expect(entryPoints(entry('dw-general', { optionIds: ['throne-of-power'] }), dwarfs)).toBe(300)
+    expect(entryPoints(entry('dw-general'), dwarfs, [])).toBe(160)
+    expect(entryPoints(entry('dw-general', { optionIds: ['throne-of-power'] }), dwarfs, [])).toBe(300)
   })
 
   // Mercenarios printed p.28: Money Lender "+25 points"; "between 5 and 20 bodyguards ... Each
@@ -3659,7 +3662,7 @@ describe('special characters charge their unit and option costs (OLD-71)', () =>
       [['bodyguard', 'bodyguard-standard', 'bodyguard-musician'], 242, { 'bodyguard-shields': 5 }],
       [['money-lender', 'bodyguard', 'bodyguard-standard', 'bodyguard-musician'], 462, { 'extra-bodyguards': 15, 'bodyguard-shields': 20 }],
     ])('with %j costs %d (counts %j)', (optionIds, expected, optionCounts) => {
-      expect(entryPoints(entry('dow-paymaster', { optionIds, optionCounts }), dow())).toBe(expected)
+      expect(entryPoints(entry('dow-paymaster', { optionIds, optionCounts }), dow(), [])).toBe(expected)
     })
 
     it('count toward Characters', () => {
@@ -3766,7 +3769,7 @@ describe('Reino del Caos pp.118-119: Chaos Trolls and Dragon Ogres form units', 
     ['ch-dragon-ogres', ['light-armour', 'add-hand-weapon'], 90],
   ])('%s: a unit of 3 with %j and a standard bearer costs 3 + 2 equipped models (%d each)', (id, optionIds, model) => {
     const e = entry(id, 3, [...optionIds, 'standard'])
-    expect(entryPoints(e, chaos)).toBe(5 * model)
+    expect(entryPoints(e, chaos, [])).toBe(5 * model)
     expect(pointsByRole([e], chaos).monster).toBe(5 * model)
     expect(pointsByRole([e], chaos).regiment).toBe(0)
   })
@@ -3775,7 +3778,7 @@ describe('Reino del Caos pp.118-119: Chaos Trolls and Dragon Ogres form units', 
     for (const id of ['ch-chaos-trolls', 'ch-dragon-ogres']) {
       const unit = chaos.units.find((u) => u.id === id)!
       expect((unit.options ?? []).map((o) => o.id)).toEqual(expect.arrayContaining(['standard', 'musician']))
-      expect(entryPoints(entry(id, 1), chaos)).toBe(unit.pointsPerModel)
+      expect(entryPoints(entry(id, 1), chaos, [])).toBe(unit.pointsPerModel)
     }
   })
 
@@ -3803,7 +3806,7 @@ describe('OLD-83: Harpies and Swarms are Grey Infernal monsters that form units'
     expect(unit(id).role).toBe('monster')
     expect(unit(id).formsUnits).toBe(true)
     const e = entry(id, size)
-    expect(entryPoints(e, chaos)).toBe(size * each)
+    expect(entryPoints(e, chaos, [])).toBe(size * each)
     expect(pointsByRole([e], chaos).monster).toBe(size * each)
     expect(pointsByRole([e], chaos).regiment).toBe(0)
   })
@@ -3855,7 +3858,7 @@ describe('OLD-76: Chaos Marauders, Marauder Horsemen and Chaos Hounds may take a
   const unit = (id: string) => chaos.units.find((u) => u.id === id)!
   const opt = (unitId: string, id: string) => (unit(unitId).options ?? []).find((o) => o.id === id)
   const pts = (unitId: string, size: number, optionIds: string[]) =>
-    entryPoints({ id: 'e', unitId, size, optionIds, magicItemIds: [] }, chaos)
+    entryPoints({ id: 'e', unitId, size, optionIds, magicItemIds: [] }, chaos, [])
   const WARRIOR = { M: 4, WS: 6, BS: 6, S: 4, T: 4, W: 1, I: 6, A: 2, Ld: 9 }
 
   it('Marauders: a Chaos Warrior officer at +21 plus the unit kit, Chaos armour +10', () => {
@@ -3918,6 +3921,7 @@ describe('OLD-80: the Beastman Champion leads Gors, Ungors, Bestigors and Chaos 
 
   it.each([
     ['ch-beast-champion', 60],
+    ['ch-beast-hound-keeper', 60],
     ['ch-bestigor-champion', 65],
   ])('%s: a champion-rank character with one magic item, at %d points', (id, points) => {
     const u = unit(id)
@@ -3934,31 +3938,33 @@ describe('OLD-80: the Beastman Champion leads Gors, Ungors, Bestigors and Chaos 
   it("as a hound keeper he buys p.110's kit: one extra weapon, a shield, light or heavy armour", () => {
     // "arma de mano adicional (+1 punto), Arma a Dos Manos (+2 puntos), Alabarda (+2 puntos),
     // Lanza (+1 punto), o Flagelo (+1 punto) ... Escudo (+1 punto), y Armadura Ligera (+2
-    // puntos) o Armadura Pesada (+3 puntos)". Gors (p.108) and Ungors (p.108, "Lanza +1 punto,
-    // Escudo +1 punto") take a subset of it, to match their unit.
-    const price = Object.fromEntries((unit('ch-beast-champion').options ?? []).map((o) => [o.id, o.pointsPerModel]))
+    // puntos) o Armadura Pesada (+3 puntos)".
+    const price = Object.fromEntries((unit('ch-beast-hound-keeper').options ?? []).map((o) => [o.id, o.pointsPerModel]))
     expect(price).toEqual({
       'add-hand-weapon': 1, 'two-hand': 2, halberd: 2, spear: 1, flail: 1,
       shield: 1, 'light-armour': 2, 'heavy-armour': 3,
     })
-    expect(entryPoints(entry('ch-beast-champion', ['halberd', 'shield', 'heavy-armour']), chaos)).toBe(66)
+    expect(entryPoints(entry('ch-beast-hound-keeper', ['halberd', 'shield', 'heavy-armour']), chaos, [])).toBe(66)
   })
 
-  it('the Bestigor Champion comes with halberd and heavy armour and may add a shield (p.109)', () => {
-    const u = unit('ch-bestigor-champion')
-    expect((u.options ?? []).map((o) => [o.id, o.pointsPerModel])).toEqual([['shield', 1]])
-    expect(entryPoints(entry('ch-bestigor-champion', ['shield']), chaos)).toBe(66)
-    expect(u.max).toBe(1)
+  it('the Bestigor Champion comes with halberd and heavy armour, and has a shield when they do (p.109)', () => {
+    const led = entry('ch-bestigors', ['shield'], 5)
+    const champion = { ...entry('ch-bestigor-champion'), leadsEntryId: led.id }
+    expect(entryPoints(champion, chaos, [led, champion])).toBe(66)
+    expect(unit('ch-bestigor-champion').max).toBe(1)
   })
 
   it('each needs a unit he may lead', () => {
     expect(requires([entry('ch-beast-champion')]).length).toBe(1)
     expect(requires([entry('ch-bestigor-champion')]).length).toBe(1)
-    for (const led of ['ch-gors', 'ch-ungors', 'ch-beast-hounds', 'ch-khazrak-hounds']) {
-      expect(requires([entry('ch-beast-champion'), entry(led, [], 5)]), led).toEqual([])
+    for (const [champion, led] of [
+      ['ch-beast-champion', 'ch-gors'], ['ch-beast-champion', 'ch-ungors'],
+      ['ch-beast-hound-keeper', 'ch-beast-hounds'], ['ch-beast-hound-keeper', 'ch-khazrak-hounds'],
+    ]) {
+      expect(requires([entry(champion), entry(led, [], 5)]), led).toEqual([])
     }
     // The Warrior-host hounds have their own Chaos Warrior keeper (OLD-76), not this one.
-    expect(requires([entry('ch-beast-champion'), entry('ch-hounds', [], 5)]).length).toBe(1)
+    expect(requires([entry('ch-beast-hound-keeper'), entry('ch-hounds', [], 5)]).length).toBe(1)
     expect(requires([entry('ch-bestigor-champion'), entry('ch-gors', [], 5)]).length).toBe(1)
     expect(requires([entry('ch-bestigor-champion'), entry('ch-bestigors', [], 5)])).toEqual([])
   })

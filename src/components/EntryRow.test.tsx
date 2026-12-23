@@ -16,7 +16,7 @@ function entry(unitId: string, over: Partial<RosterEntry> = {}): RosterEntry {
 }
 
 // These render-only tests never write, so a no-op commit is enough.
-const props = { actions: entryActions(() => {}, army, 'e1'), canMoveUp: false, canMoveDown: false }
+const props = { entries: [], actions: entryActions(() => {}, army, 'e1'), canMoveUp: false, canMoveDown: false }
 
 let container: HTMLDivElement
 let root: Root
@@ -594,7 +594,7 @@ describe('EntryRow counted options (OLD-63)', () => {
       id: 'r1', name: 'R', armyId: 'empire', pointsLimit: 2000, entries: [start],
     })
     const actions = entryActions((fn) => setRoster(fn), synth, start.id)
-    return <EntryRow entry={roster.entries[0]} army={synth} actions={actions} canMoveUp={false} canMoveDown={false} />
+    return <EntryRow entries={roster.entries} entry={roster.entries[0]} army={synth} actions={actions} canMoveUp={false} canMoveDown={false} />
   }
 
   function typeInto(input: HTMLInputElement, value: string) {
@@ -675,7 +675,7 @@ describe('EntryRow Battle Standard Bearer toggle', () => {
       entries: [entry('emp-ludwig', { size: 1 })],
     }
     const actions = entryActions((fn) => { roster = fn(roster) }, army, 'e1')
-    render(<EntryRow entry={roster.entries[0]} army={army} actions={actions} canMoveUp={false} canMoveDown={false} />)
+    render(<EntryRow entries={roster.entries} entry={roster.entries[0]} army={army} actions={actions} canMoveUp={false} canMoveDown={false} />)
     expand()
     act(() => bsbButton()!.click())
     expect(roster.entries[0].isBSB).toBe(true)
@@ -1122,7 +1122,7 @@ describe('EntryRow lore info icon', () => {
 
   it('opens every spell of a lore from its ⓘ, before any lore is chosen', () => {
     setLang('en')
-    render(<EntryRow entry={entry('ch-sorcerer', { size: 1 })} army={chaos} {...chaosProps} />)
+    render(<EntryRow entries={[]} entry={entry('ch-sorcerer', { size: 1 })} army={chaos} {...chaosProps} />)
     expand()
     // No lore picked yet, so no inline spell list.
     expect(container.querySelector('.spell-list')).toBeNull()
@@ -1137,7 +1137,7 @@ describe('EntryRow lore info icon', () => {
 
   it('labels the icon and lists the spells in Spanish', () => {
     setLang('es')
-    render(<EntryRow entry={entry('ch-sorcerer', { size: 1 })} army={chaos} {...chaosProps} />)
+    render(<EntryRow entries={[]} entry={entry('ch-sorcerer', { size: 1 })} army={chaos} {...chaosProps} />)
     expand()
     act(() => loreInfo('Hechizos de Magia de Tzeentch')!.click())
     const dialog = document.querySelector('.modal') as HTMLElement
@@ -1145,4 +1145,58 @@ describe('EntryRow lore info icon', () => {
     const first = getLore('tzeentch')!.spells[0]
     expect(dialog.querySelector('.lore-spell-name')?.textContent).toBe(first.nameEs ?? first.name)
   })
+})
+
+describe('EntryRow for a regiment champion', () => {
+  function Champion({ onChange }: { onChange: (r: { entries: RosterEntry[] }) => void }) {
+    const [roster, setRoster] = useState({
+      id: 'r', name: 't', armyId: 'empire', pointsLimit: 1000,
+      entries: [
+        entry('emp-paladin', { size: 1 }),
+        entry('emp-halberdiers', { id: 'h1', optionIds: ['shield'] }),
+        entry('emp-halberdiers', { id: 'h2' }),
+      ],
+    })
+    const actions = entryActions((fn) => setRoster((prev) => { const next = fn(prev) as typeof prev; onChange(next); return next }), army, 'e1')
+    return <EntryRow entries={roster.entries} entry={roster.entries[0]} army={army} actions={actions} canMoveUp={false} canMoveDown={false} />
+  }
+
+  it('picks the regiment from those in the list, then shows and charges its kit', () => {
+    setLang('en')
+    let entries: RosterEntry[] = []
+    render(<Champion onChange={(r) => { entries = r.entries }} />)
+    expand()
+    const select = container.querySelector<HTMLSelectElement>('.regiment-picker select')!
+    expect([...select.options].map((o) => o.text)).toEqual(['Choose a regiment', '5× Halberdiers (1)', '5× Halberdiers (2)'])
+    const before = Number(container.querySelector('.entry-pts')!.textContent!.match(/\d+/)![0])
+    act(() => {
+      select.value = 'h1'
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    expect(entries[0].leadsEntryId).toBe('h1')
+    expect(container.textContent).toContain('Kit of the regiment: Halberd, Shield (+3)')
+    expect(Number(container.querySelector('.entry-pts')!.textContent!.match(/\d+/)![0])).toBe(before + 3)
+  })
+
+  it('says so when the list has no regiment for him', () => {
+    setLang('es')
+    render(<EntryRow entry={entry('emp-paladin', { size: 1 })} army={army} {...props} />)
+    expand()
+    expect(container.textContent).toContain('No hay en la lista ningún regimiento que pueda dirigir.')
+  })
+})
+
+// Enanos p.81: only a Dwarf special character may leave his own items at home.
+it('EntryRow lets a Dwarf special character untick his own runes', () => {
+  setLang('en')
+  const dwarfs = getArmy('dwarfs')!
+  let roster = { id: 'r', name: 't', armyId: 'dwarfs', pointsLimit: 0, entries: [entry('dw-king-kazador', { size: 1 })] }
+  const actions = entryActions((fn) => { roster = fn(roster) as typeof roster }, dwarfs, 'e1')
+  render(<EntryRow entries={roster.entries} entry={roster.entries[0]} army={dwarfs} actions={actions} canMoveUp={false} canMoveDown={false} />)
+  expand()
+  const row = [...container.querySelectorAll('label')].find((l) => l.textContent!.includes('Hammer of Karak Azul'))!
+  const box = row.querySelector('input')!
+  expect(box.checked).toBe(true)
+  act(() => box.click())
+  expect(roster.entries[0].leftOutIds).toEqual(['weapon-runes'])
 })

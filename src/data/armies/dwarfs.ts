@@ -113,6 +113,7 @@ const units: UnitProfile[] = [
     characterRank: 'champion',
     // p.84: "Cualquier regimiento puede tener un Paladín [...] La excepción son las unidades de Matadores".
     leads: ['dw-warriors', 'dw-longbeards', 'dw-hammerers', 'dw-ironbreakers', 'dw-quarrellers', 'dw-thunderers', 'dw-miners'],
+    takesRegimentKit: true,
     canBeGeneral: false,
     specialRules: [
       'Leads a regiment; armed and equipped as the rest of the unit',
@@ -243,8 +244,11 @@ const units: UnitProfile[] = [
   // OLD-69: each rune group is one runic item, a magic item that uses a slot of the
   // allowance (Enanos p.24 and p.80). Its master runes join army-wide uniqueness
   // (p.24, Law 4: no master rune may be used more than once).
+  // p.81: their items are priced apart "para que puedan cambiarse o no emplearse", so each may be
+  // left out and its slot reused (`fixedItemsOptional`, owner ruling 2026-12-22).
   {
     id: 'dw-king-kazador',
+    fixedItemsOptional: true,
     name: 'King Kazador of Karak Azul',
     nameEs: 'Rey Kazador de Karak Azul',
     role: 'character',
@@ -257,8 +261,8 @@ const units: UnitProfile[] = [
     // Enanos p.90: the book prices the runes per group, "+Runas de Arma +170 / +Runas de
     // Defensa +100 / +Runas Talismánicas +50", all carried by his fixed kit (OLD-63).
     fixedExtras: [
-      { id: 'weapon-runes', name: 'Weapon Runes (Hammer of Karak Azul)', nameEs: 'Runas de Arma (Martillo de Karak Azul)', points: 170, magicItem: true, uniqueItemIds: ['mi-master-rune-of-death'] },
-      { id: 'defence-runes', name: 'Defence Runes (Armour of the King of Karak Azul)', nameEs: 'Runas de Defensa (Armadura del Rey de Karak Azul)', points: 100, magicItem: true, uniqueItemIds: ['mi-master-rune-of-adamant'] },
+      { id: 'weapon-runes', category: 'weapon', name: 'Weapon Runes (Hammer of Karak Azul)', nameEs: 'Runas de Arma (Martillo de Karak Azul)', points: 170, magicItem: true, uniqueItemIds: ['mi-master-rune-of-death'] },
+      { id: 'defence-runes', category: 'armour', name: 'Defence Runes (Armour of the King of Karak Azul)', nameEs: 'Runas de Defensa (Armadura del Rey de Karak Azul)', points: 100, magicItem: true, uniqueItemIds: ['mi-master-rune-of-adamant'] },
       { id: 'talismanic-runes', name: 'Talismanic Runes (Horn of Storms)', nameEs: 'Runas Talismánicas (Cuerno de las Tormentas)', points: 50, magicItem: true, uniqueItemIds: ['mi-master-rune-of-dread'] },
     ],
     specialRules: [
@@ -270,6 +274,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'dw-ungrim-ironfist',
+    fixedItemsOptional: true,
     name: 'Ungrim Ironfist, Slayer King of Karak Kadrin',
     nameEs: 'Ungrim Puño de Hierro, Rey Matador de Karak Kadrin',
     role: 'character',
@@ -281,8 +286,8 @@ const units: UnitProfile[] = [
     max: 1,
     // Enanos p.91: runes priced per group, +90 / +55 / +70 (OLD-63).
     fixedExtras: [
-      { id: 'weapon-runes', name: 'Weapon Runes (Axe of Dargo)', nameEs: 'Runas de Arma (Hacha de Dargo)', points: 90, magicItem: true },
-      { id: 'defence-runes', name: 'Defence Runes (Crown of the Slayers)', nameEs: 'Runas de Defensa (Corona de los Matadores)', points: 55, magicItem: true },
+      { id: 'weapon-runes', category: 'weapon', name: 'Weapon Runes (Axe of Dargo)', nameEs: 'Runas de Arma (Hacha de Dargo)', points: 90, magicItem: true },
+      { id: 'defence-runes', category: 'armour', name: 'Defence Runes (Crown of the Slayers)', nameEs: 'Runas de Defensa (Corona de los Matadores)', points: 55, magicItem: true },
       { id: 'talismanic-runes', name: 'Talismanic Runes (Dragon Cloak)', nameEs: 'Runas Talismánicas (Capa de Dragón)', points: 70, magicItem: true, uniqueItemIds: ['mi-master-rune-of-spite'] },
     ],
     specialRules: [
@@ -294,6 +299,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'dw-kragg-the-grim',
+    fixedItemsOptional: true,
     name: 'Kragg the Grim, Lord of the Runes',
     nameEs: 'Kragg el Severo, Señor de las Runas',
     role: 'character',
@@ -308,8 +314,8 @@ const units: UnitProfile[] = [
     max: 1,
     // Enanos p.92: runes priced per group, +165 / +150 / +45 (OLD-63).
     fixedExtras: [
-      { id: 'weapon-runes', name: 'Weapon Runes (Hammer of Kragg)', nameEs: 'Runas de Arma (Martillo de Kragg)', points: 165, magicItem: true },
-      { id: 'defence-runes', name: 'Defence Runes (Armour of Kragg)', nameEs: 'Runas de Defensa (Armadura de Kragg)', points: 150, magicItem: true, uniqueItemIds: ['mi-master-rune-of-adamant'] },
+      { id: 'weapon-runes', category: 'weapon', name: 'Weapon Runes (Hammer of Kragg)', nameEs: 'Runas de Arma (Martillo de Kragg)', points: 165, magicItem: true },
+      { id: 'defence-runes', category: 'armour', name: 'Defence Runes (Armour of Kragg)', nameEs: 'Runas de Defensa (Armadura de Kragg)', points: 150, magicItem: true, uniqueItemIds: ['mi-master-rune-of-adamant'] },
       { id: 'talismanic-runes', name: 'Talismanic Runes (Runic Staff)', nameEs: 'Runas Talismánicas (Bastón Rúnico)', points: 45, magicItem: true },
     ],
     specialRules: [
@@ -321,6 +327,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'dw-gotrek',
+    fixedItemsOptional: true,
     name: 'Gotrek Gurnisson',
     nameEs: 'Gotrek Gurnisson',
     role: 'character',
@@ -343,6 +350,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'dw-felix',
+    fixedItemsOptional: true,
     name: 'Felix Jaeger',
     nameEs: 'Felix Jaeger',
     role: 'character',
@@ -365,6 +373,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'dw-thorgrim',
+    fixedItemsOptional: true,
     name: 'High King Thorgrim Grudgebearer',
     nameEs: 'Alto Rey Thorgrim Portarrencores',
     role: 'character',
@@ -398,6 +407,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'dw-josef-bugman',
+    fixedItemsOptional: true,
     name: 'Josef Bugman',
     nameEs: 'Josef Bugman',
     role: 'character',
@@ -410,7 +420,7 @@ const units: UnitProfile[] = [
     // Enanos p.95: "+Runas de Armas +40 / +Jarra de Cerveza Rúnica +25". The tankard is a
     // fixed item at his page price; the magic-item card stays at 50 (Magia p.38, p.74).
     fixedExtras: [
-      { id: 'weapon-runes', name: "Weapon Runes (Bugman's rune axe)", nameEs: 'Runas de Arma (hacha rúnica de Bugman)', points: 40, magicItem: true },
+      { id: 'weapon-runes', category: 'weapon', name: "Weapon Runes (Bugman's rune axe)", nameEs: 'Runas de Arma (hacha rúnica de Bugman)', points: 40, magicItem: true },
     ],
     fixedMagicItems: [{ id: 'mi-bugmans-tankard', points: 25 }],
     specialRules: [
@@ -421,6 +431,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'dw-burlok-damminson',
+    fixedItemsOptional: true,
     name: 'Burlok Damminson, Master Engineer',
     nameEs: 'Burlok Damminson, Maestro Ingeniero',
     role: 'character',
@@ -432,8 +443,8 @@ const units: UnitProfile[] = [
     max: 1,
     // Enanos p.96: runes priced per group, +25 / +55 (OLD-63).
     fixedExtras: [
-      { id: 'weapon-runes', name: "Weapon Runes (Burlok's Hammer)", nameEs: 'Runas de Arma (Martillo de Burlok)', points: 25, magicItem: true, uniqueItemIds: ['mi-master-rune-of-swiftness'] },
-      { id: 'defence-runes', name: "Defence Runes (Burlok's Armour)", nameEs: 'Runas de Defensa (Armadura de Burlok)', points: 55, magicItem: true },
+      { id: 'weapon-runes', category: 'weapon', name: "Weapon Runes (Burlok's Hammer)", nameEs: 'Runas de Arma (Martillo de Burlok)', points: 25, magicItem: true, uniqueItemIds: ['mi-master-rune-of-swiftness'] },
+      { id: 'defence-runes', category: 'armour', name: "Defence Runes (Burlok's Armour)", nameEs: 'Runas de Defensa (Armadura de Burlok)', points: 55, magicItem: true },
     ],
     specialRules: [
       'Special character (Master Engineer; +1 rune modifier)',
@@ -445,6 +456,7 @@ const units: UnitProfile[] = [
   // ===== Regiments (25%+) =====
   {
     id: 'dw-longbeards',
+    championKit: ['heavy-armour', 'shield'],
     name: 'Longbeards',
     nameEs: 'Barbaslargas',
     role: 'regiment',
@@ -462,6 +474,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'dw-hammerers',
+    championKit: ['heavy-armour', 'shield'],
     name: 'Hammerers',
     nameEs: 'Martilladores',
     role: 'regiment',
@@ -480,6 +493,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'dw-ironbreakers',
+    championKit: ['heavy-armour', 'shield'],
     name: 'Ironbreakers',
     nameEs: 'Rompehierros',
     role: 'regiment',
@@ -498,6 +512,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'dw-warriors',
+    championKit: ['light-armour', 'shield'],
     name: 'Dwarf Warriors',
     nameEs: 'Guerreros Enanos',
     role: 'regiment',
@@ -514,6 +529,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'dw-quarrellers',
+    championKit: ['light-armour', 'crossbow'],
     name: 'Crossbowmen',
     nameEs: 'Ballesteros',
     role: 'regiment',
@@ -530,6 +546,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'dw-thunderers',
+    championKit: ['light-armour', 'handgun'],
     name: 'Thunderers',
     nameEs: 'Atronadores',
     role: 'regiment',
@@ -544,6 +561,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'dw-miners',
+    championKit: ['heavy-armour', 'great-weapon'],
     name: 'Dwarf Miners',
     nameEs: 'Mineros',
     role: 'regiment',

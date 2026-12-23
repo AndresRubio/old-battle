@@ -107,6 +107,7 @@ const units: UnitProfile[] = [
     characterRank: 'champion',
     // p.24: "Any regiments of Huscarls, Thralls or Bondsmen may be led by a Champion".
     leads: ['no-huscarls', 'no-thralls', 'no-bondsmen'],
+    takesRegimentKit: true,
     specialRules: [
       'Any regiment of Huscarls, Thralls or Bondsmen may be led by a Champion',
       'Always armed and equipped as the rank and file of his regiment',
@@ -140,6 +141,7 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: ['no-norse-dwarfs'],
+    takesRegimentKit: true,
     specialRules: [
       'May lead a regiment of Norse Dwarfs; armed as the rank and file',
       'Dwarfs — hate all Orcs and Goblins, Elf Grudge, Dwarf movement/pursuit rules',
@@ -173,6 +175,7 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: ['no-valkyries'],
+    takesRegimentKit: true,
     specialRules: [
       'May lead a regiment of Valkyries; armed as the rank and file',
       'Counter-charge; ignores terrain penalties; Shield Parry (always saves on a 6)',
@@ -213,12 +216,13 @@ const units: UnitProfile[] = [
     ],
   },
   {
+    // Norsca army list p.25 prints Ld 7 (the bestiary, p.19, has 8): the list wins by owner ruling, 2026-12-22.
     id: 'no-master-shaman',
     name: 'Master Shaman',
     nameEs: 'Maestro Chamán',
     role: 'character',
     pointsPerModel: 212,
-    statLine: { M: 4, WS: 5, BS: 4, S: 4, T: 4, W: 3, I: 5, A: 2, Ld: 8 },
+    statLine: { M: 4, WS: 5, BS: 4, S: 4, T: 4, W: 3, I: 5, A: 2, Ld: 7 },
     isCharacter: true,
     characterRank: 'wizard3',
     lores: ['amber', 'ice'],
@@ -365,6 +369,7 @@ const units: UnitProfile[] = [
   // ===== Regiments (25%+; minimum five models unless stated) =====
   {
     id: 'no-huscarls',
+    championKit: ['light-armour', 'shield'],
     name: 'Huscarls',
     nameEs: 'Huscarles',
     role: 'regiment',
@@ -383,6 +388,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'no-bondsmen',
+    championKit: [],
     name: 'Bondsmen',
     nameEs: 'Siervos',
     role: 'regiment',
@@ -398,6 +404,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'no-thralls',
+    championKit: [],
     name: 'Thralls',
     nameEs: 'Esclavos',
     role: 'regiment',
@@ -418,6 +425,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'no-valkyries',
+    championKit: ['shield'],
     name: 'Valkyries',
     nameEs: 'Valquirias',
     role: 'regiment',
@@ -588,6 +596,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'no-norse-dwarfs',
+    championKit: ['shield'],
     name: 'Norse Dwarfs',
     nameEs: 'Enanos Nórdicos',
     role: 'regiment',
