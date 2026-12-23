@@ -220,6 +220,10 @@ const units: UnitProfile[] = [
     characterRank: 'champion',
     // p.61: "A regiment always has a Champion of the same type as the rest of the unit". Bertrand leads the Bowmen of Bergerac (p.71).
     leads: ['br-mounted-squires', 'br-squires', 'br-men-at-arms', 'br-bowmen'],
+    takesRegimentKit: true,
+    mounts: [
+      { ...WARHORSE_MOUNT, withRegiments: { ids: ['br-mounted-squires'] } },
+    ],
     specialRules: ['Leads a Commoner regiment', 'Equipped as his unit', 'No knightly virtue'],
   },
   {
@@ -233,7 +237,10 @@ const units: UnitProfile[] = [
     characterRank: 'champion',
     // p.61: "Knights of the Realm and Knights Errant may have Knightly Champions".
     leads: ['br-knights-of-the-realm', 'br-knights-errant'],
-    profiles: [WARHORSE_PROFILE],
+    takesRegimentKit: true,
+    mounts: [
+      { ...WARHORSE_MOUNT, withRegiments: { ids: ['br-knights-of-the-realm', 'br-knights-errant'] } },
+    ],
     specialRules: ['Leads a Knight regiment', 'Always rides a Bretonnian Warhorse (+3)', "Knight's Virtue"],
   },
   {
@@ -246,7 +253,10 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: ['br-questing-knights'],
-    profiles: [WARHORSE_PROFILE],
+    takesRegimentKit: true,
+    mounts: [
+      { ...WARHORSE_MOUNT, withRegiments: { ids: ['br-questing-knights'] } },
+    ],
     specialRules: ['Leads a Questing Knight regiment', 'Always rides a Bretonnian Warhorse (+3)', 'Questing Virtue'],
   },
   {
@@ -259,7 +269,10 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: ['br-grail-knights'],
-    profiles: [WARHORSE_PROFILE],
+    takesRegimentKit: true,
+    mounts: [
+      { ...WARHORSE_MOUNT, withRegiments: { ids: ['br-grail-knights'] } },
+    ],
     specialRules: ['Leads a Grail Knight regiment', 'Always rides a Bretonnian Warhorse (+3)', 'Grail Virtue — immune to psychology'],
   },
   {
@@ -287,6 +300,7 @@ const units: UnitProfile[] = [
   // ===== Knights (25%+ — regiments) =====
   {
     id: 'br-grail-knights',
+    championKit: ['heavy-armour', 'shield', 'lance', 'barding'],
     name: 'Grail Knights',
     nameEs: 'Caballeros del Grial',
     role: 'regiment',
@@ -307,6 +321,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'br-questing-knights',
+    championKit: ['heavy-armour', 'shield', 'lance', 'barding'],
     name: 'Questing Knights',
     nameEs: 'Caballeros del Periplo',
     role: 'regiment',
@@ -327,6 +342,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'br-knights-of-the-realm',
+    championKit: ['heavy-armour', 'shield', 'lance', 'barding'],
     name: 'Knights of the Realm',
     nameEs: 'Caballeros del Reino',
     role: 'regiment',
@@ -345,6 +361,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'br-knights-errant',
+    championKit: ['heavy-armour', 'shield', 'lance', 'barding'],
     name: 'Knights Errant',
     nameEs: 'Caballeros Andantes',
     role: 'regiment',
@@ -365,6 +382,7 @@ const units: UnitProfile[] = [
   // ===== Commoners (0-50% — regiments) =====
   {
     id: 'br-mounted-squires',
+    championKit: [],
     name: 'Mounted Squires',
     nameEs: 'Escuderos Montados',
     role: 'regiment',
@@ -377,6 +395,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'br-squires',
+    championKit: [],
     name: 'Squires',
     nameEs: 'Escuderos',
     role: 'regiment',
@@ -388,6 +407,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'br-men-at-arms',
+    championKit: [],
     name: 'Men-at-Arms',
     nameEs: 'Hombres de Armas',
     role: 'regiment',
@@ -395,10 +415,11 @@ const units: UnitProfile[] = [
     statLine: human(),
     minSize: 5,
     options: [MAA_SPEAR, MAA_HALBERD, MAA_SHIELD, MAA_LIGHT_ARMOUR],
-    specialRules: ['Sword and additional hand weapon'],
+    specialRules: ['Swords or other hand weapons'],
   },
   {
     id: 'br-bowmen',
+    championKit: ['longbow'],
     name: 'Bowmen',
     nameEs: 'Arqueros',
     role: 'regiment',
@@ -565,6 +586,7 @@ const units: UnitProfile[] = [
     statLine: human({ WS: 4, BS: 4, S: 4, T: 3, W: 1, I: 4, A: 2, Ld: 8 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['br-knights-of-the-realm', 'br-knights-errant'],
     max: 1,
     specialRules: [
       'Special character',
@@ -584,6 +606,7 @@ const units: UnitProfile[] = [
     statLine: human({ WS: 4, BS: 4, S: 4, T: 3, W: 1, I: 4, A: 2, Ld: 7 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['br-knights-errant', 'br-knights-of-the-realm'],
     max: 1,
     specialRules: [
       'Special character',
@@ -626,6 +649,7 @@ const units: UnitProfile[] = [
     statLine: human({ WS: 4, BS: 5, S: 4, I: 4, A: 2, Ld: 8 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['br-bowmen-of-bergerac'],
     max: 1,
     // Bretonnia p.71 (OLD-71): "Hugo le Petit 4 3 4 5 4 1 3 1 7", "Gui le Gros 4 3 4 3 3 1 3 1 7".
     profiles: [
@@ -688,6 +712,7 @@ const units: UnitProfile[] = [
     statLine: human({ WS: 4, BS: 4, S: 4, T: 3, W: 1, I: 4, A: 3, Ld: 7 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['br-knights-errant', 'br-knights-of-the-realm', 'br-mounted-squires'],
     max: 1,
     specialRules: [
       'Special character',
@@ -814,7 +839,6 @@ export const BRETONNIA: Army = {
     // OLD-71, Bretonnia p.71: "Bertrand may only be chosen as a Champion of a unit of
     // Bowmen, and the regiment he leads becomes the 'Bowmen of Bergerac'".
     dependencies: [
-      { unitId: 'br-bertrand', requiresAnyOf: ['br-bowmen-of-bergerac'], labelEn: 'Bertrand the Brigand', labelEs: 'Bertrand el Bandido' },
       { unitId: 'br-bowmen-of-bergerac', requiresAnyOf: ['br-bertrand'], labelEn: 'Bowmen of Bergerac', labelEs: 'Arqueros de Bergerac' },
     ],
   },

@@ -7,7 +7,7 @@ import {
   flatOptionPoints,
   entryPoints,
   findUnit,
-  fixedExtrasPoints,
+
   isFixedMagicItem,
   listedUnitPoints,
   mountPoints,
@@ -38,15 +38,15 @@ describe('fixed magic items and fixed extras (OLD-63)', () => {
   const karlFranz = empire.units.find((u) => u.id === 'emp-karl-franz')!
 
   it('charges Karl Franz his two fixed items even when the entry picked none', () => {
-    expect(entryPoints(mk({ unitId: 'emp-karl-franz' }), empire)).toBe(285)
+    expect(entryPoints(mk({ unitId: 'emp-karl-franz' }), empire, [])).toBe(285)
   })
 
   it('charges the Hammer once when an old saved roster already ticked it', () => {
-    expect(entryPoints(mk({ unitId: 'emp-karl-franz', magicItemIds: ['mi-hammer-of-sigmar'] }), empire)).toBe(285)
+    expect(entryPoints(mk({ unitId: 'emp-karl-franz', magicItemIds: ['mi-hammer-of-sigmar'] }), empire, [])).toBe(285)
   })
 
   it('adds a picked item on top of the fixed ones', () => {
-    expect(entryPoints(mk({ unitId: 'emp-karl-franz', magicItemIds: ['mi-sword-of-justice'] }), empire)).toBe(335)
+    expect(entryPoints(mk({ unitId: 'emp-karl-franz', magicItemIds: ['mi-sword-of-justice'] }), empire, [])).toBe(335)
   })
 
   it('lists Karl Franz at his full price in the unit picker', () => {
@@ -95,8 +95,8 @@ describe('fixed magic items and fixed extras (OLD-63)', () => {
 
     it('prices the override, adds 0 for the included item, and charges the extra', () => {
       // 100 + A at its page price 25 (card says 50) + B included (0) + X 40.
-      expect(entryPoints(mk({ unitId: 'hero' }), synth)).toBe(165)
-      expect(fixedExtrasPoints(hero)).toBe(40)
+      expect(entryPoints(mk({ unitId: 'hero' }), synth, [])).toBe(165)
+
       expect(listedUnitPoints(hero, synth)).toBe(165)
       const carried = carriedMagicItems(mk({ unitId: 'hero' }), hero, synth)
       expect(carried.map((c) => [c.item.id, c.points, c.included])).toEqual([
@@ -106,7 +106,7 @@ describe('fixed magic items and fixed extras (OLD-63)', () => {
     })
 
     it('still charges a picked item at its card price', () => {
-      expect(entryPoints(mk({ unitId: 'hero', magicItemIds: ['C', 'B'] }), synth)).toBe(180)
+      expect(entryPoints(mk({ unitId: 'hero', magicItemIds: ['C', 'B'] }), synth, [])).toBe(180)
     })
   })
 })
@@ -116,12 +116,12 @@ describe('entryPoints — flat vs per-model options', () => {
     // `size` is meaningless on a character: the editor offers no size control and
     // defaultSize() returns 1. But a hand-edited or corrupted stored roster can
     // carry any number, and before this guard it silently multiplied the whole
-    // kit (an Orc Boss at size 3 with shield + light armour billed 108 instead
-    // of 36). Points must not scale with a field the character does not use.
-    const one = mk({ unitId: 'og-boss-orc', size: 1, optionIds: ['shield', 'light-armour'] })
-    const three = mk({ unitId: 'og-boss-orc', size: 3, optionIds: ['shield', 'light-armour'] })
-    expect(entryPoints(one, orcs)).toBe(36) // 33 base + shield 1 + light armour 2
-    expect(entryPoints(three, orcs)).toBe(entryPoints(one, orcs))
+    // kit (an Orc Big Boss at size 3 with shield + light armour billed 225 instead
+    // of 75). Points must not scale with a field the character does not use.
+    const one = mk({ unitId: 'og-bigboss-orc', size: 1, optionIds: ['shield', 'light-armour'] })
+    const three = mk({ unitId: 'og-bigboss-orc', size: 3, optionIds: ['shield', 'light-armour'] })
+    expect(entryPoints(one, orcs, [])).toBe(75) // 72 base + shield 1 + light armour 2
+    expect(entryPoints(three, orcs, [])).toBe(entryPoints(one, orcs, []))
   })
 
   it('multiplies per-model options by size but charges flat options once', () => {
@@ -130,7 +130,7 @@ describe('entryPoints — flat vs per-model options', () => {
     // (2×(7+1)=16).
     const entry = mk({ unitId: 'emp-halberdiers', size: 10, optionIds: ['shield', 'standard', 'musician'] })
     // 10*(7+1)=80  +standard 16 +musician 16 = 112
-    expect(entryPoints(entry, empire)).toBe(112)
+    expect(entryPoints(entry, empire, [])).toBe(112)
   })
 
   it('prices the standard and musician at double the unit base cost (4th/5th ed)', () => {
@@ -157,7 +157,7 @@ describe('entryPoints — flat vs per-model options', () => {
       optionIds: ['light-armour', 'shield', 'standard'],
     })
     // 10 models × 3 pts of kit = 30, plus 6 more on the standard bearer.
-    expect(entryPoints(equipped, empire) - entryPoints(bare, empire)).toBe(36)
+    expect(entryPoints(equipped, empire, []) - entryPoints(bare, empire, [])).toBe(36)
   })
 
   it('command group (standard + musician, no champion) is auto-added to regiments', () => {
@@ -194,8 +194,8 @@ describe('entryPoints — a chariot is never doubled', () => {
   it('adds only the banner’s own points to a chariot carrying a magic standard', () => {
     const bare = mk({ unitId: 'og-orc-boar-chariot', size: 1 })
     const withBanner = mk({ unitId: 'og-orc-boar-chariot', size: 1, magicStandardId: 'mi-banner-of-war' })
-    expect(entryPoints(bare, orcs)).toBe(81)
-    expect(entryPoints(withBanner, orcs) - 81).toBe(25)
+    expect(entryPoints(bare, orcs, [])).toBe(81)
+    expect(entryPoints(withBanner, orcs, []) - 81).toBe(25)
   })
 })
 
@@ -204,12 +204,12 @@ describe('entryPoints — unit magic standard', () => {
     // Halberdiers base 7/model × 10 = 70; + Banner of War (25) = 95.
     const withBanner = mk({ unitId: 'emp-halberdiers', size: 10, magicStandardId: 'mi-banner-of-war' })
     const plain = mk({ unitId: 'emp-halberdiers', size: 10 })
-    expect(entryPoints(withBanner, empire) - entryPoints(plain, empire)).toBe(25)
+    expect(entryPoints(withBanner, empire, []) - entryPoints(plain, empire, [])).toBe(25)
   })
 
   it('ignores an unknown magic standard id', () => {
     const bad = mk({ unitId: 'emp-halberdiers', size: 10, magicStandardId: 'nope' })
-    expect(entryPoints(bad, empire)).toBe(entryPoints(mk({ unitId: 'emp-halberdiers', size: 10 }), empire))
+    expect(entryPoints(bad, empire, [])).toBe(entryPoints(mk({ unitId: 'emp-halberdiers', size: 10 }), empire, []))
   })
 })
 
@@ -226,14 +226,14 @@ describe('entryPoints — character mounts', () => {
   it('adds the mount cost to the character total', () => {
     // General base 100; +450 Dragon mount = 550.
     const onDragon = mk({ unitId: 'br-general', mountId: 'mount-dragon' })
-    expect(entryPoints(onDragon, bretonnia)).toBe(550)
+    expect(entryPoints(onDragon, bretonnia, [])).toBe(550)
     // On foot is unchanged.
-    expect(entryPoints(mk({ unitId: 'br-general' }), bretonnia)).toBe(100)
+    expect(entryPoints(mk({ unitId: 'br-general' }), bretonnia, [])).toBe(100)
   })
 
   it('ignores a mountId the unit does not offer', () => {
     const damsel = mk({ unitId: 'br-wizard', mountId: 'mount-dragon' }) // Damsel only offers warhorse/pegasus
-    expect(entryPoints(damsel, bretonnia)).toBe(56)
+    expect(entryPoints(damsel, bretonnia, [])).toBe(56)
   })
 })
 
@@ -244,7 +244,7 @@ describe('entryPoints — chariot mounts with nested options (Orcs & Goblins)', 
   it('adds the base chariot cost like any other mount', () => {
     // Orc Warboss 110 + Orc Boar Chariot 81 = 191.
     const entry = mk({ unitId: 'og-warboss-orc', mountId: 'mount-boar-chariot' })
-    expect(entryPoints(entry, orcs)).toBe(191)
+    expect(entryPoints(entry, orcs, [])).toBe(191)
   })
 
   it('adds flat mount options once (extra crewmen)', () => {
@@ -254,7 +254,7 @@ describe('entryPoints — chariot mounts with nested options (Orcs & Goblins)', 
       mountId: 'mount-boar-chariot',
       optionIds: ['mount-boar-chariot-crew3'],
     })
-    expect(entryPoints(entry, orcs)).toBe(198.5)
+    expect(entryPoints(entry, orcs, [])).toBe(198.5)
   })
 
   it('prices perCrewman options by the current crew count (2 base crew)', () => {
@@ -264,7 +264,7 @@ describe('entryPoints — chariot mounts with nested options (Orcs & Goblins)', 
       mountId: 'mount-boar-chariot',
       optionIds: ['mount-boar-chariot-shields'],
     })
-    expect(entryPoints(entry, orcs)).toBe(193)
+    expect(entryPoints(entry, orcs, [])).toBe(193)
   })
 
   it('perCrewman options scale with 3 crew', () => {
@@ -274,7 +274,7 @@ describe('entryPoints — chariot mounts with nested options (Orcs & Goblins)', 
       mountId: 'mount-boar-chariot',
       optionIds: ['mount-boar-chariot-crew3', 'mount-boar-chariot-shields'],
     })
-    expect(entryPoints(entry, orcs)).toBe(201.5)
+    expect(entryPoints(entry, orcs, [])).toBe(201.5)
   })
 
   it('perCrewman options scale with 4 crew (chariot = 81 + 15 + 4 = 100)', () => {
@@ -284,7 +284,7 @@ describe('entryPoints — chariot mounts with nested options (Orcs & Goblins)', 
       mountId: 'mount-boar-chariot',
       optionIds: ['mount-boar-chariot-crew3', 'mount-boar-chariot-crew4', 'mount-boar-chariot-shields'],
     })
-    expect(entryPoints(entry, orcs)).toBe(210)
+    expect(entryPoints(entry, orcs, [])).toBe(210)
   })
 
   it('adds scythed wheels as a flat +20', () => {
@@ -293,7 +293,7 @@ describe('entryPoints — chariot mounts with nested options (Orcs & Goblins)', 
       mountId: 'mount-boar-chariot',
       optionIds: ['mount-boar-chariot-scythes'],
     })
-    expect(entryPoints(entry, orcs)).toBe(211)
+    expect(entryPoints(entry, orcs, [])).toBe(211)
   })
 
   it('wolf chariot: 3rd Giant Wolf and half-point perCrewman costs', () => {
@@ -303,7 +303,7 @@ describe('entryPoints — chariot mounts with nested options (Orcs & Goblins)', 
       mountId: 'mount-wolf-chariot',
       optionIds: ['mount-wolf-chariot-wolf3'],
     })
-    expect(entryPoints(withWolf, orcs)).toBe(119)
+    expect(entryPoints(withWolf, orcs, [])).toBe(119)
     // 50 + 65 + 2×3.5 (crew) + 4×0.5 (shields) + 4×0.5 (bows) = 126.
     const loaded = mk({
       unitId: 'og-warboss-goblin',
@@ -315,7 +315,7 @@ describe('entryPoints — chariot mounts with nested options (Orcs & Goblins)', 
         'mount-wolf-chariot-bows',
       ],
     })
-    expect(entryPoints(loaded, orcs)).toBe(126)
+    expect(entryPoints(loaded, orcs, [])).toBe(126)
   })
 
   it('stale mount-option ids contribute 0 when the mount is deselected or changed', () => {
@@ -324,14 +324,14 @@ describe('entryPoints — chariot mounts with nested options (Orcs & Goblins)', 
       unitId: 'og-warboss-orc',
       optionIds: ['mount-boar-chariot-crew3', 'mount-boar-chariot-shields', 'mount-boar-chariot-scythes'],
     })
-    expect(entryPoints(onFoot, orcs)).toBe(110)
+    expect(entryPoints(onFoot, orcs, [])).toBe(110)
     // On a different mount: same — only the War Boar's 8 pts are added.
     const onBoar = mk({
       unitId: 'og-warboss-orc',
       mountId: 'mount-war-boar',
       optionIds: ['mount-boar-chariot-crew3', 'mount-boar-chariot-shields'],
     })
-    expect(entryPoints(onBoar, orcs)).toBe(118)
+    expect(entryPoints(onBoar, orcs, [])).toBe(118)
   })
 
   it('never multiplies mount options by unit size', () => {
@@ -347,7 +347,7 @@ describe('entryPoints — chariot mounts with nested options (Orcs & Goblins)', 
           mountId: 'mount-boar-chariot',
           optionIds: ['mount-boar-chariot-scythes', 'mount-boar-chariot-shields'],
         }),
-        orcs,
+        orcs, [],
       )
     expect(at(1)).toBe(213)
     expect(at(3)).toBe(213)
@@ -365,17 +365,17 @@ describe('entryPoints — standalone chariot units with priced options (OLD-23)'
 
   it('Orc Boar Chariot: base cost only with no options selected', () => {
     const entry = mk({ unitId: 'og-orc-boar-chariot' })
-    expect(entryPoints(entry, orcs)).toBe(81)
+    expect(entryPoints(entry, orcs, [])).toBe(81)
   })
 
   it('Orc Boar Chariot: extra crewmen are flat +7.5 each', () => {
     const entry = mk({ unitId: 'og-orc-boar-chariot', optionIds: ['og-orc-chariot-crew3'] })
-    expect(entryPoints(entry, orcs)).toBe(88.5)
+    expect(entryPoints(entry, orcs, [])).toBe(88.5)
     const both = mk({
       unitId: 'og-orc-boar-chariot',
       optionIds: ['og-orc-chariot-crew3', 'og-orc-chariot-crew4'],
     })
-    expect(entryPoints(both, orcs)).toBe(96)
+    expect(entryPoints(both, orcs, [])).toBe(96)
   })
 
   it('Orc Boar Chariot: crew shields/short bows at the book rate (+1 each)', () => {
@@ -383,32 +383,32 @@ describe('entryPoints — standalone chariot units with priced options (OLD-23)'
       unitId: 'og-orc-boar-chariot',
       optionIds: ['og-orc-chariot-shields', 'og-orc-chariot-bows'],
     })
-    expect(entryPoints(entry, orcs)).toBe(85) // 81 + 2×1 (shields, 2 crew) + 2×1 (bows, 2 crew)
+    expect(entryPoints(entry, orcs, [])).toBe(85) // 81 + 2×1 (shields, 2 crew) + 2×1 (bows, 2 crew)
   })
 
   it('Orc Boar Chariot: scythed wheels are an optional flat +20 (not automatic)', () => {
     const withScythes = mk({ unitId: 'og-orc-boar-chariot', optionIds: ['og-orc-chariot-scythes'] })
-    expect(entryPoints(withScythes, orcs)).toBe(101) // 81 + 20
+    expect(entryPoints(withScythes, orcs, [])).toBe(101) // 81 + 20
     const without = mk({ unitId: 'og-orc-boar-chariot' })
-    expect(entryPoints(without, orcs)).toBe(81)
+    expect(entryPoints(without, orcs, [])).toBe(81)
   })
 
   it('Orc Boar Chariot: never multiplied by size (a chariot is 1 model)', () => {
     const at = (size: number) =>
-      entryPoints(mk({ unitId: 'og-orc-boar-chariot', size, optionIds: ['og-orc-chariot-scythes'] }), orcs)
+      entryPoints(mk({ unitId: 'og-orc-boar-chariot', size, optionIds: ['og-orc-chariot-scythes'] }), orcs, [])
     expect(at(1)).toBe(101)
     expect(at(3)).toBe(101)
   })
 
   it('Goblin Wolf Chariot: base cost, extra crew and 3rd Giant Wolf', () => {
     const base = mk({ unitId: 'og-goblin-wolf-chariot' })
-    expect(entryPoints(base, orcs)).toBe(65)
+    expect(entryPoints(base, orcs, [])).toBe(65)
     const loaded = mk({
       unitId: 'og-goblin-wolf-chariot',
       optionIds: ['og-goblin-chariot-crew3', 'og-goblin-chariot-crew4', 'og-goblin-chariot-wolf3'],
     })
     // 65 + 3.5 + 3.5 + 4 = 76
-    expect(entryPoints(loaded, orcs)).toBe(76)
+    expect(entryPoints(loaded, orcs, [])).toBe(76)
   })
 
   it('Goblin Wolf Chariot: crew shields/short bows at half a point each', () => {
@@ -416,12 +416,12 @@ describe('entryPoints — standalone chariot units with priced options (OLD-23)'
       unitId: 'og-goblin-wolf-chariot',
       optionIds: ['og-goblin-chariot-shields', 'og-goblin-chariot-bows'],
     })
-    expect(entryPoints(entry, orcs)).toBe(67) // 65 + 2×0.5 (shields, 2 crew) + 2×0.5 (bows, 2 crew)
+    expect(entryPoints(entry, orcs, [])).toBe(67) // 65 + 2×0.5 (shields, 2 crew) + 2×0.5 (bows, 2 crew)
   })
 
   it('Goblin Wolf Chariot: scythed wheels are an optional flat +20', () => {
     const entry = mk({ unitId: 'og-goblin-wolf-chariot', optionIds: ['og-goblin-chariot-scythes'] })
-    expect(entryPoints(entry, orcs)).toBe(85) // 65 + 20
+    expect(entryPoints(entry, orcs, [])).toBe(85) // 65 + 20
   })
 
   it('every upgrade combined matches the sum of the book values', () => {
@@ -436,7 +436,7 @@ describe('entryPoints — standalone chariot units with priced options (OLD-23)'
         'og-orc-chariot-scythes',
       ],
     })
-    expect(entryPoints(entry, orcs)).toBe(124)
+    expect(entryPoints(entry, orcs, [])).toBe(124)
   })
 })
 
@@ -504,7 +504,7 @@ describe('OLD-35 — perCrewman unit options scale with the crew bought', () => 
       unitId: 'og-orc-boar-chariot',
       optionIds: ['og-orc-chariot-crew3', 'og-orc-chariot-shields'],
     })
-    expect(entryPoints(entry, orcs)).toBe(91.5)
+    expect(entryPoints(entry, orcs, [])).toBe(91.5)
   })
 
   it('Goblin Wolf Chariot: shields cost 0.5 per crewman at full crew', () => {
@@ -513,14 +513,14 @@ describe('OLD-35 — perCrewman unit options scale with the crew bought', () => 
       unitId: 'og-goblin-wolf-chariot',
       optionIds: ['og-goblin-chariot-crew3', 'og-goblin-chariot-crew4', 'og-goblin-chariot-shields'],
     })
-    expect(entryPoints(entry, orcs)).toBe(74)
+    expect(entryPoints(entry, orcs, [])).toBe(74)
   })
 
   it('a perCrewman option is charged once per entry, never multiplied by size', () => {
     // A chariot is always 1 model, but a corrupted stored roster can carry any
     // size. The crew multiplier must not be multiplied again.
     const at = (size: number) =>
-      entryPoints(mk({ unitId: 'og-orc-boar-chariot', size, optionIds: ['og-orc-chariot-shields'] }), orcs)
+      entryPoints(mk({ unitId: 'og-orc-boar-chariot', size, optionIds: ['og-orc-chariot-shields'] }), orcs, [])
     expect(at(1)).toBe(83) // 81 + 2×1
     expect(at(4)).toBe(83)
   })
@@ -568,9 +568,9 @@ describe('OLD-35 — perCrewman unit options scale with the crew bought', () => 
       },
     ]
     for (const c of cases) {
-      const standalone = entryPoints(mk({ unitId: c.unitId, optionIds: c.unitOpts }), orcs)
-      const riderAlone = entryPoints(mk({ unitId: c.rider }), orcs)
-      const mounted = entryPoints(mk({ unitId: c.rider, mountId: c.mountId, optionIds: c.mountOpts }), orcs)
+      const standalone = entryPoints(mk({ unitId: c.unitId, optionIds: c.unitOpts }), orcs, [])
+      const riderAlone = entryPoints(mk({ unitId: c.rider }), orcs, [])
+      const mounted = entryPoints(mk({ unitId: c.rider, mountId: c.mountId, optionIds: c.mountOpts }), orcs, [])
       expect(mounted - riderAlone).toBe(standalone)
     }
   })
@@ -607,13 +607,13 @@ describe('counted options (OLD-63)', () => {
     mk({ unitId: 'hunter', optionCounts, ...over })
 
   it('charges pointsPerModel × N once per entry', () => {
-    expect(entryPoints(withCounts({ hounds: 4 }), synth)).toBe(120)
+    expect(entryPoints(withCounts({ hounds: 4 }), synth, [])).toBe(120)
     expect(countedOptionPoints(hunter, withCounts({ hounds: 4, guards: 1 }))).toBe(30)
-    expect(entryPoints(withCounts({ hounds: 4, guards: 1 }, { optionIds: ['shield'] }), synth)).toBe(133)
+    expect(entryPoints(withCounts({ hounds: 4, guards: 1 }, { optionIds: ['shield'] }), synth, [])).toBe(133)
   })
 
   it('charges nothing for an entry with no counts (saved rosters before OLD-63)', () => {
-    expect(entryPoints(mk({ unitId: 'hunter' }), synth)).toBe(100)
+    expect(entryPoints(mk({ unitId: 'hunter' }), synth, [])).toBe(100)
     expect(countedOptionPoints(hunter, mk({ unitId: 'hunter' }))).toBe(0)
   })
 
@@ -623,27 +623,27 @@ describe('counted options (OLD-63)', () => {
     expect(countedOptionCount(hounds, withCounts({ hounds: NaN }))).toBe(0)
     expect(countedOptionCount(hounds, withCounts({ hounds: Infinity }))).toBe(0)
     expect(countedOptionCount(hounds, withCounts({ hounds: '4' as unknown as number }))).toBe(0)
-    expect(entryPoints(withCounts({ hounds: 2.7 }), synth)).toBe(110)
+    expect(entryPoints(withCounts({ hounds: 2.7 }), synth, [])).toBe(110)
   })
 
   it('caps a stored count at maxCount', () => {
     expect(countedOptionCount(guards, withCounts({ guards: 9 }))).toBe(2)
-    expect(entryPoints(withCounts({ guards: 9 }), synth)).toBe(120)
+    expect(entryPoints(withCounts({ guards: 9 }), synth, [])).toBe(120)
   })
 
   it('ignores a count for an option the unit lacks, or for a plain toggle option', () => {
-    expect(entryPoints(withCounts({ ghost: 7, shield: 3 }), synth)).toBe(100)
+    expect(entryPoints(withCounts({ ghost: 7, shield: 3 }), synth, [])).toBe(100)
   })
 
   it('never prices a counted option through optionIds', () => {
     expect(optionPointsPerModel(hunter, ['hounds', 'guards'])).toBe(0)
     expect(flatOptionPoints(hunter, ['hounds', 'guards'])).toBe(0)
-    expect(entryPoints(mk({ unitId: 'hunter', optionIds: ['hounds'] }), synth)).toBe(100)
+    expect(entryPoints(mk({ unitId: 'hunter', optionIds: ['hounds'] }), synth, [])).toBe(100)
   })
 
   it('prices Orion with four hounds at 470 (Elfos Silvanos p.70-71: 450 + 4 × 5)', () => {
     const woodElves = getArmy('wood-elves')!
-    expect(entryPoints(mk({ unitId: 'we-orion', optionCounts: { 'hunting-hounds': 4 } }), woodElves)).toBe(470)
+    expect(entryPoints(mk({ unitId: 'we-orion', optionCounts: { 'hunting-hounds': 4 } }), woodElves, [])).toBe(470)
   })
 })
 
@@ -651,10 +651,10 @@ describe('entryPoints — optional Battle Standard Bearer surcharge (OLD-64)', (
   // Ludwig Schwartzhelm: "+50 pts to act as Battle Standard Bearer" (his own
   // specialRules line) — charged only when the entry is toggled isBSB.
   it('adds Ludwig’s +50 only while he is toggled BSB', () => {
-    const base = entryPoints(mk({ unitId: 'emp-ludwig' }), empire)
+    const base = entryPoints(mk({ unitId: 'emp-ludwig' }), empire, [])
     expect(base).toBe(70)
-    expect(entryPoints(mk({ unitId: 'emp-ludwig', isBSB: true }), empire)).toBe(120)
-    expect(entryPoints(mk({ unitId: 'emp-ludwig', isBSB: false }), empire)).toBe(70)
+    expect(entryPoints(mk({ unitId: 'emp-ludwig', isBSB: true }), empire, [])).toBe(120)
+    expect(entryPoints(mk({ unitId: 'emp-ludwig', isBSB: false }), empire, [])).toBe(70)
   })
 
   it('reads the surcharge off the unit data, not a hard-coded id', () => {
@@ -663,21 +663,21 @@ describe('entryPoints — optional Battle Standard Bearer surcharge (OLD-64)', (
   })
 
   it('charges nothing extra for a dedicated BSB unit (cost baked into its profile)', () => {
-    const plain = entryPoints(mk({ unitId: 'emp-battle-standard' }), empire)
-    expect(entryPoints(mk({ unitId: 'emp-battle-standard', isBSB: true }), empire)).toBe(plain)
+    const plain = entryPoints(mk({ unitId: 'emp-battle-standard' }), empire, [])
+    expect(entryPoints(mk({ unitId: 'emp-battle-standard', isBSB: true }), empire, [])).toBe(plain)
   })
 
   it('charges nothing extra for a character with no documented BSB cost', () => {
     const dow = getArmy('dogs-of-war')!
-    const plain = entryPoints(mk({ unitId: 'dow-paymaster' }), dow)
-    expect(entryPoints(mk({ unitId: 'dow-paymaster', isBSB: true }), dow)).toBe(plain)
+    const plain = entryPoints(mk({ unitId: 'dow-paymaster' }), dow, [])
+    expect(entryPoints(mk({ unitId: 'dow-paymaster', isBSB: true }), dow, [])).toBe(plain)
   })
 
   it('has no bsb option, so the +50 is charged once and only by the toggle (reconciled OLD-64)', () => {
     const ludwig = findUnit(empire, 'emp-ludwig')!
     expect((ludwig.options ?? []).some((o) => o.id === 'bsb')).toBe(false)
     expect(listedUnitPoints(ludwig, empire)).toBe(70)
-    expect(entryPoints(mk({ unitId: 'emp-ludwig', optionIds: ['bsb'], isBSB: true }), empire)).toBe(120)
+    expect(entryPoints(mk({ unitId: 'emp-ludwig', optionIds: ['bsb'], isBSB: true }), empire, [])).toBe(120)
   })
 })
 
@@ -697,8 +697,8 @@ describe('Sturmjarl card prices (OLD-70)', () => {
   })
 
   it('keeps the totals: 446 by page prices, 441 by card prices, the option itself free', () => {
-    expect(entryPoints(mk({ unitId: 'no-sturmjarl' }), norse)).toBe(446)
-    expect(entryPoints(mk({ unitId: 'no-sturmjarl', optionIds: ['card-prices'] }), norse)).toBe(441)
+    expect(entryPoints(mk({ unitId: 'no-sturmjarl' }), norse, [])).toBe(446)
+    expect(entryPoints(mk({ unitId: 'no-sturmjarl', optionIds: ['card-prices'] }), norse, [])).toBe(441)
     expect(unitOptionCost(sturmjarl, sturmjarl.options!.find((o) => o.id === 'card-prices')!, ['card-prices'])).toBe(0)
   })
 
@@ -719,8 +719,8 @@ describe('a required mount in the listed price (OLD-71)', () => {
 
   it('prices an Imrik added through addEntry at the listed 725, and the export names his dragon', () => {
     const r = addEntry(createRoster('high-elves', 'R', 3000, 'r1'), imrik, 'e1')
-    expect(entryPoints(r.entries[0], he)).toBe(725)
-    expect(entryPoints(r.entries[0], he)).toBe(listedUnitPoints(imrik, he))
+    expect(entryPoints(r.entries[0], he, r.entries)).toBe(725)
+    expect(entryPoints(r.entries[0], he, r.entries)).toBe(listedUnitPoints(imrik, he))
     expect(exportRosterText(r, he)).toContain('+ Dragon (+450 pts)')
   })
 
@@ -731,7 +731,7 @@ describe('a required mount in the listed price (OLD-71)', () => {
     expect(listedUnitPoints(egrimm, chaos)).toBe(1146)
     const r = addEntry(createRoster('chaos', 'R', 3000, 'r1'), egrimm, 'e1')
     expect(r.entries[0].mountId).toBe('mount-baudros')
-    expect(entryPoints(r.entries[0], chaos)).toBe(1146)
+    expect(entryPoints(r.entries[0], chaos, r.entries)).toBe(1146)
   })
 
   it('leaves a character with an optional mount listed on foot', () => {
@@ -775,6 +775,6 @@ describe('OLD-76: a unit officer carries the unit kit at the unit price', () => 
     const army: Army = { id: 'x', name: 'X', composition: STANDARD_5E_COMPOSITION, units: [unit], magicItems: [] }
     const entry = mk({ unitId: 'u', size: 10, optionIds: ['two-hand', 'officer', 'officer-chaos-armour'] })
     // 10 × 14 = 140, officer 21 + 2 = 23, its Chaos armour 10.
-    expect(entryPoints(entry, army)).toBe(173)
+    expect(entryPoints(entry, army, [])).toBe(173)
   })
 })

@@ -108,7 +108,9 @@ const NIGHTMARE_OR_MONSTER_MOUNTS: MountOption[] = [
   NIGHTMARE_MOUNT, WINGED_NIGHTMARE_MOUNT, ZOMBIE_DRAGON_MOUNT, MANTICORE_MOUNT,
 ]
 /** Wraith / Wight Lord: a Nightmare only (when leading Wight Cavalry, p.63). */
-const NIGHTMARE_ONLY_MOUNTS: MountOption[] = [NIGHTMARE_MOUNT]
+const NIGHTMARE_ONLY_MOUNTS: MountOption[] = [
+  { ...NIGHTMARE_MOUNT, withRegiments: { ids: ['vc-wight-cavalry'], optional: true } },
+]
 
 // ── Fixed (non-selectable) mount profiles for special characters ─────────────
 // Display-only: cost already baked into the model's points.
@@ -477,6 +479,7 @@ const units: UnitProfile[] = [
     characterRank: 'champion',
     // p.63: "Cualquier unidad de Esqueletos puede incluir un Esqueleto Paladín".
     leads: ['vc-skeletons'],
+    takesRegimentKit: true,
     specialRules: [
       'Undead',
       'Causes fear',
@@ -752,6 +755,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'vc-skeletons',
+    championKit: [],
     name: 'Skeletons',
     nameEs: 'Esqueletos',
     role: 'regiment',

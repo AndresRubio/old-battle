@@ -209,7 +209,14 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: CHAMPION_REGIMENTS,
-    mounts: [MOUNT_BATTLE_RAM, MOUNT_GOAT, MOUNT_WAR_SHEEP],
+    takesRegimentKit: true,
+    mounts: [
+      { ...MOUNT_BATTLE_RAM, withRegiments: { ids: ['hf-battle-ram-riders'] } },
+      { ...MOUNT_GOAT, withRegiments: { ids: ['hf-goat-riders'] } },
+      { ...MOUNT_WAR_SHEEP, withRegiments: { ids: ['hf-war-sheep-riders'] } },
+      { ...MOUNT_GIANT_SWAN, withRegiments: { ids: ['hf-swan-riders'] } },
+      { ...MOUNT_EAGLE, withRegiments: { ids: ['hf-eagle-riders'] } },
+    ],
     specialRules: [
       'Any regiment may include a single Champion, armed and equipped as the rest of the unit',
       'Up to 1 magic item',
@@ -225,6 +232,7 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: ['hf-pantry-guards'],
+    takesRegimentKit: true,
     specialRules: [
       'Cooks (Pantry Guards) may include a single Halfling Chef',
       'Up to 1 magic item',
@@ -240,6 +248,7 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: ['hf-housewives'],
+    takesRegimentKit: true,
     specialRules: [
       'Housewives may include a single Housewife Matron',
       "Women's Wrath — subject to Frenzy if any male Halflings die within 8\"",
@@ -368,6 +377,7 @@ const units: UnitProfile[] = [
   // ===== Regiments (25%+; minimum five models per unit) =====
   {
     id: 'hf-militia',
+    championKit: [],
     name: 'Halfling Militia',
     nameEs: 'Milicia Mediana',
     role: 'regiment',
@@ -382,6 +392,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'hf-gatherers',
+    championKit: [],
     name: 'Gatherers',
     nameEs: 'Recolectores',
     role: 'regiment',
@@ -397,6 +408,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'hf-poachers',
+    championKit: ['bow'],
     name: 'Poachers',
     nameEs: 'Furtivos',
     role: 'regiment',
@@ -412,6 +424,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'hf-archers',
+    championKit: ['bow'],
     name: 'Archers',
     nameEs: 'Arqueros',
     role: 'regiment',
@@ -429,6 +442,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'hf-lords-of-the-harvest',
+    championKit: [],
     name: 'Lords of the Harvest',
     nameEs: 'Señores de la Cosecha',
     role: 'regiment',
@@ -446,6 +460,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'hf-pantry-guards',
+    championKit: [],
     name: 'Pantry Guards',
     nameEs: 'Guardias de la Despensa',
     role: 'regiment',
@@ -496,6 +511,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'hf-housewives',
+    championKit: [],
     name: 'Housewives',
     nameEs: 'Amas de Casa',
     role: 'regiment',
@@ -517,6 +533,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'hf-war-sheep-riders',
+    championKit: ['spear', 'light-armour'],
     name: 'War Sheep Riders',
     nameEs: 'Jinetes de Ovejas de Guerra',
     role: 'regiment',
@@ -531,6 +548,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'hf-battle-ram-riders',
+    championKit: ['spear', 'light-armour'],
     name: 'Battle Ram Riders',
     nameEs: 'Jinetes de Carneros de Batalla',
     role: 'regiment',
@@ -547,6 +565,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'hf-goat-riders',
+    championKit: ['light-armour'],
     name: 'Goat Riders',
     nameEs: 'Jinetes de Cabras',
     role: 'regiment',
@@ -562,6 +581,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'hf-swan-riders',
+    championKit: ['bow', 'light-armour'],
     name: 'Swan Riders',
     nameEs: 'Jinetes de Cisnes',
     role: 'regiment',
@@ -579,6 +599,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'hf-eagle-riders',
+    championKit: [],
     name: 'Great Eagle Riders',
     nameEs: 'Jinetes de Grandes Águilas',
     role: 'regiment',

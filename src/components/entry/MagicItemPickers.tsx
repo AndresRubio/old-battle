@@ -3,7 +3,7 @@ import type { Army, CompanionMagicItems, MagicItem, RosterEntry, UnitProfile } f
 import { STANDARD_BEARER_ID } from '../../data/unitOptions'
 import { eligibleMagicStandards, filterMagicItems, magicStandardNeedsBearer } from '../../rules/entryView'
 import { canCarryMagicBanner, isMagicItemAllowed, magicItemAllowance, usedMagicItemSlots } from '../../rules/magicItems'
-import { carriedMagicItems, companionCarriedItems, magicStandardPoints } from '../../rules/points'
+import { carriedMagicItems, companionCarriedItems, magicStandardPoints, pageItems } from '../../rules/points'
 import type { EntryActions } from '../../state/rosterOps'
 import { CATEGORY_LABEL, CATEGORY_ORDER, companionName, t, useLang } from '../../i18n/lang'
 import type { OpenPopup } from './EntryPopup'
@@ -52,7 +52,10 @@ export function CharacterItemPicker({ entry, unit, army, filter, actions, onInfo
   // A character with no slots gets no list, only what he still holds, to take it off.
   if (allowance <= 0 && carried.length === 0) return null
 
-  const fixedItems = new Map(carried.filter((c) => c.fixed).map((c) => [c.item.id, c]))
+  // A Dwarf's own items stay listed when he leaves them out, to take them back.
+  const own = pageItems(entry, unit, army)
+  const fixedItems = new Map(own.map((c) => [c.item.id, c]))
+  const listed = [...own, ...carried.filter((c) => !c.fixed)]
   // Blocked: an item the character's page does not allow (OLD-69), or a magic
   // banner on anyone but the Battle Standard Bearer (FAQ v2.20 §23.2).
   const blockedReason = (item: MagicItem) => {
@@ -65,7 +68,8 @@ export function CharacterItemPicker({ entry, unit, army, filter, actions, onInfo
       key={item.id}
       item={item}
       fixed={fixedItems.get(item.id)}
-      picked={entry.magicItemIds.includes(item.id)}
+      picked={carried.some((c) => c.item.id === item.id)}
+      optional={unit.fixedItemsOptional}
       blockedReason={blockedReason(item)}
       onToggle={actions.toggleMagicItem}
       onInfo={onInfo}
@@ -78,10 +82,10 @@ export function CharacterItemPicker({ entry, unit, army, filter, actions, onInfo
         {/* Slots in use: carried items plus runic items such as a Dwarf rune group (OLD-69). */}
         <span className="muted small">({usedMagicItemSlots(entry, unit, army, carried)}/{allowance})</span>
       </span>
-      {carried.length > 0 && (
+      {listed.length > 0 && (
         <div className="mi-selected">
           <div className="mi-group-title">{t('selectedItems', lang)}</div>
-          {carried.map((c) => renderItem(c.item))}
+          {listed.map((c) => renderItem(c.item))}
         </div>
       )}
       {allowance > 0 && (

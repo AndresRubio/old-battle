@@ -11,6 +11,8 @@ import { useItemFilter } from './entry/itemFilter'
 interface Props {
   entry: RosterEntry
   army: Army
+  /** The whole roster: a champion's price and choices depend on his regiment. */
+  entries: RosterEntry[]
   /** The entry's whole write interface — see rosterOps.entryActions. */
   actions: EntryActions
   canMoveUp: boolean
@@ -44,7 +46,7 @@ function UnknownEntry({ unitId, onRemove }: { unitId: string; onRemove: () => vo
   )
 }
 
-function KnownEntry({ entry, unit, army, actions, canMoveUp, canMoveDown }: Props & { unit: UnitProfile }) {
+function KnownEntry({ entry, unit, army, entries, actions, canMoveUp, canMoveDown }: Props & { unit: UnitProfile }) {
   const [open, setOpen] = useState(false)
   const [popup, setPopup] = useState<PopupContent | null>(null)
   const itemFilter = useItemFilter()
@@ -54,7 +56,7 @@ function KnownEntry({ entry, unit, army, actions, canMoveUp, canMoveDown }: Prop
       <EntryHeader
         entry={entry}
         unit={unit}
-        points={entryPoints(entry, army)}
+        points={entryPoints(entry, army, entries)}
         open={open}
         onToggleOpen={() => setOpen((o) => !o)}
         actions={actions}
@@ -66,6 +68,7 @@ function KnownEntry({ entry, unit, army, actions, canMoveUp, canMoveDown }: Prop
           entry={entry}
           unit={unit}
           army={army}
+          entries={entries}
           actions={actions}
           itemFilter={itemFilter}
           companionFilter={companionFilter}

@@ -58,6 +58,14 @@ export interface RuleParams {
   'champion-no-regiment': { unit: UnitProfile; leads: UnitProfile[] }
   /** Champions competing for fewer regiments than there are champions. */
   'champion-shares-regiment': { champions: UnitProfile[]; championCount: number; regiments: UnitProfile[]; regimentCount: number }
+  /** A champion whose regiment is not chosen yet, so his kit is not in his price. */
+  'champion-regiment-unset': { unit: UnitProfile }
+  'champion-mount-other-regiment': { unit: UnitProfile; mount: MountOption; regiments: UnitProfile[] }
+  'champion-mount-missing': { unit: UnitProfile; mount: MountOption; regiment: UnitProfile }
+  /** Chaos warbands: the units he may take do not reach what his host must be worth. */
+  'warband-too-small': { unit: UnitProfile; need: number; have: number }
+  /** They would, one warlord at a time, but no unit can be in two hosts. */
+  'warbands-shared': { warlords: UnitProfile[]; need: number; have: number }
   'unknown-unit': { unitId: string }
   'min-size': { unit: UnitProfile; size: number; minSize: number }
   'standard-required': { unit: UnitProfile }
@@ -228,6 +236,30 @@ const MESSAGES: { [K in RuleId]: MessageBuilder<K> } = {
     return lang === 'es'
       ? `${list(p.champions)}: hay ${p.championCount} para ${p.regimentCount} ${p.regimentCount === 1 ? 'regimiento' : 'regimientos'} (${list(p.regiments)}). Cada regimiento lleva como máximo uno.`
       : `${list(p.champions)}: ${p.championCount} for ${p.regimentCount} ${p.regimentCount === 1 ? 'regiment' : 'regiments'} (${list(p.regiments)}). Each regiment can have only one.`
+  },
+  'champion-regiment-unset': (p, lang) =>
+    lang === 'es'
+      ? `${un(p, lang)}: elige qué regimiento dirige. Lleva el mismo equipo que su regimiento y todavía no está en su precio.`
+      : `${un(p, lang)}: choose which regiment this champion leads. Its equipment is not in the price yet.`,
+  'champion-mount-other-regiment': (p, lang) => {
+    const regiments = p.regiments.map((u) => unitName(u, lang)).join(', ')
+    return lang === 'es'
+      ? `${un(p, lang)}: solo puede montar ${mountName(p.mount, lang)} si dirige: ${regiments}.`
+      : `${un(p, lang)}: may ride a ${mountName(p.mount, lang)} only when leading: ${regiments}.`
+  },
+  'champion-mount-missing': (p, lang) =>
+    lang === 'es'
+      ? `${un(p, lang)}: debe montar ${mountName(p.mount, lang)}, como su regimiento (${unitName(p.regiment, lang)}).`
+      : `${un(p, lang)}: must ride a ${mountName(p.mount, lang)}, like the regiment (${unitName(p.regiment, lang)}).`,
+  'warband-too-small': (p, lang) =>
+    lang === 'es'
+      ? `${un(p, lang)}: necesita una hueste propia de al menos ${p.need} ptos. Las unidades de la lista que puede llevar suman ${p.have} ptos.`
+      : `${un(p, lang)}: needs a host of at least ${p.need} pts. The units in the list this character may bring add up to ${p.have} pts.`,
+  'warbands-shared': (p, lang) => {
+    const warlords = p.warlords.map((u) => unitName(u, lang)).join(', ')
+    return lang === 'es'
+      ? `${warlords}: cada uno necesita su propia hueste, sin compartir unidades. Hacen falta ${p.need} ptos en total y hay ${p.have} ptos; las unidades no se pueden repartir para que a todos les llegue.`
+      : `${warlords}: each needs a separate host, with no unit in two of them. They need ${p.need} pts in all and there are ${p.have} pts; the units cannot be split so that everyone has enough.`
   },
   'unknown-unit': (p, lang) =>
     lang === 'es'

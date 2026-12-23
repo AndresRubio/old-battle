@@ -30,7 +30,7 @@ describe('OLD-75 — Mazdamundi buys no pool items (Hombres Lagarto p.79)', () =
 
   it('his own 225 points of items are still on offer', () => {
     const lz = getArmy('lizardmen')!
-    expect(entryPoints(entry('m', 'lz-lord-mazdamundi', { optionIds: ['items-on-top'] }), lz)).toBe(1125)
+    expect(entryPoints(entry('m', 'lz-lord-mazdamundi', { optionIds: ['items-on-top'] }), lz, [])).toBe(1125)
   })
 })
 
@@ -61,8 +61,8 @@ describe('OLD-75 — Condes Vampiro p.62-63: "Pesadilla (+2 puntos) o un Monstru
     expect(manticore.points).toBe(200)
     expect(manticore.statLine).toEqual({ M: 6, WS: 6, BS: 0, S: 7, T: 7, W: 5, I: 4, A: 4, Ld: 8 })
     expect(manticore.statLine).toEqual(vc.units.find((u) => u.id === 'vc-manticore')!.statLine)
-    expect(entryPoints(entry('n', 'vc-necromancer', { mountId: 'mount-manticore' }), vc))
-      .toBe(entryPoints(entry('n', 'vc-necromancer'), vc) + 200)
+    expect(entryPoints(entry('n', 'vc-necromancer', { mountId: 'mount-manticore' }), vc, []))
+      .toBe(entryPoints(entry('n', 'vc-necromancer'), vc, []) + 200)
   })
 })
 

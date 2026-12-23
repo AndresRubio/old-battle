@@ -52,8 +52,8 @@ describe('OLD-73 — the Slann General as the Battle Standard Bearer (Hombres La
   it('offers the +50 BSB choice, priced on top of his 115', () => {
     expect(slann.canBeBSB).toBe(true)
     expect(slann.bsbPoints).toBe(50)
-    expect(entryPoints(entry('s', 'lz-slann', { isGeneral: true }), lz)).toBe(115)
-    expect(entryPoints(entry('s', 'lz-slann', { isGeneral: true, isBSB: true }), lz)).toBe(165)
+    expect(entryPoints(entry('s', 'lz-slann', { isGeneral: true }), lz, [])).toBe(115)
+    expect(entryPoints(entry('s', 'lz-slann', { isGeneral: true, isBSB: true }), lz, [])).toBe(165)
   })
 
   it('a magic banner he takes as the BSB does not use one of his item slots', () => {
@@ -70,7 +70,7 @@ describe('OLD-73 — the Slann General as the Battle Standard Bearer (Hombres La
     expect(usedMagicItemSlots(e, slann, lz)).toBe(3)
     expect(validateRoster(rosterOf('lizardmen', [e]), lz).map((v) => v.rule)).toContain('magic-items-count')
     const plain = entry('s', 'lz-slann', { isGeneral: true, isBSB: true })
-    expect(entryPoints({ ...plain, magicItemIds: [banner.id] }, lz) - entryPoints(plain, lz)).toBe(banner.points)
+    expect(entryPoints({ ...plain, magicItemIds: [banner.id] }, lz, []) - entryPoints(plain, lz, [])).toBe(banner.points)
   })
 
   it('without the BSB role the banner is not free and is flagged', () => {
@@ -121,7 +121,7 @@ describe('OLD-73 — Throt must take the Warpstone Amulet first (Skaven p.72)', 
 
   it('carries the amulet as a fixed item, charged on top of his 70', () => {
     expect(throt.fixedMagicItems).toEqual([{ id: 'mi-amulet-of-warpstone-fragment' }])
-    expect(entryPoints(entry('t', 'sk-throt'), sk)).toBe(80)
+    expect(entryPoints(entry('t', 'sk-throt'), sk, [])).toBe(80)
   })
 
   it('keeps his allowance of 2, so one free pick remains', () => {
@@ -202,7 +202,7 @@ describe('OLD-73 — one Throne of Power in a Dwarf army (Enanos pp.83 and 94)',
   })
 
   it('leaves the flat 140 price alone', () => {
-    expect(entryPoints(entry('g', 'dw-general', { isGeneral: true, optionIds: throne }), dw) - entryPoints(entry('g', 'dw-general', { isGeneral: true }), dw)).toBe(140)
+    expect(entryPoints(entry('g', 'dw-general', { isGeneral: true, optionIds: throne }), dw, []) - entryPoints(entry('g', 'dw-general', { isGeneral: true }), dw, [])).toBe(140)
   })
 })
 

@@ -2,7 +2,12 @@ bretonnia	br-commoner-champion	br-mounted-squires, br-squires, br-men-at-arms, b
 bretonnia	br-knightly-champion	br-knights-of-the-realm, br-knights-errant
 bretonnia	br-questing-champion	br-questing-knights
 bretonnia	br-grail-champion	br-grail-knights
-chaos	ch-beast-champion	ch-gors, ch-ungors, ch-beast-hounds, ch-khazrak-hounds
+bretonnia	br-odo	br-knights-of-the-realm, br-knights-errant
+bretonnia	br-roland	br-knights-errant, br-knights-of-the-realm
+bretonnia	br-bertrand	br-bowmen-of-bergerac
+bretonnia	br-reynard	br-knights-errant, br-knights-of-the-realm, br-mounted-squires
+chaos	ch-beast-champion	ch-gors, ch-ungors
+chaos	ch-beast-hound-keeper	ch-beast-hounds, ch-khazrak-hounds
 chaos	ch-bestigor-champion	ch-bestigors
 chaos	ch-daemon-bsb	ch-bloodletters, ch-bloodletters-juggernaut
 chaos	ch-daemon-bsb-nurgle	ch-plaguebearers, ch-plague-riders
@@ -29,8 +34,10 @@ halflings	hf-champion	hf-militia, hf-gatherers, hf-poachers, hf-archers, hf-lord
 halflings	hf-chef-champion	hf-pantry-guards
 halflings	hf-housewife-matron	hf-housewives
 high-elves	he-paladin	he-maidens, he-dragon-princes, he-silver-helms, he-ellyrian-reavers, he-white-lions, he-phoenix-guard, he-sword-masters, he-sea-guard, he-spearmen, he-shadow-warriors, he-archers, he-tiranoc-chariot
-lizardmen	lz-saurus-champion	lz-temple-guard, lz-saurus-warriors, lz-cold-one-riders
-lizardmen	lz-skink-champion	lz-skink-warriors, lz-terradons, lz-stegadon, lz-salamander
+high-elves	he-korhil	he-white-lions
+high-elves	he-caradryan	he-phoenix-guard
+lizardmen	lz-saurus-champion	lz-temple-guard, lz-saurus-warriors
+lizardmen	lz-skink-champion	lz-skink-warriors, lz-cold-one-riders, lz-terradons, lz-stegadon, lz-salamander
 norse	no-champion	no-huscarls, no-thralls, no-bondsmen
 norse	no-dwarf-champion	no-norse-dwarfs
 norse	no-valkyrie-champion	no-valkyries
@@ -48,3 +55,6 @@ vampire-counts	vc-wight-lord	vc-wight-cavalry, vc-zombies, vc-skeletons, vc-grav
 vampire-counts	vc-skeleton-paladin	vc-skeletons
 wood-elves	we-paladin	we-archers, we-glade-guard, we-wild-rider-knights, we-warhawk-riders, we-scouts, we-waywatchers, we-war-chariot
 wood-elves	we-paladin-wardancer	we-wardancers
+wood-elves	we-scarloc	we-scouts
+wood-elves	we-wychwethyl	we-wardancers
+wood-elves	we-drycha	we-dryads

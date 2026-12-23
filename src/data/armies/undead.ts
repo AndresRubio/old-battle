@@ -44,6 +44,16 @@ const BOW_4: EquipmentOption = { id: 'bow', name: 'Bow', pointsPerModel: 4 }
 const CAV_LANCE_4: EquipmentOption = { id: 'cav-lance', name: 'Cavalry lance', pointsPerModel: 4 }
 const LANCE_1: EquipmentOption = { id: 'lance', name: 'Lance', pointsPerModel: 1 }
 const LANCE_2: EquipmentOption = { id: 'lance', name: 'Lance', pointsPerModel: 2 }
+/** p.78's Equipment List: every character on pp.79-80 may buy "cualquier combinación de armas y armaduras". */
+const UD_CHARACTER_EQUIPMENT: EquipmentOption[] = [
+  { id: 'add-hand-weapon', name: 'Additional hand weapon', pointsPerModel: 1 },
+  TWO_HAND_2, HALBERD_2, SPEAR_1,
+  { id: 'cav-lance', name: 'Cavalry lance', pointsPerModel: 2 },
+  { id: 'flail', name: 'Flail', pointsPerModel: 1 },
+  BOW_2, CROSSBOW_3,
+  { ...SHIELD_1, name: 'Shield' },
+  LIGHT_ARMOUR_2, HEAVY_ARMOUR_3,
+]
 const SCYTHE_BLADES: EquipmentOption = { id: 'scythe-wheels', name: 'Scythed wheels', pointsPerModel: 20, flat: true }
 
 // Necromancer level upgrades for the base Necromancer (68pts, level 1). The book
@@ -121,16 +131,35 @@ const WINGED_SERPENT_MOUNT: MountOption = {
   specialRules: ['Flying', 'Large target'],
 }
 
+// p.84: "Carruaje Esquelético - - - 5 5 3 1 1D6 -". pp.79-80: +40, or +60 when the wheels have blades.
+const SKELETON_CHARIOT_PROFILE: ProfileBlock = {
+  name: 'Chariot', nameEs: 'Carro', statLine: { S: 5, T: 5, W: 3, I: 1 }, statNotes: { A: '1D6' },
+}
+const SKELETON_CHARIOT_MOUNT: MountOption = {
+  id: 'mount-skeleton-chariot', name: 'Skeleton Chariot', nameEs: 'Carruaje Esquelético',
+  points: 40,
+  profiles: [
+    SKELETON_CHARIOT_PROFILE,
+    { name: '2 Skeletal Steeds', nameEs: '2 Corceles Esqueléticos', statLine: SKELETAL_STEED_STATS },
+  ],
+  options: [{ ...SCYTHE_BLADES, id: 'mount-skeleton-chariot-scythes' }],
+}
+/** p.80: an Undead Paladin rides what his regiment does, if he likes ("puede"). */
+const PALADIN_MOUNTS: MountOption[] = [
+  { ...SKELETAL_STEED_MOUNT, withRegiments: { ids: ['ud-skeletal-cavalry'], optional: true } },
+  { ...SKELETON_CHARIOT_MOUNT, withRegiments: { ids: ['ud-undead-chariot'], optional: true } },
+]
+
 /** Full mount list for the Undead lords/heroes ("a Skeletal Steed or a monster").
  *  Vampires use the `mount-nightmare` entry via VAMPIRE_MOUNTS below. */
 const UNDEAD_MOUNTS: MountOption[] = [
-  SKELETAL_STEED_MOUNT, ZOMBIE_DRAGON_MOUNT, DRAGON_MOUNT, GREAT_DRAGON_MOUNT,
+  SKELETAL_STEED_MOUNT, SKELETON_CHARIOT_MOUNT, ZOMBIE_DRAGON_MOUNT, DRAGON_MOUNT, GREAT_DRAGON_MOUNT,
   EMPEROR_DRAGON_MOUNT, GRIFFON_MOUNT, HIPPOGRIFF_MOUNT, MANTICORE_MOUNT, WINGED_SERPENT_MOUNT,
 ]
 
 /** Vampire characters ride the same Skeletal Steed, kept under its older `mount-nightmare` id. */
 const VAMPIRE_MOUNTS: MountOption[] = [
-  NIGHTMARE_MOUNT, ZOMBIE_DRAGON_MOUNT, DRAGON_MOUNT, GREAT_DRAGON_MOUNT,
+  NIGHTMARE_MOUNT, SKELETON_CHARIOT_MOUNT, ZOMBIE_DRAGON_MOUNT, DRAGON_MOUNT, GREAT_DRAGON_MOUNT,
   EMPEROR_DRAGON_MOUNT, GRIFFON_MOUNT, HIPPOGRIFF_MOUNT, MANTICORE_MOUNT, WINGED_SERPENT_MOUNT,
 ]
 
@@ -170,6 +199,7 @@ const units: UnitProfile[] = [
     lores: ['necromantic'],
     canBeGeneral: true,
     max: 1,
+    options: UD_CHARACTER_EQUIPMENT,
     mounts: UNDEAD_MOUNTS,
     specialRules: [
       'Army General (choose one General profile)',
@@ -193,6 +223,7 @@ const units: UnitProfile[] = [
     lores: ['necromantic'],
     canBeGeneral: true,
     max: 1,
+    options: UD_CHARACTER_EQUIPMENT,
     mounts: VAMPIRE_MOUNTS,
     specialRules: [
       'Army General (choose one General profile)',
@@ -215,6 +246,7 @@ const units: UnitProfile[] = [
     lores: ['necromantic'],
     canBeGeneral: true,
     max: 1,
+    options: UD_CHARACTER_EQUIPMENT,
     mounts: UNDEAD_MOUNTS,
     specialRules: [
       'Army General (choose one General profile)',
@@ -240,6 +272,7 @@ const units: UnitProfile[] = [
     canBeBSB: true,
     isBSB: true,
     max: 1,
+    options: UD_CHARACTER_EQUIPMENT,
     mounts: UNDEAD_MOUNTS,
     specialRules: [
       'Army Battle Standard (an Undead Knight)',
@@ -263,6 +296,7 @@ const units: UnitProfile[] = [
     characterRank: 'wizard2',
     lores: ['necromantic'],
     canBeGeneral: true,
+    options: UD_CHARACTER_EQUIPMENT,
     mounts: VAMPIRE_MOUNTS,
     specialRules: [
       'Up to 2 magic items',
@@ -281,6 +315,7 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'hero',
     canBeGeneral: true,
+    options: UD_CHARACTER_EQUIPMENT,
     mounts: UNDEAD_MOUNTS,
     specialRules: [
       'Up to 2 magic items',
@@ -300,6 +335,7 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'hero',
     canBeGeneral: true,
+    options: UD_CHARACTER_EQUIPMENT,
     mounts: UNDEAD_MOUNTS,
     specialRules: [
       'Up to 2 magic items',
@@ -322,7 +358,7 @@ const units: UnitProfile[] = [
     characterRank: 'wizard1',
     lores: ['necromantic'],
     canBeGeneral: false,
-    options: UD_WIZARD_LEVELS.slice(0, 2), // book p.80: a non-general Necromancer caps at Level 3; only the General is L4
+    options: [...UD_WIZARD_LEVELS.slice(0, 2), ...UD_CHARACTER_EQUIPMENT], // book p.80: a non-general Necromancer caps at Level 3; only the General is L4
     mounts: UNDEAD_MOUNTS,
     specialRules: [
       'Wizard (Necromancy)',
@@ -342,6 +378,8 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: PALADIN_REGIMENTS,
+    options: UD_CHARACTER_EQUIPMENT,
+    mounts: PALADIN_MOUNTS,
     canBeGeneral: false,
     specialRules: [
       'Undead Paladin — leads a Skeleton, Zombie, Ghoul, Skeletal Cavalry or Chariot regiment',
@@ -362,11 +400,13 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: PALADIN_REGIMENTS,
+    options: UD_CHARACTER_EQUIPMENT,
+    mounts: PALADIN_MOUNTS,
     canBeGeneral: false,
     specialRules: [
       'Undead Paladin — leads a Skeleton, Zombie, Ghoul, Skeletal Cavalry or Chariot regiment',
       'Up to 1 magic item',
-      'Wight Blade (Espada Funeraria) & light armour',
+      'Wight Blade (Espada Funeraria)',
       'Causes fear',
       'Immune to psychology',
     ],
@@ -555,10 +595,10 @@ const units: UnitProfile[] = [
     pointsPerModel: 56,
     statLine: statLine({ M: 4, WS: 2, BS: 2, S: 3, T: 3, W: 1, I: 2, A: 1, Ld: 5 }),
     profiles: [
-      // OLD-33 — printed p.84 = PDF 86: "Carruaje Esquelético - - - 5 5 3 1 1D6 -".
+      // OLD-33: printed p.84 = PDF 86.
       // OLD-39/OLD-43 — the 1D6 Attacks prints via `statNotes`; StatLine.A stays
       // `number` and unset here. See CITATIONS.md.
-      { name: 'Chariot', nameEs: 'Carro', statLine: { S: 5, T: 5, W: 3, I: 1 }, statNotes: { A: '1D6' } },
+      SKELETON_CHARIOT_PROFILE,
       {
         name: '2 Skeleton Warriors (crew)', nameEs: '2 Guerreros Esqueleto (tripulación)',
         statLine: { M: 4, WS: 2, BS: 2, S: 3, T: 3, W: 1, I: 2, A: 1, Ld: 5 },

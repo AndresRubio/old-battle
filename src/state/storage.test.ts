@@ -274,3 +274,18 @@ describe('loadRosters companionMagicItemIds (OLD-72)', () => {
     expect(loadRosters().rosters.map((r) => [r.id, r.entries.length])).toEqual([['bad', 0], ['intact', 1]])
   })
 })
+
+// Added 2026-12-22: a champion's regiment, and the items a Dwarf special character leaves out.
+describe('loadRosters leadsEntryId and leftOutIds', () => {
+  it('keeps both, and loads lists saved before them', () => {
+    stubStorage()
+    const rosters = [roster('a', { entries: [entry('e1', { leadsEntryId: 'e2' }), entry('e2', { leftOutIds: ['weapon-runes'] }), entry('e3')] })]
+    expect(saveRosters(rosters)).toBe(true)
+    expect(loadRosters().rosters).toEqual(rosters)
+  })
+
+  it.each([{ leadsEntryId: 7 }, { leftOutIds: 'weapon-runes' }])('leaves out an entry with %j', (bad) => {
+    stubStorage({ [KEY]: JSON.stringify([roster('a', { entries: [entry('e1', bad as never), entry('e2')] })]) })
+    expect(loadRosters().rosters[0].entries.map((e) => e.id)).toEqual(['e2'])
+  })
+})

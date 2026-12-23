@@ -75,7 +75,8 @@ const ELVEN_STEED_MOUNT: MountOption = {
 }
 const WAR_HAWK_MOUNT: MountOption = {
   id: 'mount-war-hawk', name: 'War Hawk', nameEs: 'Halcón de Guerra',
-  points: 20, statLine: { M: 2, WS: 4, BS: 0, S: 4, T: 3, W: 2, I: 5, A: 2, Ld: 6 },
+  // Every profile in the book but p.67's (W4 I2 A4) prints 5 4 - 3 3 1 5 1 7; p.67 is a misprint (owner ruling, 2026-12-22).
+  points: 20, statLine: { M: 2, WS: 4, BS: 0, S: 3, T: 3, W: 1, I: 5, A: 1, Ld: 7 },
   specialRules: ['Flying'],
 }
 const GIANT_EAGLE_MOUNT: MountOption = {
@@ -133,9 +134,42 @@ const EMPEROR_DRAGON_MOUNT: MountOption = {
   specialRules: ['Flying', 'Terror', 'Large target', 'Breath weapon'],
 }
 
-/** Mount list for Wood Elf characters ("an Elven Steed, a War Hawk, or a monster"). */
+// The War Chariot (p.66). The barding is all or none, at +4 per steed: a chariot that
+// also buys the extra pair should pay 16, but an option's price cannot depend on another.
+const SCYTHED_WHEELS: EquipmentOption = { id: 'scythed-wheels', name: 'Scythed wheels', pointsPerModel: 20, flat: true }
+const EXTRA_STEEDS: EquipmentOption = { id: 'extra-steeds', name: 'Extra 2 Elven Steeds', pointsPerModel: 6, flat: true }
+const CHARIOT_BARDING: EquipmentOption = { id: 'chariot-barding', name: 'Barding (both Elven Steeds)', pointsPerModel: 8, flat: true }
+const THIRD_CREWMAN: EquipmentOption = { id: 'third-crewman', name: 'Third crewman (light armour)', pointsPerModel: 13, flat: true }
+const WAR_CHARIOT_PROFILES: ProfileBlock[] = [
+  // OLD-38 — 1996 Elfos Silvanos printed p.66 = PDF 68 (and again p.81 =
+  // PDF 83): "Carruaje de Guerra - - - - 7 3 - - -" — only R(T) and H(W)
+  // are printed; F(S), I, A and L are all dashes. No Strength or
+  // Initiative for this chassis — do not pattern-match to the S7/I1
+  // chassis used by other armies' chariots.
+  { name: 'Chariot', nameEs: 'Carro', statLine: { T: 7, W: 3 } },
+  {
+    name: 'Crew (Wood Elf)', nameEs: 'Tripulación (Elfo Silvano)',
+    statLine: elf(), specialRules: ['Light armour (6+ save)'],
+  },
+  {
+    name: '2 Elven Steeds', nameEs: '2 Corceles Élficos',
+    statLine: ELVEN_STEED_MOUNT.statLine!,
+  },
+]
+/** p.66: a character rides as the third crewman, and the chariot costs him its full 76. */
+const WAR_CHARIOT_MOUNT: MountOption = {
+  id: 'mount-war-chariot', name: 'War Chariot', nameEs: 'Carruaje de Guerra',
+  points: 76, profiles: WAR_CHARIOT_PROFILES,
+  options: [
+    { ...SCYTHED_WHEELS, id: 'mount-war-chariot-scythes' },
+    { ...EXTRA_STEEDS, id: 'mount-war-chariot-extra-steeds' },
+    { ...CHARIOT_BARDING, id: 'mount-war-chariot-barding' },
+  ],
+}
+
+/** Mount list for Wood Elf characters ("an Elven Steed, a War Hawk, a monster" or a War Chariot, pp.63-65). */
 const WE_MOUNTS: MountOption[] = [
-  ELVEN_STEED_MOUNT, WAR_HAWK_MOUNT, GIANT_EAGLE_MOUNT, UNICORN_MOUNT, PEGASUS_MOUNT,
+  ELVEN_STEED_MOUNT, WAR_HAWK_MOUNT, WAR_CHARIOT_MOUNT, GIANT_EAGLE_MOUNT, UNICORN_MOUNT, PEGASUS_MOUNT,
   GRIFFON_MOUNT, HIPPOGRIFF_MOUNT, FOREST_DRAGON_MOUNT, DRAGON_MOUNT, GREAT_DRAGON_MOUNT,
   EMPEROR_DRAGON_MOUNT,
 ]
@@ -217,6 +251,12 @@ const units: UnitProfile[] = [
     characterRank: 'champion',
     // p.65: "Un regimiento siempre tiene un Paladín del mismo tipo que el resto de la unidad", so not the Wardancers or Dryads.
     leads: ['we-archers', 'we-glade-guard', 'we-wild-rider-knights', 'we-warhawk-riders', 'we-scouts', 'we-waywatchers', 'we-war-chariot'],
+    takesRegimentKit: true,
+    mounts: [
+      { ...ELVEN_STEED_MOUNT, withRegiments: { ids: ['we-wild-rider-knights'] } },
+      { ...WAR_HAWK_MOUNT, withRegiments: { ids: ['we-warhawk-riders'] } },
+      { ...WAR_CHARIOT_MOUNT, withRegiments: { ids: ['we-war-chariot'] } },
+    ],
     specialRules: ['Leads a regiment (same equipment as the unit)', 'One magic item'],
   },
   {
@@ -229,6 +269,7 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: ['we-wardancers'],
+    takesRegimentKit: true,
     specialRules: ['Leads a Wardancer regiment', 'Two hand weapons', 'One magic item'],
   },
   {
@@ -398,6 +439,7 @@ const units: UnitProfile[] = [
     statLine: elf({ WS: 5, BS: 5, S: 4, T: 3, W: 1, I: 7, A: 2, Ld: 8 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['we-scouts'],
     max: 1,
     // Elfos Silvanos p.77 (OLD-63).
     fixedMagicItems: [{ id: 'mi-death-rain-arrow' }],
@@ -416,6 +458,7 @@ const units: UnitProfile[] = [
     statLine: elf({ WS: 6, BS: 6, S: 4, T: 3, W: 1, I: 7, A: 2, Ld: 8 }),
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['we-wardancers'],
     max: 1,
     // Elfos Silvanos p.77-78 (OLD-63).
     fixedMagicItems: [{ id: 'mi-orc-skin-drum' }],
@@ -453,6 +496,7 @@ const units: UnitProfile[] = [
     statLine: { M: 5, WS: 5, BS: 3, S: 5, T: 4, W: 2, I: 4, A: 3, Ld: 8 },
     isCharacter: true,
     characterRank: 'champion',
+    leads: ['we-dryads'],
     max: 1,
     specialRules: [
       'Special character — Paladin of a Dryad unit',
@@ -514,6 +558,7 @@ const units: UnitProfile[] = [
   // ===== Regiments (25%+) =====
   {
     id: 'we-archers',
+    championKit: ['longbow'],
     name: 'Glade Guard',
     nameEs: 'Guardia del Claro',
     role: 'regiment',
@@ -524,6 +569,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'we-glade-guard',
+    championKit: ['spear'],
     name: 'Wardens of the Glade',
     nameEs: 'Guardianes del Bosque',
     role: 'regiment',
@@ -535,6 +581,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'we-wardancers',
+    championKit: [],
     name: 'Wardancers',
     nameEs: 'Danzarines Guerreros',
     role: 'regiment',
@@ -551,6 +598,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'we-wild-rider-knights',
+    championKit: ['shield'],
     name: 'Wood Elf Knights',
     nameEs: 'Caballeros Elfos Silvanos',
     role: 'regiment',
@@ -569,6 +617,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'we-warhawk-riders',
+    championKit: [],
     name: 'War Hawk Riders',
     nameEs: 'Jinetes de Halcón',
     role: 'regiment',
@@ -581,6 +630,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'we-scouts',
+    championKit: ['longbow'],
     name: 'Scouts',
     nameEs: 'Exploradores',
     role: 'regiment',
@@ -591,6 +641,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'we-waywatchers',
+    championKit: ['longbow'],
     name: 'Waywatchers',
     nameEs: 'Forestales',
     role: 'regiment',
@@ -624,32 +675,17 @@ const units: UnitProfile[] = [
   },
   {
     id: 'we-war-chariot',
+    championKit: ['light-armour'],
     name: 'War Chariot',
     nameEs: 'Carruaje de Guerra',
     role: 'chariot',
     pointsPerModel: 76,
     statLine: { M: 5, WS: 4, BS: 4, S: 3, T: 3, W: 1, I: 6, A: 1, Ld: 8 },
     minSize: 1,
-    profiles: [
-      // OLD-38 — 1996 Elfos Silvanos printed p.66 = PDF 68 (and again p.81 =
-      // PDF 83): "Carruaje de Guerra - - - - 7 3 - - -" — only R(T) and H(W)
-      // are printed; F(S), I, A and L are all dashes. No Strength or
-      // Initiative for this chassis — do not pattern-match to the S7/I1
-      // chassis used by other armies' chariots.
-      { name: 'Chariot', nameEs: 'Carro', statLine: { T: 7, W: 3 } },
-      {
-        name: 'Crew (Wood Elf)', nameEs: 'Tripulación (Elfo Silvano)',
-        statLine: elf(), specialRules: ['Light armour (6+ save)'],
-      },
-      {
-        name: '2 Elven Steeds', nameEs: '2 Corceles Élficos',
-        statLine: ELVEN_STEED_MOUNT.statLine!,
-      },
-    ],
-    options: [SHIELD_1, LONGBOW_3, JAVELIN_1, SPEAR_1],
+    profiles: WAR_CHARIOT_PROFILES,
+    options: [SHIELD_1, LONGBOW_3, JAVELIN_1, SPEAR_1, THIRD_CREWMAN, SCYTHED_WHEELS, EXTRA_STEEDS, CHARIOT_BARDING],
     specialRules: [
       'Drawn by 2 Elven Steeds; 2 crew with light armour (6+ save)',
-      'May take Scythed Wheels (+20), extra steeds (+6 each) or barding on steeds (+4 each)',
       'May carry a magic standard',
       'Equos Kindred only',
     ],

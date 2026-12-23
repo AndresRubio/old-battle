@@ -2015,17 +2015,17 @@ Rule texts: the Banner of the Spider and the Banner of Sorcery had each other's 
 
 The Dark Elf Executioners are "12 5 4 4 3 1 6 1 8" in the army list on p.51 and "12 5 4 3 3 1 7 1 8" in the summary on p.79. The app had S3 I6, which matches neither. The owner chose p.51 for this unit, so they are now S4 I6.
 
-Left alone for the owner to decide: the Wood Elf War Hawk on p.67 looks like a misprint.
+The Wood Elf War Hawk on p.67 looked like a misprint. The owner decided it on 2026-12-22, see "Open points closed" below.
 
 #### Rule gaps closed after the full review (2026-12-21)
 Read on the scans; page numbers are the printed ones.
 - Empire: Magnus the Pious carries no magic items ("no puede llevar objetos mágicos", p.68). The app printed the rule and still gave him three slots.
 - Common magic items: the Power Wand (Varita del Poder), arcane, 25 points, was missing (Warhammer Magia p.75).
 - Dwarfs: Kragg the Grim counts as the army's one Runesmith (p.81, on special characters: "sólo podrá haber un Herrero Rúnico en el ejército"). The Anvil of Doom needs a Runesmith to ride it (p.84).
-- Lizardmen: Stegadons (p.77) and Salamanders (p.78) are printed with the regiments, above the Monsters List, so they count toward the 25% regiments minimum and no longer toward the monsters' 25%. Both are limited to one per unit of Temple Guard, Saurus, Skinks or Cold One Riders. For the Salamander p.78 says "units of Saurus or Skinks". The app also counts Temple Guard and Cold One Riders, because they are Saurus. That is a reading of the text, not printed there.
+- Lizardmen: Stegadons (p.77) and Salamanders (p.78) are printed with the regiments, above the Monsters List, so they count toward the 25% regiments minimum and no longer toward the monsters' 25%. Both are limited to one per unit of Temple Guard, Saurus, Skinks or Cold One Riders. Salamanders were narrowed on 2026-12-22, see "Open points closed" below.
 - Lizardmen: Lord Mazdamundi, a Slann Mage-Priest (p.87), brings Temple Guard and Terradon units like any other (pp.75, 77).
 - Chaos Dwarfs: the six champions of p.57 were missing: Chaos Dwarf 48, Bull Centaur 106, Hobgoblin 27, Orc 33, Black Orc 42 and Goblin 15, with their printed profiles. The Hobgoblin Hero must ride a Giant Wolf (+4) and needs a Hobgoblin regiment (p.57).
-- Chaos Dwarfs, added 2026-12-22: each champion needs a regiment of his to lead, one champion per regiment ("Cualquier unidad puede incluir a un Paladín", p.57). He is equipped like his unit and pays for it from the equipment list ("Consulta la Lista de Equipo para el valor en puntos", p.57; prices p.55), so his kit is not in his printed cost. The Black Orc Boss may also lead Orcs or Goblins (p.12). The list has no price for the blunderbuss. The Hobgoblin Boss may take a Giant Wolf to ride with the Wolf Riders, at the +4 the same page prints for the Hobgoblin Heroes; no price is printed for his own.
+- Chaos Dwarfs, added 2026-12-22: each champion needs a regiment of his to lead, one champion per regiment ("Cualquier unidad puede incluir a un Paladín", p.57). He is equipped like his unit and pays for it from the equipment list ("Consulta la Lista de Equipo para el valor en puntos", p.57; prices p.55), so his kit is not in his printed cost. The Black Orc Boss may also lead Orcs or Goblins (p.12). The list has no price for the blunderbuss, so the app charges the handgun's 3 points. The Hobgoblin Boss may take a Giant Wolf to ride with the Wolf Riders, at the +4 the same page prints for the Hobgoblin Heroes; no price is printed for his own.
 
 #### One regiment per champion, in every army (2026-12-22)
 The Reglamento allows a regiment "un único personaje Paladín". Until now most armies said "Leads a regiment" and checked nothing, and the Chaos Dwarfs counted each kind of champion by itself, so an Orc Boss and a Black Orc Boss could share one regiment of Orcs. Each champion now names the regiments he may lead (`leads`), and the app warns when they cannot all have one of their own. Read on the scans unless marked "transcript"; page numbers are the printed ones.
@@ -2045,9 +2045,28 @@ The Reglamento allows a regiment "un único personaje Paladín". Until now most 
 | Vampire Counts | 63 | Wraith and Wight Lord: Wight Cavalry, Zombies, Skeletons, Grave Guard. Skeleton Paladin: Skeletons ("Cualquier unidad de Esqueletos"; our transcript wrongly has "No Muerta") |
 | Wood Elves | 65 | "Un Paladín del mismo tipo que el resto de la unidad": Wardancers have their own, and an Elf does not lead Dryads |
 
-The other three armies: Chaos (Beastman, Bestigor and daemonic champions) and the Chaos Dwarfs have their own entries in this file. The Chaos Champion is no regiment's officer: Reino del Caos p.100 lists him among the "Señores de la Guerra", each with a warband of "una o más unidades" worth at least his own points. The app does not check the warbands. Dogs of War have no such champion: each Captain is part of his own regiment's entry. The full lists are recorded in `src/rules/__snapshots__/champion-leads.txt`.
+The other three armies: Chaos (Beastman, Bestigor and daemonic champions) and the Chaos Dwarfs have their own entries in this file. The Chaos Champion is no regiment's officer: Reino del Caos p.100 lists him among the "Señores de la Guerra", each with a warband of "una o más unidades" worth at least his own points (checked since 2026-12-22, see below). Dogs of War have no such champion: each Captain is part of his own regiment's entry. The full lists are recorded in `src/rules/__snapshots__/champion-leads.txt`.
 
-Not checked by the app: that a champion carries his unit's equipment, and the special characters who fill a unit's champion place (Korhil, Odo, Roland and others).
+#### Open points closed (2026-12-22)
+The owner decided the first seven; the rest is read from the pages named.
+
+- Repeated magic items: Warhammer Magia pp.30-31 names Dispel Scrolls, Familiars and Chaos Armour as the ones an army may repeat. The Power Scroll, the Scroll of Magic Destruction, the Healing Potion and the Potion of Strength were marked as repeatable too and are now one per army. Runefangs and the Rune of Stone still repeat, by their own books.
+- Dwarf special characters (Enanos p.81) may leave their own items out and take others in their place. They start with all of them. No other army may.
+- An Empire Hero keeps two magic items: p.54 (second table) against p.58 (entry 1).
+- Salamanders (Hombres Lagarto p.78, "units of Saurus or Skinks"): Saurus Warriors and Skink Warriors count. Temple Guard and Cold One Riders do not.
+- Norse: Shamans follow the army list, so the Master Shaman has Ld 7. The improved Berserker stays.
+- Two misprints. The Master Rune of Alaric stays at 50 points. The War Hawk has the profile the other pages print (S3 T3 W1 I5 A1 Ld7) wherever it appears.
+- A champion takes his regiment's kit. The player picks the regiment, and the champion pays the Equipment List price of each piece, whatever the regiment pays for it. He rides what the regiment rides. The books say so army by army, on the pages in the table above.
+- The Saurus Champion no longer leads Cold One Riders, who are Great Crested Skinks (Hombres Lagarto p.76); the champion "always belongs to the same race as the rest of the unit" (p.70). The Skink Champion leads them and pays +10 for the Cold One.
+- The Beastman champion with hounds buys his own kit (Reino del Caos p.110) while the one with Gors or Ungors copies theirs (p.108), so they are two entries.
+- Orcs & Goblins: Warlords and Battle Standards (p.79), Big Bosses (p.80) and Shamans (p.81) need a mob of their own race, and so do Azhag, Oglok, Gorbad, Gorfang, Grom and Morglum. Read on the scans.
+- Undead: every character of pp.79-80 may buy the equipment printed there and ride a Skeleton Chariot (+40, scythes +20, profile p.84). The Undead Knight's "light armour" tag is gone, since p.80 prints only the Wight Blade.
+- Wood Elves: characters may ride a War Chariot (+76), and the chariot sells its printed extras: third crewman +13, scythes +20, extra steeds +6, barding +8. Barding costs 16 with the extra steeds, which the app does not work out.
+- Special characters who take a unit's champion place now need that unit: Korhil, Caradryan, Odo, Roland, Bertrand, Reynard, Scarloc, Wychwethyl and Drycha.
+- Bretonnian Men-at-Arms carry "swords or other hand weapons" (p.64). The app said they had an additional hand weapon.
+- Slayer Paladins count towards the minimum of five of the Slayer unit they join (Enanos p.79).
+
+**Chaos warbands.** Reino del Caos pp.96-117: each Señor de la Guerra brings a host that "debe tener un valor en puntos por lo menos igual al del Señor de la Guerra", with his gear, Mark, steed and magic items counted. No unit is in two hosts. The named characters' pages print the amount: Archaon 630, Aekold 248, Valnir 340, Dechala 355, Arbaal 570, Egrimm 521, Amon 855, Azazel 570, Khazrak 240, Gorthor 400. Mordrek and Scyla come without a host. Archaon needs Warrior units and may add one of Beastmen or Daemons. Greater Daemons take daemons of their own god, a Daemon Prince those of his Mark or any without one. A Greater Daemon needs no host while a mortal is the General (p.97). Spawn may join the host of any daemon lord (p.113); for Warriors and Beastmen they are allies (p.120). Harpies, Trolls, Dragon Ogres, swarms and monsters are in nobody's host. With more than twelve such units in a list the app compares the totals only and does not try every split.
 
 ### Statlines verified against the 5th-edition bestiary
 The following monster statlines were corrected to match the authoritative 5th-edition bestiary

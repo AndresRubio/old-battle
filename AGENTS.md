@@ -84,6 +84,11 @@ the heart of the app and is fully unit-tested; keep it pure (no React, no DOM, n
     per-entry / army-wide item checks. EntryRow and validate consume the same interface.
   - `champions.ts`: one regiment per champion. It pairs every character with `leads` with a unit of
     his own. A new regiment champion declares `leads`; don't write a ratioCap or a dependency for it.
+  - `championKit.ts`: a champion carries his regiment's kit and pays list prices for it. The player
+    picks the regiment (`leadsEntryId`), so `entryPoints` needs the whole list of entries. A champion
+    declares `takesRegimentKit`; every regiment he may lead declares `championKit` (empty when there
+    is none), in terms of `src/data/equipmentList.ts`.
+  - `warbands.ts`: each Chaos warlord (`warband` on the unit) needs a host of his own.
   - `points.ts` — points maths (`entryPoints`, `rosterTotalPoints`, `pointsByRole`)
     and the `findUnit`/`findMagicItem` lookups.
   - `summary.ts` — `summarize()` owns the four composition caps (`CapStatus`); `validateRoster`
@@ -120,7 +125,8 @@ the heart of the app and is fully unit-tested; keep it pure (no React, no DOM, n
   L1 = 1, Hero / L2 = 2, Lord / L3 = 3, Wizard L4 = 4); wizard-level and BSB options adjust it via
   `magicItemSlotsDelta`. At most one item per *restricted* category (weapon/armour/ward/banner/
   bound spell). Each magic item is **unique per army** unless flagged `duplicable` (Dispel Scrolls,
-  Familiars, Chaos Armour).
+  Familiars, Chaos Armour, and the items the books print as several: Runefangs, Runes of Stone).
+  A Dwarf special character may leave his own items out (`fixedItemsOptional`, `leftOutIds`).
 
 ## Conventions
 

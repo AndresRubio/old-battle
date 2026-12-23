@@ -152,14 +152,16 @@ const CD_MONSTER_MOUNTS: MountOption[] = [LAMMASU_MOUNT, GREAT_TAURUS_MOUNT]
 // Champions, printed p.57: "Cualquier unidad puede incluir a un Paladín (o Jefe Goblinoide) armado
 // y equipado de la misma forma que el resto de la unidad. Consulta la Lista de Equipo para los
 // detalles acerca del valor en puntos", with one magic item each. So each buys, at the p.55
-// prices, the kit of the units he may lead. The blunderbuss has no price in that list.
+// prices, the kit of the units he may lead. The blunderbuss has no price in
+// that list: he pays the handgun's.
 const champion = (
   leads: string[],
-  unit: Pick<UnitProfile, 'id' | 'name' | 'nameEs' | 'pointsPerModel' | 'statLine' | 'options' | 'mounts'>,
+  unit: Pick<UnitProfile, 'id' | 'name' | 'nameEs' | 'pointsPerModel' | 'statLine' | 'mounts'>,
   rules: string[] = [],
 ): UnitProfile => ({
   ...unit,
   leads,
+  takesRegimentKit: true,
   role: 'character',
   isCharacter: true,
   characterRank: 'champion',
@@ -172,35 +174,29 @@ const CHAMPIONS: UnitProfile[] = [
   champion(['cd-warriors', 'cd-blunderbusses'], {
     id: 'cd-champion', name: 'Chaos Dwarf Champion', nameEs: 'Paladín Enano del Caos', pointsPerModel: 48,
     statLine: chaosDwarf({ WS: 5, BS: 4, S: 4, I: 3, A: 2 }),
-    options: [CD_SHIELD, CD_HEAVY_ARMOUR, CD_TWO_HANDED],
   }, CD_BESTIARY_RULES),
   champion(['cd-bull-centaurs'], {
     id: 'cd-bull-centaur-champion', name: 'Bull Centaur Champion', nameEs: 'Paladín Centauro Enano del Caos', pointsPerModel: 106,
     statLine: bullCentaur({ WS: 5, BS: 4, S: 5, I: 4, A: 3 }),
-    options: [CD_SHIELD, CD_LIGHT_ARMOUR, CD_TWO_HANDED],
   }),
   champion(HOBGOBLIN_REGIMENTS, {
     id: 'cd-hobgoblin-champion', name: 'Hobgoblin Boss', nameEs: 'Jefe Hobgoblin', pointsPerModel: 27,
     statLine: hobgoblin({ WS: 4, BS: 4, S: 4, I: 3, A: 2 }),
-    options: [CD_SHIELD, CD_LIGHT_ARMOUR, CD_EXTRA_HAND_WEAPON, CD_BOW, CD_SHORT_BOW],
     // With the Wolf Riders, at the +4 p.57 prints for the Hobgoblin Heroes' wolves.
-    mounts: [GIANT_WOLF_MOUNT],
+    mounts: [{ ...GIANT_WOLF_MOUNT, withRegiments: { ids: ['cd-wolf-riders'] } }],
   }, ['Animosity']),
   champion(['cd-orcs'], {
     id: 'cd-orc-champion', name: 'Orc Boss', nameEs: 'Jefe Orco', pointsPerModel: 33,
     statLine: hobgoblin({ WS: 4, BS: 4, S: 4, T: 4, I: 3, A: 2, Ld: 7 }),
-    options: [CD_SHIELD, CD_LIGHT_ARMOUR, CD_EXTRA_HAND_WEAPON, CD_TWO_HANDED, CD_HALBERD, CD_SPEAR, CD_BOW],
   }),
   // Bestiary, "Líderes Orcos Negros": they may lead ordinary Orcs or Goblins, never Hobgoblins.
   champion(['cd-black-orcs', 'cd-orcs', 'cd-goblins'], {
     id: 'cd-black-orc-champion', name: 'Black Orc Boss', nameEs: 'Jefe Orco Negro', pointsPerModel: 42,
     statLine: hobgoblin({ WS: 5, BS: 4, S: 5, T: 4, I: 3, A: 2, Ld: 8 }),
-    options: [CD_SHIELD, CD_LIGHT_ARMOUR, CD_EXTRA_HAND_WEAPON, CD_TWO_HANDED, CD_HALBERD, CD_SPEAR, CD_BOW, CD_SHORT_BOW],
   }),
   champion(['cd-goblins'], {
     id: 'cd-goblin-champion', name: 'Goblin Boss', nameEs: 'Jefe Goblin', pointsPerModel: 15,
     statLine: hobgoblin({ WS: 3, BS: 4, S: 4, I: 3, A: 2, Ld: 5 }),
-    options: [CD_SHIELD, CD_LIGHT_ARMOUR, CD_TWO_HANDED, CD_HALBERD, CD_SPEAR, CD_SHORT_BOW],
   }),
 ]
 
@@ -396,6 +392,7 @@ const units: UnitProfile[] = [
   // ===== Regiments (25%+) =====
   {
     id: 'cd-warriors',
+    championKit: ['heavy-armour', 'shield', 'great-weapon'],
     name: 'Chaos Dwarf Warriors',
     nameEs: 'Guerreros Enanos del Caos',
     role: 'regiment',
@@ -406,6 +403,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'cd-blunderbusses',
+    championKit: ['heavy-armour', 'handgun'],
     name: 'Chaos Dwarfs with Blunderbusses',
     nameEs: 'Enanos del Caos con Trabuco',
     role: 'regiment',
@@ -417,6 +415,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'cd-bull-centaurs',
+    championKit: ['light-armour', 'shield', 'great-weapon'],
     name: 'Bull Centaurs',
     nameEs: 'Centauros Enanos del Caos',
     role: 'regiment',
@@ -427,6 +426,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'cd-hobgoblins',
+    championKit: ['shield'],
     name: 'Hobgoblin Warriors',
     nameEs: 'Guerreros Hobgoblin',
     role: 'regiment',
@@ -438,6 +438,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'cd-sneaky-gitz',
+    championKit: ['hand-weapon'],
     name: 'Hobgoblin Sneaky Gitz',
     nameEs: 'Hobgoblins Escurridizos',
     role: 'regiment',
@@ -454,6 +455,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'cd-hobgoblin-archers',
+    championKit: ['bow'],
     name: 'Hobgoblin Archers',
     nameEs: 'Arqueros Hobgoblin',
     role: 'regiment',
@@ -465,6 +467,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'cd-wolf-riders',
+    championKit: ['shield'],
     name: 'Hobgoblin Wolf Riders',
     nameEs: 'Jinetes de Lobo Hobgoblin',
     role: 'regiment',
@@ -477,6 +480,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'cd-black-orcs',
+    championKit: ['light-armour'],
     name: 'Black Orcs',
     nameEs: 'Orcos Negros',
     role: 'regiment',
@@ -499,6 +503,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'cd-orcs',
+    championKit: [],
     name: 'Orcs',
     nameEs: 'Orcos',
     role: 'regiment',
@@ -516,6 +521,7 @@ const units: UnitProfile[] = [
   },
   {
     id: 'cd-goblins',
+    championKit: [],
     name: 'Goblins',
     nameEs: 'Goblins',
     role: 'regiment',

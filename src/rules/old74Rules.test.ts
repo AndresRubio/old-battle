@@ -37,7 +37,7 @@ describe('OLD-74 — the Hellsteed is gone (Condes Vampiro: "Pesadilla (+2 punto
     const vampire = vc.units.find((u) => u.mounts?.some((m) => m.id === 'mount-nightmare') && u.role === 'character')!
     const onFoot = entry('v', vampire.id, { isGeneral: true })
     const stale = entry('v', vampire.id, { isGeneral: true, mountId: 'mount-hellsteed' })
-    expect(entryPoints(stale, vc)).toBe(entryPoints(onFoot, vc))
+    expect(entryPoints(stale, vc, [])).toBe(entryPoints(onFoot, vc, []))
     expect(exportRosterText(rosterOf('vampire-counts', [stale]), vc, 'en')).toBe(
       exportRosterText(rosterOf('vampire-counts', [onFoot]), vc, 'en'),
     )
@@ -73,7 +73,7 @@ describe('OLD-74 — Mazdamundi as General carries the army battle standard (Hom
 
   it('costs nothing extra: the standard is in his 900 points', () => {
     const lz = getArmy('lizardmen')!
-    expect(entryPoints(entry('m', 'lz-lord-mazdamundi', { isGeneral: true }), lz))
-      .toBe(entryPoints(entry('m', 'lz-lord-mazdamundi'), lz))
+    expect(entryPoints(entry('m', 'lz-lord-mazdamundi', { isGeneral: true }), lz, []))
+      .toBe(entryPoints(entry('m', 'lz-lord-mazdamundi'), lz, []))
   })
 })

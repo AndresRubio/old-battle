@@ -1,3 +1,4 @@
+import type { KitItem } from './equipmentList'
 // Core domain types for the 5th Edition army builder.
 
 /** Battlefield role — drives the 5th edition percentage composition rules. */
@@ -235,6 +236,12 @@ export interface MountOption {
    */
   requiresOption?: string
   /**
+   * A regiment champion rides this only while he leads one of these regiments,
+   * and then must, unless his page says he may (`optional`: the Undead Paladins,
+   * No Muertos p.80).
+   */
+  withRegiments?: { ids: string[]; optional?: true }
+  /**
    * Selectable add-ons for this mount (e.g. a chariot's extra crew, crew shields
    * or scythed wheels). Selections live in the entry's shared `optionIds`, so
    * every option id must be unique across the unit's whole option namespace.
@@ -325,6 +332,25 @@ export interface FixedExtra {
    * items, so they cost nothing and raise no per-entry finding.
    */
   uniqueItemIds?: string[]
+  /**
+   * What kind of magic item the extra is, when a character can carry only one of
+   * that kind: weapon runes are his magic weapon, defence runes his magic armour.
+   */
+  category?: MagicItemCategory
+}
+
+/** The host a Chaos warlord must bring. */
+export interface Warband {
+  /** The units that may form it. */
+  units: string[]
+  /** With one of these Marks, only these units (a Daemon Prince's own god's daemons). */
+  unitsByMark?: Record<string, string[]>
+  /** A named character's page prints the points; anyone else needs his own cost. */
+  min?: number
+  /** One of these may join, as long as one of `units` is there (Archaon). */
+  plusOneOf?: string[]
+  /** Needs a host only while one of these is the General: else he is an ally summoned without one (p.97). */
+  onlyIfGeneral?: string[]
 }
 
 export interface UnitProfile {
@@ -426,6 +452,22 @@ export interface UnitProfile {
    * whoever else could lead it (`rules/champions.ts`).
    */
   leads?: string[]
+  /**
+   * A Chaos warlord: he must bring a host of his own, worth at least what he
+   * costs (Reino del Caos pp.96-117). See `rules/warbands.ts`.
+   */
+  warband?: Warband
+  /**
+   * With `leads`: he is "armado y equipado de la misma forma que el regimiento"
+   * and pays Equipment List prices for it (`rules/championKit.ts`). Without it
+   * his page arms him: a special character, a daemon, an Undead Paladin.
+   */
+  takesRegimentKit?: true
+  /**
+   * On a regiment such a champion leads: the kit that comes in the regiment's own
+   * price, which he has to buy. What its options add is worked out from them.
+   */
+  championKit?: KitItem[]
   /**
    * With `leads`: any number may lead the same regiment. Slayer Paladins only,
    * "una excepción a la regla normal" (Enanos p.84). Enough of them are a unit by
@@ -545,6 +587,13 @@ export interface UnitProfile {
    * a Regiment of Renown. Characters and units with a size only.
    */
   fixedExtras?: FixedExtra[]
+  /**
+   * The player may leave out any of this character's `fixedMagicItems` and magic
+   * `fixedExtras`: the Dwarf book prices them apart "para que puedan cambiarse o
+   * no emplearse tales objetos si el jugador así lo prefiere" (Enanos p.81). What
+   * is left out costs nothing and frees its slot (`RosterEntry.leftOutIds`).
+   */
+  fixedItemsOptional?: true
   /**
    * A fixed companion of this character who carries magic items of his own
    * (OLD-72): Niblit, Grom's goblin (Orcos y Goblins p.91: "Niblit puede llevar
@@ -751,6 +800,17 @@ export interface RosterEntry {
    * removed when its count drops to 0. Read it through `countedOptionCount`.
    */
   optionCounts?: Record<string, number>
+  /**
+   * The fixed magic items and extras, by id, the player left out of a character
+   * with `fixedItemsOptional`. Absent when he carries them all. Read it through
+   * `isLeftOut`.
+   */
+  leftOutIds?: string[]
+  /**
+   * The entry of the regiment this champion leads. Absent until the player picks
+   * one; the entry it names may be gone, so read it through `ledRegiment`.
+   */
+  leadsEntryId?: string
 }
 
 export interface Roster {

@@ -1,5 +1,6 @@
-import type { Army, EquipmentOption, FixedMagicItem, MagicItem, MountOption, RosterEntry, StatLine, UnitProfile, UnitRole } from '../data/types'
+import type { Army, EquipmentOption, FixedExtra, FixedMagicItem, MagicItem, MountOption, RosterEntry, StatLine, UnitProfile, UnitRole } from '../data/types'
 import { hasUnitSize } from '../data/unitSize'
+import { championKit, kitPoints } from './championKit'
 
 export function findUnit(army: Army, unitId: string): UnitProfile | undefined {
   return army.units.find((u) => u.id === unitId)
@@ -240,10 +241,17 @@ export function isFixedMagicItem(unit: UnitProfile, itemId: string): boolean {
   return (unit.fixedMagicItems ?? []).some((f) => f.id === itemId)
 }
 
-/** Points of the unit's fixed extras (chariot, monster, companion, rune group). */
-export function fixedExtrasPoints(unit: UnitProfile): number {
-  return (unit.fixedExtras ?? []).reduce((sum, x) => sum + x.points, 0)
+/** True for a fixed item or extra the player may leave out and did (`fixedItemsOptional`). */
+export function isLeftOut(unit: UnitProfile, entry: RosterEntry, id: string): boolean {
+  return Boolean(unit.fixedItemsOptional && entry.leftOutIds?.includes(id))
 }
+
+/** The unit's fixed extras (chariot, monster, companion, rune group) this entry has. */
+export function carriedExtras(entry: RosterEntry, unit: UnitProfile): FixedExtra[] {
+  return (unit.fixedExtras ?? []).filter((x) => !isLeftOut(unit, entry, x.id))
+}
+
+const extrasPoints = (extras: FixedExtra[]): number => extras.reduce((sum, x) => sum + x.points, 0)
 
 /** What a fixed item adds on top of the headline: 0 when included, else the price of its ticked option (OLD-70), the page override or the card price. */
 const fixedItemPoints = (f: FixedMagicItem, item: MagicItem, optionIds: string[] = []): number =>
@@ -253,6 +261,14 @@ const fixedItemPoints = (f: FixedMagicItem, item: MagicItem, optionIds: string[]
       ? f.pointsWithOption
       : f.points ?? item.points
 
+/** The items the character's page gives him, whether or not this entry leaves some out. */
+export function pageItems(entry: RosterEntry, unit: UnitProfile, army: Army): CarriedMagicItem[] {
+  return (unit.fixedMagicItems ?? []).flatMap((f) => {
+    const item = findMagicItem(army, f.id)
+    return item ? [{ item, fixed: true, included: Boolean(f.included), points: fixedItemPoints(f, item, entry.optionIds) }] : []
+  })
+}
+
 /**
  * Every magic item the entry carries (OLD-63): the unit's fixed items first,
  * in data order, then the entry's picks that are not fixed. Each id appears
@@ -261,14 +277,8 @@ const fixedItemPoints = (f: FixedMagicItem, item: MagicItem, optionIds: string[]
  * already ticked one by hand is deduplicated here instead of charged twice.
  */
 export function carriedMagicItems(entry: RosterEntry, unit: UnitProfile, army: Army): CarriedMagicItem[] {
-  const carried: CarriedMagicItem[] = []
-  const seen = new Set<string>()
-  for (const f of unit.fixedMagicItems ?? []) {
-    const item = findMagicItem(army, f.id)
-    if (!item || seen.has(item.id)) continue
-    seen.add(item.id)
-    carried.push({ item, fixed: true, included: Boolean(f.included), points: fixedItemPoints(f, item, entry.optionIds) })
-  }
+  const carried = pageItems(entry, unit, army).filter((c) => !isLeftOut(unit, entry, c.item.id))
+  const seen = new Set((unit.fixedMagicItems ?? []).map((f) => f.id))
   for (const id of entry.magicItemIds) {
     const item = findMagicItem(army, id)
     if (!item || seen.has(item.id)) continue
@@ -315,10 +325,9 @@ export function listedUnitPoints(unit: UnitProfile, army: Army): number {
     const item = findMagicItem(army, f.id)
     return sum + (item ? fixedItemPoints(f, item) : 0)
   }, 0)
-  return unit.pointsPerModel + fixedItems + fixedExtrasPoints(unit) + (defaultMount(unit)?.points ?? 0)
+  return unit.pointsPerModel + fixedItems + extrasPoints(unit.fixedExtras ?? []) + (defaultMount(unit)?.points ?? 0)
 }
 
-/** Total points for a single roster entry: models * (base + per-model options) + flat options + counted options + BSB surcharge + mount (+ its options) + magic items (fixed and picked) + fixed extras + the companion's items. */
 /**
  * What a unit pays for a banner as its magic standard: the card value, scaled
  * by the unit's `magicStandardPriceFactor` when its army list discounts it. The
@@ -328,7 +337,11 @@ export function magicStandardPoints(unit: UnitProfile, item: MagicItem): number 
   return item.points * (unit.magicStandardPriceFactor ?? 1)
 }
 
-export function entryPoints(entry: RosterEntry, army: Army): number {
+/**
+ * What the entry costs. `entries` is the whole roster: a champion pays for the kit
+ * of the regiment he leads, so his price depends on that other entry.
+ */
+export function entryPoints(entry: RosterEntry, army: Army, entries: RosterEntry[]): number {
   const unit = findUnit(army, entry.unitId)
   if (!unit) return 0
   // Only a unit with a size (`hasUnitSize`) has more than one model: the editor
@@ -352,14 +365,15 @@ export function entryPoints(entry: RosterEntry, army: Army): number {
     mountPoints(unit, entry.mountId) +
     mountOptionPoints(unit, entry.mountId, entry.optionIds) +
     magicPoints +
-    fixedExtrasPoints(unit) +
+    extrasPoints(carriedExtras(entry, unit)) +
     standardPoints +
+    kitPoints(championKit(entry, unit, entries, army)) +
     companionPoints
   )
 }
 
 export function rosterTotalPoints(entries: RosterEntry[], army: Army): number {
-  return entries.reduce((sum, e) => sum + entryPoints(e, army), 0)
+  return entries.reduce((sum, e) => sum + entryPoints(e, army, entries), 0)
 }
 
 /** Points spent per battlefield role. */
@@ -374,7 +388,7 @@ export function pointsByRole(entries: RosterEntry[], army: Army): Record<UnitRol
   for (const entry of entries) {
     const unit = findUnit(army, entry.unitId)
     if (!unit) continue
-    totals[unit.role] += entryPoints(entry, army)
+    totals[unit.role] += entryPoints(entry, army, entries)
   }
   return totals
 }

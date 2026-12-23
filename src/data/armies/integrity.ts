@@ -1,4 +1,5 @@
-import type { Army, StatLine, StatNotes } from '../types'
+import type { Army, StatLine, StatNotes, UnitProfile } from '../types'
+import { KIT_OF_OPTION } from '../equipmentList'
 import { MOVEMENT_CM } from '../movement'
 import { hasUnitSize } from '../unitSize'
 
@@ -24,6 +25,46 @@ const unaccountedStats = (
 ): Array<keyof StatLine> =>
   STAT_KEYS.filter((k) => statLine[k] === undefined && statNotes?.[k] === undefined)
 
+const dupes = (ids: string[]): string[] => {
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const id of ids) {
+    if (seen.has(id)) out.push(id)
+    seen.add(id)
+  }
+  return out
+}
+
+/** The extras a character's own page (or a Regiment of Renown's) puts on every entry. */
+function checkFixedExtras(u: UnitProfile, itemIds: Set<string>, fail: (msg: string) => void) {
+  if (u.fixedExtras) {
+    // OLD-73: named apart because it would also raise magic-items-noncharacter at runtime.
+    const runes = u.fixedExtras.find((x) => x.magicItem)
+    if (runes && !u.isCharacter) {
+      fail(`${u.id}/${runes.id}: magic-item fixed extra on a unit that is not a character`)
+    }
+    // A Regiment of Renown's minimum unit costs more than its troopers alone: the
+    // captain is a fixed extra of the regiment (Dogs of War pp.31-59).
+    if (!u.isCharacter && !hasUnitSize(u)) fail(`${u.id}: has fixed extras but is neither a character nor a unit with a size`)
+    for (const x of u.fixedExtras) {
+      if (x.points < 0) fail(`${u.id}/${x.id}: negative fixed extra points`)
+      if (!x.name.trim()) fail(`${u.id}/${x.id}: fixed extra has no name`)
+    }
+    const dupExtras = dupes(u.fixedExtras.map((x) => x.id))
+    if (dupExtras.length) fail(`${u.id}: duplicate fixed extra ids: ${dupExtras.join(', ')}`)
+    // OLD-69: master runes on a rune group join army uniqueness, so each must
+    // be a real pool item, and only a runic item (a magic item) carries runes.
+    for (const x of u.fixedExtras) {
+      if (x.uniqueItemIds && !x.magicItem) {
+        fail(`${u.id}/${x.id}: uniqueItemIds on a fixed extra that is not a magic item`)
+      }
+      for (const id of x.uniqueItemIds ?? []) {
+        if (!itemIds.has(id)) fail(`${u.id}/${x.id}: unique item ${id} is not in the army's magic items`)
+      }
+    }
+  }
+}
+
 /** Regiment champions (`UnitProfile.leads`) must name real units that are not characters. */
 function checkLeads(army: Army, fail: (msg: string) => void) {
   for (const u of army.units) {
@@ -35,6 +76,42 @@ function checkLeads(army: Army, fail: (msg: string) => void) {
       const led = army.units.find((x) => x.id === id)
       if (!led) fail(`${u.id}: leads unknown unit ${id}`)
       else if (led.isCharacter) fail(`${u.id}: leads ${id}, which is a character`)
+      else if (u.takesRegimentKit) checkKit(led, fail)
+    }
+  }
+}
+
+/** A champion copies his regiment's kit, so all of it must have an Equipment List price. */
+function checkKit(regiment: UnitProfile, fail: (msg: string) => void) {
+  if (!regiment.championKit) fail(`${regiment.id}: a champion leads it, so it needs championKit (it may be empty)`)
+  for (const o of regiment.options ?? []) {
+    const perModel = !o.flat && !o.counted && !o.addsCrewman && !o.timesModelCost
+    if (perModel && !(o.id in KIT_OF_OPTION)) fail(`${regiment.id}/${o.id}: not in KIT_OF_OPTION, so its champion would not pay for it`)
+  }
+}
+
+/** A warlord's host must name real units, and its Marks real options of his. */
+function checkWarbands(army: Army, fail: (msg: string) => void) {
+  const known = new Set(army.units.map((u) => u.id))
+  for (const u of army.units) {
+    if (!u.warband) continue
+    const { units, unitsByMark = {}, plusOneOf = [], onlyIfGeneral = [] } = u.warband
+    for (const id of [...units, ...Object.values(unitsByMark).flat(), ...plusOneOf, ...onlyIfGeneral]) {
+      if (!known.has(id)) fail(`${u.id}: warband names unknown unit ${id}`)
+    }
+    for (const mark of Object.keys(unitsByMark)) {
+      if (!u.options?.some((o) => o.id === mark)) fail(`${u.id}: warband mark ${mark} is no option of his`)
+    }
+  }
+}
+
+/** A mount that goes with some regiments must name regiments its rider leads. */
+function checkRegimentMounts(army: Army, fail: (msg: string) => void) {
+  for (const u of army.units) {
+    for (const m of u.mounts ?? []) {
+      const stray = m.withRegiments?.ids.filter((id) => !u.leads?.includes(id)) ?? []
+      if (m.withRegiments?.ids.length === 0) fail(`${u.id}/${m.id}: withRegiments names nothing`)
+      if (stray.length) fail(`${u.id}/${m.id}: goes with ${stray.join(', ')}, which he does not lead`)
     }
   }
 }
@@ -60,16 +137,6 @@ export function assertArmyIntegrity(army: Army): Army {
     if (M !== undefined && MOVEMENT_CM[M] === undefined) {
       fail(`${where}: Movement ${M}" has no centimetre equivalent in MOVEMENT_CM`)
     }
-  }
-
-  const dupes = (ids: string[]): string[] => {
-    const seen = new Set<string>()
-    const out: string[] = []
-    for (const id of ids) {
-      if (seen.has(id)) out.push(id)
-      seen.add(id)
-    }
-    return out
   }
 
   // Unique unit and magic-item ids across the army.
@@ -270,32 +337,7 @@ export function assertArmyIntegrity(army: Army): Army {
       const dupFixed = dupes(u.fixedMagicItems.map((f) => f.id))
       if (dupFixed.length) fail(`${u.id}: duplicate fixed magic items: ${dupFixed.join(', ')}`)
     }
-    if (u.fixedExtras) {
-      // OLD-73: named apart because it would also raise magic-items-noncharacter at runtime.
-      const runes = u.fixedExtras.find((x) => x.magicItem)
-      if (runes && !u.isCharacter) {
-        fail(`${u.id}/${runes.id}: magic-item fixed extra on a unit that is not a character`)
-      }
-      // A Regiment of Renown's minimum unit costs more than its troopers alone: the
-      // captain is a fixed extra of the regiment (Dogs of War pp.31-59).
-      if (!u.isCharacter && !hasUnitSize(u)) fail(`${u.id}: has fixed extras but is neither a character nor a unit with a size`)
-      for (const x of u.fixedExtras) {
-        if (x.points < 0) fail(`${u.id}/${x.id}: negative fixed extra points`)
-        if (!x.name.trim()) fail(`${u.id}/${x.id}: fixed extra has no name`)
-      }
-      const dupExtras = dupes(u.fixedExtras.map((x) => x.id))
-      if (dupExtras.length) fail(`${u.id}: duplicate fixed extra ids: ${dupExtras.join(', ')}`)
-      // OLD-69: master runes on a rune group join army uniqueness, so each must
-      // be a real pool item, and only a runic item (a magic item) carries runes.
-      for (const x of u.fixedExtras) {
-        if (x.uniqueItemIds && !x.magicItem) {
-          fail(`${u.id}/${x.id}: uniqueItemIds on a fixed extra that is not a magic item`)
-        }
-        for (const id of x.uniqueItemIds ?? []) {
-          if (!itemIds.has(id)) fail(`${u.id}/${x.id}: unique item ${id} is not in the army's magic items`)
-        }
-      }
-    }
+    checkFixedExtras(u, itemIds, fail)
     // OLD-69: the page's allow-list. A dangling id would grey out nothing and
     // name a missing item in the warning; a fixed id is already carried.
     if (u.allowedMagicItems) {
@@ -334,6 +376,8 @@ export function assertArmyIntegrity(army: Army): Army {
     }
   }
   checkLeads(army, fail)
+  checkRegimentMounts(army, fail)
+  checkWarbands(army, fail)
   for (const cap of army.selectionRules?.ratioCaps ?? []) {
     if (!unitIds.has(cap.unitId)) fail(`ratioCap references unknown unit ${cap.unitId}`)
     for (const id of cap.perUnit?.ids ?? []) {
