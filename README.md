@@ -33,6 +33,7 @@ automatically on your own device.
   (with `N / allowance` tracking), size stepper, set-as-General.
 - **Points breakdown** bars for characters / regiments / war machines + monsters.
 - **Save/load** rosters locally (browser `localStorage`) — no account, no backend.
+- **Duplicate a list** from the home screen, to try a variant or another points limit.
 - **Export / print** a clean plaintext army list (copy to clipboard or print).
 - Polished, responsive parchment-and-gold theme; works on desktop and mobile.
 - **Android build** via Capacitor — the offline web app is packaged into a native APK/AAB.

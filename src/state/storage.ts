@@ -155,6 +155,15 @@ export function updateRoster(rosters: Roster[], id: string, fn: (prev: Roster) =
   return current ? upsertRoster(rosters, fn(current)) : rosters
 }
 
+/**
+ * Copy the roster with the given id, right after the original; no-op when
+ * absent. The entries keep their ids, which only have to be unique within one
+ * roster, so each champion still leads his regiment (`leadsEntryId`).
+ */
+export function duplicateRoster(rosters: Roster[], id: string, name: string, copyId: string): Roster[] {
+  return rosters.flatMap((r) => (r.id === id ? [r, { ...r, id: copyId, name }] : [r]))
+}
+
 export function deleteRoster(rosters: Roster[], id: string): Roster[] {
   return rosters.filter((r) => r.id !== id)
 }
