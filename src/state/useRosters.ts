@@ -25,6 +25,11 @@ export function useRosters() {
     setRosters((prev) => upsertRoster(prev, roster))
   }, [])
 
+  /** Put several new lists after the ones here. Their ids must be new. */
+  const add = useCallback((added: Roster[]) => {
+    setRosters((prev) => [...prev, ...added])
+  }, [])
+
   // Functional edit of one roster: `fn` always receives the latest stored
   // version, so several edits in one tick compose instead of clobbering.
   const update = useCallback((id: string, fn: (prev: Roster) => Roster) => {
@@ -42,5 +47,5 @@ export function useRosters() {
 
   const get = useCallback((id: string) => rosters.find((r) => r.id === id), [rosters])
 
-  return { rosters, save, update, duplicate, remove, get, saveFailed, unreadable: loaded.unreadable, damaged: loaded.damaged, savingHeld, discardDamaged }
+  return { rosters, save, add, update, duplicate, remove, get, saveFailed, unreadable: loaded.unreadable, damaged: loaded.damaged, savingHeld, discardDamaged }
 }

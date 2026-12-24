@@ -1,7 +1,9 @@
 import type { Roster } from '../data/types'
-import { getArmy } from '../data/armies'
-import { rosterTotalPoints } from '../rules/points'
-import { useLang, t, armyName } from '../i18n/lang'
+import { backupFileName, backupText } from '../state/backup'
+import { canSaveFiles, saveTextFile } from '../state/saveFile'
+import { LoadFromFile } from './LoadFromFile'
+import { rosterMeta } from './rosterMeta'
+import { useLang, t } from '../i18n/lang'
 
 // Donation link.
 const BUY_ME_A_COFFEE_URL = 'https://buymeacoffee.com/andres1319p'
@@ -12,10 +14,19 @@ interface Props {
   onOpen: (id: string) => void
   onDuplicate: (id: string, copyName: string) => void
   onDelete: (id: string) => void
+  onAdd: (rosters: Roster[]) => void
+  /** False while the app is not saving: lists loaded from a file would be lost. */
+  canAdd: boolean
 }
 
-export function Home({ rosters, onNew, onOpen, onDuplicate, onDelete }: Props) {
+function saveToFile(rosters: Roster[]) {
+  const now = new Date()
+  saveTextFile(backupFileName(now), backupText(rosters, now))
+}
+
+export function Home({ rosters, onNew, onOpen, onDuplicate, onDelete, onAdd, canAdd }: Props) {
   const [lang] = useLang()
+  const empty = rosters.length === 0
   return (
     <div className="home">
       <div className="home-head">
@@ -28,27 +39,19 @@ export function Home({ rosters, onNew, onOpen, onDuplicate, onDelete }: Props) {
         </button>
       </div>
 
-      {rosters.length === 0 ? (
-        <div className="empty-state">
-          <p className="empty-rune">⚔</p>
-          <p>{t('noLists', lang)}</p>
-          <button className="btn btn-primary" onClick={onNew}>
-            {t('musterFirst', lang)}
-          </button>
-        </div>
-      ) : (
-        <ul className="roster-list">
-          {rosters.map((r) => {
-            const army = getArmy(r.armyId)
-            const total = army ? rosterTotalPoints(r.entries, army) : 0
-            return (
+      <div className={empty ? 'empty-state' : undefined}>
+        {empty ? (
+          <>
+            <p className="empty-rune">⚔</p>
+            <p>{t('noLists', lang)}</p>
+          </>
+        ) : (
+          <ul className="roster-list">
+            {rosters.map((r) => (
               <li key={r.id} className="roster-card">
                 <button className="roster-card-main" onClick={() => onOpen(r.id)}>
                   <span className="roster-card-name">{r.name}</span>
-                  <span className="roster-card-meta">
-                    {army ? armyName(army, lang) : r.armyId} · {total}/{r.pointsLimit} {t('pts', lang)} ·{' '}
-                    {r.entries.length} {t(r.entries.length === 1 ? 'unit' : 'units', lang)}
-                  </span>
+                  <span className="roster-card-meta">{rosterMeta(r, lang)}</span>
                 </button>
                 <button
                   className="btn btn-ghost"
@@ -67,10 +70,24 @@ export function Home({ rosters, onNew, onOpen, onDuplicate, onDelete }: Props) {
                   {t('delete', lang)}
                 </button>
               </li>
-            )
-          })}
-        </ul>
-      )}
+            ))}
+          </ul>
+        )}
+        <div className="file-row">
+          {empty && (
+            <button className="btn btn-primary" onClick={onNew}>
+              {t('musterFirst', lang)}
+            </button>
+          )}
+          {!empty && canSaveFiles() && (
+            <button className="btn" onClick={() => saveToFile(rosters)}>
+              {t('saveToFile', lang)}
+            </button>
+          )}
+          {/* One place for both cases: the keyboard returns to this button once the first lists arrive. */}
+          <LoadFromFile rosters={rosters} disabled={!canAdd} onAdd={onAdd} />
+        </div>
+      </div>
 
       <section className="donate-card">
         <h3 className="donate-title">{t('supportTitle', lang)}</h3>

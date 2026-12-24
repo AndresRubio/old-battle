@@ -54,6 +54,14 @@ describe('useRosters', () => {
     expect(JSON.parse(localStorage.getItem(KEY)!)[0].name).toBe('Renamed')
   })
 
+  it('add(rosters) puts several lists at the end and persists them', () => {
+    localStorage.setItem(KEY, JSON.stringify([roster('a')]))
+    mount()
+    act(() => store.add([roster('c'), roster('b')]))
+    expect(store.rosters.map((r) => r.id)).toEqual(['a', 'c', 'b'])
+    expect(JSON.parse(localStorage.getItem(KEY)!).map((r: Roster) => r.id)).toEqual(['a', 'c', 'b'])
+  })
+
   it('two updates dispatched in the same act tick compose', () => {
     localStorage.setItem(KEY, JSON.stringify([roster('a')]))
     mount()
