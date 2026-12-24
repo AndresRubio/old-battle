@@ -210,6 +210,10 @@ const STRINGS = {
   restoreList: { en: 'list', es: 'lista' },
   restoreLists: { en: 'lists', es: 'listas' },
   restoreNothing: { en: 'You already have every list in this file.', es: 'Ya tienes todas las listas de este archivo.' },
+  restoreNothingReadable: {
+    en: 'You already have every list that could be read.',
+    es: 'Ya tienes todas las listas que se pudieron leer.',
+  },
   restoreDamaged: {
     en: 'Part of this file is damaged and could not be read. What could be read is shown here; some units may be missing.',
     es: 'Parte de este archivo está dañada y no se pudo leer. Aquí se muestra lo que sí se pudo leer; puede faltar alguna unidad.',

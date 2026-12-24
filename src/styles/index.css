@@ -355,9 +355,12 @@ h1, h2, h3 {
   margin-top: var(--space-4);
 }
 .empty-state .file-row { justify-content: center; }
-.restore-groups {
-  max-height: 50vh;
-  overflow-y: auto;
+/* Tall screens keep the buttons in view under a long list; on short ones the whole popup scrolls. */
+@media (min-height: 500px) {
+  .restore-groups {
+    max-height: 50vh;
+    overflow-y: auto;
+  }
 }
 .restore-group ul {
   list-style: none;
@@ -657,6 +660,14 @@ h1, h2, h3 {
   border-left: 3px solid var(--error);
   line-height: 1.35;
 }
+/* While nothing is being saved, this takes the header's place at the top of the screen. */
+.save-failed {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: linear-gradient(rgba(192, 57, 43, 0.14), rgba(192, 57, 43, 0.14)), var(--bg);
+}
+.app-header:has(+ .save-failed) { position: static; }
 
 /* ---- Entries ---- */
 .entry-list {
@@ -1313,6 +1324,9 @@ h1, h2, h3 {
   border-radius: var(--radius-lg);
   width: 100%;
   max-width: 560px;
+  /* Taller than the screen, as on a phone held sideways: it scrolls. */
+  max-height: 100%;
+  overflow-y: auto;
   padding: var(--space-5);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
 }
@@ -1353,7 +1367,7 @@ h1, h2, h3 {
   .app-main { padding: 0; }
   .editor-grid { display: block; }
   .modal-backdrop { position: static; display: block; background: none; padding: 0; }
-  .modal { border: none; box-shadow: none; max-width: none; padding: 0; background: none; }
+  .modal { border: none; box-shadow: none; max-width: none; max-height: none; overflow: visible; padding: 0; background: none; }
   .export-print { display: block; }
   /* With the export open its text goes on paper; otherwise the units as shown. */
   .app-header, .app-footer, .editor-top, .editor-aside, .add-unit-btn, .status-bar, .entry-actions,
@@ -1423,7 +1437,6 @@ h1, h2, h3 {
 .modal-lore {
   max-width: 520px;
   max-height: 85vh;
-  overflow-y: auto;
 }
 .lore-spells {
   list-style: none;

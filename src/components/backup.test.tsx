@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
+import { readFileSync } from 'node:fs'
 import { Capacitor } from '@capacitor/core'
 import App from '../App'
 import type { Roster } from '../data/types'
@@ -135,6 +136,34 @@ describe('loading lists from a file', () => {
     expect(loadRosters().rosters).toEqual(saved)
   })
 
+  it('keeps the warning on screen when the loaded lists could not be saved', async () => {
+    const style = document.createElement('style')
+    style.textContent = readFileSync('src/styles/index.css', 'utf8')
+    document.head.append(style)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    mount([list('a', 'Empire')])
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('quota', 'QuotaExceededError')
+    })
+    await choose(backupText([list('n', 'Dwarfs')], SAVED))
+    click(button('Add 1 list'))
+    const warning = container.querySelector('[role="alert"]')!
+    expect(warning.textContent).toContain('Could not save your lists')
+    // The load button is below the lists, so a warning that scrolls away is never seen.
+    const { position, top } = getComputedStyle(warning)
+    style.remove()
+    expect({ position, top }).toEqual({ position: 'sticky', top: '0px' })
+  })
+
+  it('leaves the keyboard on the load button, also when the first lists arrive', async () => {
+    mount()
+    button('Load from a file').focus()
+    await choose(backupText([list('n', 'Dwarfs')], SAVED))
+    click(button('Add 1 list'))
+    expect(lists()).toEqual(['Dwarfs'])
+    expect(document.activeElement).toBe(button('Load from a file'))
+  })
+
   it('has nothing to add the second time', async () => {
     mount([list('a', 'Empire')])
     await choose(backupText([list('a', 'Empire')], SAVED))
@@ -172,6 +201,13 @@ describe('loading lists from a file', () => {
     expect(dialog()!.textContent).toContain('Part of this file is damaged')
     click(button('Add 1 list'))
     expect(lists()).toEqual(['Dwarfs'])
+  })
+
+  it('does not claim you have every list of a damaged file', async () => {
+    mount([list('a', 'Empire')])
+    await choose(backupText([list('a', 'Empire'), null as unknown as Roster], SAVED))
+    expect(dialog()!.textContent).toContain('You already have every list that could be read.')
+    expect(dialog()!.textContent).not.toContain('every list in this file')
   })
 
   it('opens a list whose units make no sense without crashing', async () => {

@@ -26,7 +26,7 @@ function saveToFile(rosters: Roster[]) {
 
 export function Home({ rosters, onNew, onOpen, onDuplicate, onDelete, onAdd, canAdd }: Props) {
   const [lang] = useLang()
-  const loadFromFile = <LoadFromFile rosters={rosters} disabled={!canAdd} onAdd={onAdd} />
+  const empty = rosters.length === 0
   return (
     <div className="home">
       <div className="home-head">
@@ -39,19 +39,13 @@ export function Home({ rosters, onNew, onOpen, onDuplicate, onDelete, onAdd, can
         </button>
       </div>
 
-      {rosters.length === 0 ? (
-        <div className="empty-state">
-          <p className="empty-rune">⚔</p>
-          <p>{t('noLists', lang)}</p>
-          <div className="file-row">
-            <button className="btn btn-primary" onClick={onNew}>
-              {t('musterFirst', lang)}
-            </button>
-            {loadFromFile}
-          </div>
-        </div>
-      ) : (
-        <>
+      <div className={empty ? 'empty-state' : undefined}>
+        {empty ? (
+          <>
+            <p className="empty-rune">⚔</p>
+            <p>{t('noLists', lang)}</p>
+          </>
+        ) : (
           <ul className="roster-list">
             {rosters.map((r) => (
               <li key={r.id} className="roster-card">
@@ -78,16 +72,22 @@ export function Home({ rosters, onNew, onOpen, onDuplicate, onDelete, onAdd, can
               </li>
             ))}
           </ul>
-          <div className="file-row">
-            {canSaveFiles() && (
-              <button className="btn" onClick={() => saveToFile(rosters)}>
-                {t('saveToFile', lang)}
-              </button>
-            )}
-            {loadFromFile}
-          </div>
-        </>
-      )}
+        )}
+        <div className="file-row">
+          {empty && (
+            <button className="btn btn-primary" onClick={onNew}>
+              {t('musterFirst', lang)}
+            </button>
+          )}
+          {!empty && canSaveFiles() && (
+            <button className="btn" onClick={() => saveToFile(rosters)}>
+              {t('saveToFile', lang)}
+            </button>
+          )}
+          {/* One place for both cases: the keyboard returns to this button once the first lists arrive. */}
+          <LoadFromFile rosters={rosters} disabled={!canAdd} onAdd={onAdd} />
+        </div>
+      </div>
 
       <section className="donate-card">
         <h3 className="donate-title">{t('supportTitle', lang)}</h3>

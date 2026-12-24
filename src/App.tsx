@@ -46,7 +46,7 @@ export default function App() {
       </header>
 
       {store.saveFailed && (
-        <div className="save-warning" role="alert">
+        <div className="save-warning save-failed" role="alert">
           {t('saveFailed', lang)}
         </div>
       )}

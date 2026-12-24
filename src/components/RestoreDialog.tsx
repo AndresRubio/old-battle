@@ -70,7 +70,7 @@ export function RestoreDialog({ result, onAdd, onClose }: Props) {
           )
         })}
       </div>
-      {added.length === 0 && <p>{t('restoreNothing', lang)}</p>}
+      {added.length === 0 && <p>{t(damaged ? 'restoreNothingReadable' : 'restoreNothing', lang)}</p>}
       <div className="button-row">
         {added.length === 0 ? (
           close
