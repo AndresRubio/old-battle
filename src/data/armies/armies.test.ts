@@ -5,7 +5,7 @@ import { entryPoints, pointsByRole, effectiveStatLine, carriedMagicItems, unitOp
 import { findRule } from '../rules'
 import { summarize } from '../../rules/summary'
 import { MAGIC_ITEM_ALLOWANCE, magicItemAllowance, usedMagicItemSlots } from '../../rules/magicItems'
-import type { Roster, RosterEntry, StatLine } from '../types'
+import type { Roster, RosterEntry, StatLine, UnitProfile } from '../types'
 import { COMMON_MAGIC_ITEMS, ARMY_MAGIC_ITEMS } from '../magicItems'
 import { isWizardLevelId } from '../unitOptions'
 import { MAGIC_LORES } from '../lores'
@@ -3845,6 +3845,97 @@ describe('OLD-83: a Dragon Ogre takes a two-handed weapon or an extra hand weapo
     expect(both[0].message).toBe('Dragon Ogres: a model may carry only one extra weapon (carries 2).')
     expect(clashes(['two-hand', 'add-hand-weapon'], 'es')[0].message).toBe(
       'Ogros Dragón: una miniatura sólo puede portar un arma extra (lleva 2).',
+    )
+  })
+})
+
+// OLD-82: Reino del Caos offers these characters one extra weapon from a list joined by "o":
+// "un arma de mano adicional (+1 punto), Arma a Dos Manos (+2 puntos), Alabarda (+2 puntos),
+// Lanza (+1 punto), Flagelo (+1 punto), o Lanza de Caballería (+2 puntos) en el caso que se
+// trate de una miniatura a caballo" (pp.100-102). The Beastmen's list ends at the flail
+// (pp.106, 110). The units and the chariot crews choose from shorter lists, also joined by
+// "o" (pp.103-105, 108-110).
+describe('OLD-82: Chaos and Beastman characters, units and chariot crews take one extra weapon', () => {
+  const chaos = getArmy('chaos')!
+  const BEAST_WEAPONS = ['add-hand-weapon', 'two-hand', 'halberd', 'spear', 'flail']
+  const CHAOS_WEAPONS = [...BEAST_WEAPONS, 'cav-lance']
+  const WARRIOR_WEAPONS = ['two-hand', 'halberd', 'add-hand-weapon']
+  const CREW_WEAPONS = ['two-hand', 'flail', 'halberd']
+  const ONE_OF: [string, string[]][] = [
+    ['ch-lord', CHAOS_WEAPONS],
+    ['ch-hero', CHAOS_WEAPONS],
+    ['ch-champion', CHAOS_WEAPONS],
+    ['ch-battle-standard', CHAOS_WEAPONS],
+    ['ch-sorcerer', CHAOS_WEAPONS],
+    ['ch-beastlord', BEAST_WEAPONS],
+    ['ch-beast-chieftain', BEAST_WEAPONS],
+    ['ch-beast-hound-keeper', BEAST_WEAPONS],
+    ['ch-warriors', WARRIOR_WEAPONS], // p.103
+    ['ch-swords-of-chaos-warriors', WARRIOR_WEAPONS], // Chaos Warriors at +2 (Paladines p.17)
+    ['ch-marauders', ['two-hand', 'flail', 'add-hand-weapon']], // p.104
+    ['ch-ogres', WARRIOR_WEAPONS], // p.105
+    ['ch-gors', WARRIOR_WEAPONS], // p.108
+    ['ch-minotaurs', ['two-hand', 'add-hand-weapon']], // p.110
+    ['ch-dragon-ogres', ['two-hand', 'add-hand-weapon']], // p.119, OLD-83
+    ['ch-chariot', CREW_WEAPONS], // p.104
+    ['ch-marauder-chariot', CREW_WEAPONS], // p.104
+    ['ch-beast-chariot', ['two-hand', 'halberd']], // p.109
+  ]
+  const clashes = (unitId: string, optionIds: string[], lang: 'en' | 'es' = 'en', mountId?: string) => {
+    const size = chaos.units.find((u) => u.id === unitId)!.minSize ?? 1
+    const roster: Roster = {
+      id: 'r', name: 'One weapon', armyId: 'chaos', pointsLimit: 3000,
+      entries: [{ id: 'entry', unitId, size, mountId, optionIds, magicItemIds: [] }],
+    }
+    return validateRoster(roster, chaos, lang).filter((v) => v.rule === 'options-exclusive-group')
+  }
+
+  it('covers every Chaos entry that offers two or more weapons', () => {
+    const weaponsOf = (u: UnitProfile) => (u.options ?? []).map((o) => o.id).filter((id) => CHAOS_WEAPONS.includes(id))
+    const offered = chaos.units.map((u) => [u.id, weaponsOf(u).sort()] as const).filter(([, w]) => w.length > 1)
+    expect(Object.fromEntries(offered)).toEqual(Object.fromEntries(ONE_OF.map(([id, w]) => [id, [...w].sort()])))
+  })
+
+  it.each(ONE_OF)('%s: any one of the weapons is fine, any two are flagged', (id, weapons) => {
+    for (const [i, first] of weapons.entries()) {
+      expect(clashes(id, [first]), first).toEqual([])
+      for (const second of weapons.slice(i + 1)) {
+        expect(clashes(id, [first, second]).map((v) => v.entryId), `${first} + ${second}`).toEqual(['entry'])
+      }
+    }
+  })
+
+  it('leaves shield and armour free next to the weapon', () => {
+    expect(clashes('ch-lord', ['halberd', 'shield', 'chaos-armour', 'mark-khorne'])).toEqual([])
+    expect(clashes('ch-beastlord', ['flail', 'shield', 'heavy-armour'])).toEqual([])
+    expect(clashes('ch-warriors', ['halberd', 'shield', 'chaos-armour'])).toEqual([])
+    expect(clashes('ch-marauders', ['flail', 'shield', 'light-armour', 'officer', 'officer-chaos-armour'])).toEqual([])
+    expect(clashes('ch-chariot', ['halberd', 'shield', 'chaos-armour', 'scythed-wheels'])).toEqual([])
+  })
+
+  it('counts the cavalry lance of a mounted character in the same choice', () => {
+    expect(clashes('ch-hero', ['cav-lance', 'shield'], 'en', 'mount-chaos-steed')).toEqual([])
+    expect(clashes('ch-hero', ['cav-lance', 'halberd'], 'en', 'mount-chaos-steed')).toHaveLength(1)
+  })
+
+  it('says so in both languages', () => {
+    const three = ['add-hand-weapon', 'two-hand', 'halberd']
+    expect(clashes('ch-lord', three)[0]?.message).toBe('Chaos Lord: a model may carry only one extra weapon (carries 3).')
+    expect(clashes('ch-lord', three, 'es')[0]?.message).toBe(
+      'Comandante del Caos: una miniatura sólo puede portar un arma extra (lleva 3).',
+    )
+  })
+
+  // Two crewmen could seem to share the two weapons.
+  it.each([
+    ['ch-chariot', 'Chaos Chariot', 'Carruaje del Caos'],
+    ['ch-marauder-chariot', 'Marauder Chariot', 'Carruaje Bárbaro'],
+    ['ch-beast-chariot', 'Beastman Chariot', 'Carruaje de los Hombres Bestia'],
+  ])('%s: the warning speaks of each crewman', (id, name, nameEs) => {
+    const two = ['two-hand', 'halberd']
+    expect(clashes(id, two)[0]?.message).toBe(`${name}: each crewman may carry only one extra weapon (carries 2).`)
+    expect(clashes(id, two, 'es')[0]?.message).toBe(
+      `${nameEs}: cada tripulante sólo puede portar un arma extra (lleva 2).`,
     )
   })
 })

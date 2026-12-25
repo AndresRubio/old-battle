@@ -53,6 +53,18 @@ const SPEAR_HALF: EquipmentOption = { id: 'spear', name: 'Spear', pointsPerModel
 // Characters only: "Lanza de Caballería (+2 puntos) en el caso que se trate de
 // una miniatura a caballo" (Reino del Caos pp.100-102).
 const CAV_LANCE_2: EquipmentOption = { id: 'cav-lance', name: 'Cavalry lance', pointsPerModel: 2, requiresMount: true }
+// The army list joins these weapons with "o": the model takes one of them, so
+// validateRoster warns when it buys two.
+const oneExtraWeapon = (...weapons: EquipmentOption[]): EquipmentOption[] =>
+  weapons.map((o) => ({ ...o, exclusiveGroup: 'weapon' }))
+// OLD-82: "un arma de mano adicional (+1 punto), Arma a Dos Manos (+2 puntos), Alabarda
+// (+2 puntos), Lanza (+1 punto) o Flagelo (+1 punto)" (pp.106, 110); the Chaos
+// characters' list adds the cavalry lance to the same choice (pp.100-102).
+const BEAST_CHARACTER_WEAPONS = oneExtraWeapon(ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1)
+const CHAOS_CHARACTER_WEAPONS = [...BEAST_CHARACTER_WEAPONS, ...oneExtraWeapon(CAV_LANCE_2)]
+// "Arma a Dos Manos (+2 puntos por miniatura), Alabardas (+2 puntos), o un arma de mano
+// adicional (+1 punto)" (p.103), for Chaos Warriors and the Swords of Chaos made from them.
+const CHAOS_WARRIOR_WEAPONS = oneExtraWeapon(TWO_HAND_2, HALBERD_2, ADD_HAND_WEAPON_1)
 const SCYTHED_WHEELS: EquipmentOption = { id: 'scythed-wheels', name: 'Scythed wheels', pointsPerModel: 20, flat: true }
 
 // --- Unit officers (OLD-76). A Chaos Warrior or Knight may lead Marauders,
@@ -74,7 +86,11 @@ const KIT_DESC_ES = ' Va armado y equipado exactamente igual que su unidad, por 
 // out for some items only ("Alabarda (+2 puntos)") but lists them in the same
 // sentence as the per-crewman ones, so all crew kit is per crewman.
 const perCrewman = (o: EquipmentOption): EquipmentOption => ({ ...o, perCrewman: true })
-const CHAOS_CHARIOT_CREW_OPTIONS: EquipmentOption[] = [TWO_HAND_2, HALBERD_2, FLAIL_1, SHIELD_1].map(perCrewman)
+// The crew's weapons are joined by "o" as well: one for each crewman.
+const oneCrewWeapon = (...weapons: EquipmentOption[]): EquipmentOption[] =>
+  weapons.map((o) => ({ ...perCrewman(o), exclusiveGroup: 'crew-weapon' }))
+// "un Arma a Dos Manos (+2 puntos por tripulante), Flagelo (+1 punto), o Alabarda (+2 puntos)" (p.104).
+const CHAOS_CHARIOT_CREW_OPTIONS: EquipmentOption[] = [...oneCrewWeapon(TWO_HAND_2, HALBERD_2, FLAIL_1), perCrewman(SHIELD_1)]
 
 // --- Character mounts (Reino del Caos pp.100-102; mount profiles from the
 //     bestiary pp.74-90 / 114-117). In 5th ed a character's mount cost is added
@@ -329,7 +345,7 @@ const units: UnitProfile[] = [
     warband: { units: WARRIOR_HOST },
     canBeGeneral: true,
     options: [
-      ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, CAV_LANCE_2,
+      ...CHAOS_CHARACTER_WEAPONS,
       SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3, CHAOS_ARMOUR_10,
       MARK_KHORNE, MARK_NURGLE, MARK_SLAANESH, MARK_TZEENTCH,
     ],
@@ -348,7 +364,7 @@ const units: UnitProfile[] = [
     warband: { units: WARRIOR_HOST },
     canBeGeneral: true,
     options: [
-      ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, CAV_LANCE_2,
+      ...CHAOS_CHARACTER_WEAPONS,
       SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3, CHAOS_ARMOUR_10,
       MARK_KHORNE, MARK_NURGLE, MARK_SLAANESH, MARK_TZEENTCH,
     ],
@@ -366,7 +382,7 @@ const units: UnitProfile[] = [
     characterRank: 'champion',
     warband: { units: WARRIOR_HOST },
     options: [
-      ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, CAV_LANCE_2,
+      ...CHAOS_CHARACTER_WEAPONS,
       SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3, CHAOS_ARMOUR_10,
       MARK_KHORNE, MARK_NURGLE, MARK_SLAANESH, MARK_TZEENTCH,
     ],
@@ -391,7 +407,7 @@ const units: UnitProfile[] = [
     magicItemSlots: 1,
     canBeGeneral: false,
     options: [
-      ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, CAV_LANCE_2,
+      ...CHAOS_CHARACTER_WEAPONS,
       SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3, CHAOS_ARMOUR_10,
       MARK_KHORNE, MARK_NURGLE, MARK_SLAANESH, MARK_TZEENTCH,
     ],
@@ -415,7 +431,7 @@ const units: UnitProfile[] = [
     options: [
       ...CHAOS_WIZARD_LEVELS,
       // Printed p.101: the same six weapons as the warrior characters.
-      ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, CAV_LANCE_2,
+      ...CHAOS_CHARACTER_WEAPONS,
       CHAOS_ARMOUR_10,
       ...SORCERER_MARKS,
     ],
@@ -436,7 +452,7 @@ const units: UnitProfile[] = [
     warband: { units: BEAST_HOST },
     canBeGeneral: true,
     // p.106: "Escudo (+1), Armadura Ligera (+2) o Armadura Pesada (+3)".
-    options: [ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
+    options: [...BEAST_CHARACTER_WEAPONS, SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
     specialRules: ['Beast'],
   },
   {
@@ -451,7 +467,7 @@ const units: UnitProfile[] = [
     warband: { units: BEAST_HOST },
     canBeGeneral: true,
     // p.106: "Escudo (+1), Armadura Ligera (+2) o Armadura Pesada (+3)".
-    options: [ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
+    options: [...BEAST_CHARACTER_WEAPONS, SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
     specialRules: ['Beast'],
   },
   {
@@ -518,7 +534,7 @@ const units: UnitProfile[] = [
     isCharacter: true,
     characterRank: 'champion',
     leads: ['ch-beast-hounds', 'ch-khazrak-hounds'],
-    options: [ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SPEAR_1, FLAIL_1, SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
+    options: [...BEAST_CHARACTER_WEAPONS, SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
     specialRules: ['Beast', 'Leads a unit of Beastman-host Chaos Hounds'],
   },
   // p.109: the Bestigors' Paladín costs 65 and carries their halberd and heavy armour. Only
@@ -892,7 +908,7 @@ const units: UnitProfile[] = [
     pointsPerModel: 24,
     statLine: statline(),
     minSize: 5,
-    options: [CHAOS_ARMOUR_7, TWO_HAND_2, HALBERD_2, ADD_HAND_WEAPON_1, SHIELD_1],
+    options: [CHAOS_ARMOUR_7, ...CHAOS_WARRIOR_WEAPONS, SHIELD_1],
     // p.103: standard bearer and musician "por el mismo valor en puntos que un guerrero
     // normal, no debe invertirse ningún punto adicional".
     commandGroup: { timesModelCost: 1 },
@@ -934,7 +950,7 @@ const units: UnitProfile[] = [
     pointsPerModel: 26,
     statLine: statline(),
     minSize: 5,
-    options: [CHAOS_ARMOUR_7, TWO_HAND_2, HALBERD_2, ADD_HAND_WEAPON_1, SHIELD_1],
+    options: [CHAOS_ARMOUR_7, ...CHAOS_WARRIOR_WEAPONS, SHIELD_1],
     commandGroup: { timesModelCost: 1 }, // p.103, as Chaos Warriors
     specialRules: [
       'Heavy armour & hand weapon (5+ save)',
@@ -973,7 +989,7 @@ const units: UnitProfile[] = [
     statLine: statline({ WS: 4, BS: 3, S: 4, T: 3, I: 4, A: 2, Ld: 7 }),
     minSize: 5,
     options: [
-      TWO_HAND_2, FLAIL_1, ADD_HAND_WEAPON_1, SHIELD_1, LIGHT_ARMOUR_2,
+      ...oneExtraWeapon(TWO_HAND_2, FLAIL_1, ADD_HAND_WEAPON_1), SHIELD_1, LIGHT_ARMOUR_2, // p.104
       // Reino del Caos printed p.104: "al mando de un Guerrero del Caos por un
       // coste de +21 puntos ... debe estar armado y equipado exactamente igual
       // que su unidad (por el mismo coste), excepto que puede estar equipado
@@ -1065,8 +1081,10 @@ const units: UnitProfile[] = [
     pointsPerModel: 40,
     statLine: statline({ M: 6, WS: 3, BS: 2, S: 4, T: 5, W: 3, I: 3, A: 2, Ld: 7 }),
     minSize: 2,
-    // Reino del Caos printed p.105: "Armadura Ligera (+2 puntos) o Armadura Pesada (+3 puntos)".
-    options: [ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2, SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
+    // Reino del Caos printed p.105: "un arma de mano adicional (+1 punto por miniatura), Arma a
+    // Dos Manos (+2 puntos), o Alabarda (+2 puntos)"; "Armadura Ligera (+2 puntos) o Armadura
+    // Pesada (+3 puntos)".
+    options: [...oneExtraWeapon(ADD_HAND_WEAPON_1, TWO_HAND_2, HALBERD_2), SHIELD_1, LIGHT_ARMOUR_2, HEAVY_ARMOUR_3],
     specialRules: ['Causes fear'],
   },
 
@@ -1081,7 +1099,7 @@ const units: UnitProfile[] = [
     pointsPerModel: 10,
     statLine: statline({ M: 4, WS: 4, BS: 3, S: 3, T: 4, W: 2, I: 3, A: 1, Ld: 7 }),
     minSize: 5,
-    options: [HALBERD_2, TWO_HAND_2, ADD_HAND_WEAPON_1, SHIELD_1, LIGHT_ARMOUR_2],
+    options: [...oneExtraWeapon(HALBERD_2, TWO_HAND_2, ADD_HAND_WEAPON_1), SHIELD_1, LIGHT_ARMOUR_2], // p.108
     specialRules: ['Beast — Animosity', 'May carry a magic standard'],
   },
   {
@@ -1124,7 +1142,7 @@ const units: UnitProfile[] = [
     pointsPerModel: 42,
     statLine: statline({ M: 6, WS: 4, BS: 3, S: 4, T: 4, W: 3, I: 3, A: 2, Ld: 9 }),
     minSize: 2,
-    options: [TWO_HAND_2, ADD_HAND_WEAPON_1, LIGHT_ARMOUR_2],
+    options: [...oneExtraWeapon(TWO_HAND_2, ADD_HAND_WEAPON_1), LIGHT_ARMOUR_2], // p.110
     specialRules: ['Causes fear', 'Blood Greed (frenzy after breaking a foe)', 'May carry a magic standard'],
   },
   {
@@ -1220,7 +1238,8 @@ const units: UnitProfile[] = [
       { name: '2 Tuskgors', nameEs: '2 Tuskgors', statLine: { M: 7, WS: 3, BS: 0, S: 4, T: 4, W: 2, I: 2, A: 1, Ld: 3 }, specialRules: ['4+ armour save'] },
     ],
     baseCrew: 2,
-    options: [SCYTHED_WHEELS, ...[TWO_HAND_2, HALBERD_2, LIGHT_ARMOUR_2, SHIELD_1].map(perCrewman)],
+    // p.109: "un Arma a Dos Manos (+2 puntos por tripulante), o Alabarda (+2 puntos)".
+    options: [SCYTHED_WHEELS, ...oneCrewWeapon(TWO_HAND_2, HALBERD_2), ...[LIGHT_ARMOUR_2, SHIELD_1].map(perCrewman)],
     specialRules: [
       'Chariot (T7 W3) — drawn by 2 Tuskgors, crew of 2 Gor Beastmen',
       'Tuskgors: 4+ armour save',
@@ -1818,11 +1837,7 @@ const units: UnitProfile[] = [
     minSize: 1,
     // p.119: "Armas a Dos Manos (+2 punto por miniatura), o un arma de mano adicional
     // (+1 punto por miniatura)", one or the other (OLD-83); light armour goes with either.
-    options: [
-      { ...TWO_HAND_2, exclusiveGroup: 'weapon' },
-      { ...ADD_HAND_WEAPON_1, exclusiveGroup: 'weapon' },
-      LIGHT_ARMOUR_2,
-    ],
+    options: [...oneExtraWeapon(TWO_HAND_2, ADD_HAND_WEAPON_1), LIGHT_ARMOUR_2],
     specialRules: [
       'Causes fear',
       'Scaly skin (5+ save)',
