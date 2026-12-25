@@ -1086,6 +1086,42 @@ is: his own champion-rank entry with one magic item, in the Characters allowance
 The owner chose this full Paladín over a hound-only keeper (recorded on OLD-80). The Minotaur
 Paladín, Héroe and Comandante on p.110 are OLD-81.
 
+#### Chaos and Beastman characters, units and chariot crews take one extra weapon (OLD-82, 2026-12-25)
+Source: `source/1998 Reino del Caos.pdf`, offset +2, **printed pp.100-106 and 108-110 = PDF 102-108
+and 110-112**, vision-verified. Each entry offers its weapons as one list joined by *"o"*:
+- Paladín, Héroe and Comandante del Caos (p.100), Hechiceros (p.101) and Portaestandarte de Batalla
+  (p.102): *"un arma de mano adicional (+1 punto), Arma a Dos Manos (+2 puntos), Alabarda (+2 puntos),
+  Lanza (+1 punto), Flagelo (+1 punto), o Lanza de Caballería (+2 puntos) en el caso que se trate de
+  una miniatura a caballo"*. The cavalry lance closes the list, so it is one of the choices.
+- Héroe and Señor de los Hombres Bestia (p.106) and the hounds' Paladín Hombre Bestia (p.110): the
+  same list without the cavalry lance.
+- Guerreros del Caos (p.103): *"Arma a Dos Manos (+2 puntos por miniatura), Alabardas (+2 puntos), o
+  un arma de mano adicional (+1 punto)"*. The Espadas del Caos are Guerreros del Caos at +2 points
+  (`source/1998 paladines del caos.pdf`, offset +2, printed p.17 = PDF 19), so the same list applies.
+- Bárbaros del Caos (p.104): *"Armas a Dos Manos (+2 puntos por miniatura), Flagelos (+1 punto), o un
+  arma de mano adicional (+1 punto)"*.
+- Ogros (p.105): *"un arma de mano adicional (+1 punto por miniatura), Arma a Dos Manos (+2 puntos), o
+  Alabarda (+2 puntos)"*.
+- Gors (p.108): *"Alabarda (+2 puntos por miniatura), Arma a Dos Manos (+2 puntos), o un arma de mano
+  adicional (+1 punto)"*.
+- Minotauros (p.110): *"un Arma a Dos Manos (+2 puntos por miniatura) o un arma de mano adicional (+1
+  punto)"*.
+- Crew of the Carruajes del Caos, Guerreros or Bárbaros (p.104): *"un Arma a Dos Manos (+2 puntos por
+  tripulante), Flagelo (+1 punto), o Alabarda (+2 puntos)"*.
+- Crew of the Carruajes de los Hombres Bestia (p.109): *"Cualquier tripulante puede equiparse con un
+  Arma a Dos Manos (+2 puntos por tripulante), o Alabarda (+2 puntos)"*.
+
+The app let them buy every weapon at once. The characters and units now carry
+`exclusiveGroup: 'weapon'`, as the Dragon Ogres do, and the chariot crews `'crew-weapon'`, whose
+warning speaks of each crewman. Buying two gives a warning. Prices are unchanged. The app arms both
+crewmen alike, so a Beastman chariot with one weapon of each kind cannot be entered.
+
+For Chaos this departs from *Weapons are NOT mutually exclusive* (2026-10-09, below), which has the
+history and the open question. It does not reopen the Orcs & Goblins decision on carrying several
+weapons: their Equipment List only prints prices, with no *"o"*. `ch-beast-champion` and
+`ch-bestigor-champion` copy their regiment's kit and buy no weapon. The Jinetes Bárbaros, Ungors,
+Bestigors and Trolls have at most one weapon to buy.
+
 #### Chaos armour is a third alternative to light and heavy armour (2026-10-09)
 Source: `source/1998 Reino del Caos.pdf`, offset +2, **printed p.100 = PDF 102**, vision-verified.
 The PALADINES DEL CAOS entry (Paladín, Héroe and Comandante) reads *"Puede equiparse con Escudo
@@ -1124,23 +1160,34 @@ The weapon lists are now complete too. The Battle Standard Bearer (p.102) had on
 the Sorcerer (**printed p.101 = PDF 103**, vision-verified) had no weapon at all. Both now get the
 six weapons the book prints for every Chaos character, at the same prices: additional hand weapon
 +1, double-handed weapon +2, halberd +2, spear +1, flail +1 and cavalry lance +2 (mounted only). A
-test pins the six for all five characters. The book joins them with *"o"*, but they stay
-independent options; see the next entry.
+test pins the six for all five characters. The book joins them with *"o"*. They were independent
+options until OLD-82, which warns when a character buys two; see the next entry.
 
-#### Weapons are NOT mutually exclusive — decided 2026-10-09
+#### Weapons are NOT mutually exclusive (decided 2026-10-09, since changed for Chaos)
 Unlike body armour (see *Light and heavy armour are alternatives, app-wide* above), buying several
-weapons is legal, so the app does not put weapon options in an `exclusiveGroup` in any army.
+weapons is legal, so the app does not put weapon options in an `exclusiveGroup` in any army except
+Chaos (see the end of this entry).
 - **FAQ 1996 §4.1** (`research/faq-1996-v2.20.txt`, Primarch): *"A character may change weapons in a
   combat freely."* A character may carry several weapons, e.g. a cavalry lance for the charge and a
   double-handed weapon afterwards.
 - **FAQ 1996 §29.2** (High Elf units): asked about warriors with spears *and* a second hand weapon,
   the answer only limits the bonus attack to fighting with two hand weapons. It does not forbid
   buying both.
-- The army books' *"…, Flagelo (+1 punto), o Lanza de Caballería (+2 puntos)"* is read as listing
-  what may be bought, not as a single choice.
+- The army books' *"…, Flagelo (+1 punto), o Lanza de Caballería (+2 puntos)"* was read as listing
+  what may be bought, not as a single choice. The app no longer reads the Chaos lists this way.
 
 The owner chose this after weighing it against making weapons exclusive everywhere, or for
-regiments only. Do not add weapon exclusivity without revisiting this entry.
+regiments only. Do not add weapon exclusivity to another army without revisiting this entry.
+
+**Chaos since then.** The app now takes a Chaos list joined by *"o"* as a choice of one weapon, and
+warns when two are bought. This covers the Chaos Hounds' officer (OLD-76), the Dragon Ogres (OLD-83)
+and, at the owner's request on 2026-12-24 and 2026-12-25, the characters, units and chariot crews
+(OLD-82). No other army has a weapon group.
+
+**Open for the owner.** The Chaos rule rests on the book's *"o"* and does not answer FAQ §4.1 or
+§29.2. This entry was not brought up when OLD-82 was agreed. Still to decide: whether the Chaos rule
+stands against those two answers, and whether the 2026-10-09 decision still holds for the other
+armies.
 
 #### Movement in centimetres in Spanish — OLD-46 (2026-10-13)
 The data stores M in inches, and the Spanish UI now prints it in the centimetres the Spanish books

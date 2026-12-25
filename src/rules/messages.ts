@@ -135,11 +135,12 @@ const holderName = (p: { unit: UnitProfile; holder?: CompanionMagicItems }, lang
 
 /**
  * Bilingual labels for `EquipmentOption.exclusiveGroup` ids, plus whether the
- * group is exclusive per model (a Mark of Chaos) or per unit (a Troll unit's
- * type — O&G p.86: "los Trolls deben estar organizados en unidades del mismo
- * tipo"). Without an entry here a group's raw id would reach the user.
+ * group is exclusive per model (a Mark of Chaos), per crewman of a chariot, or
+ * per unit (a Troll unit's type — O&G p.86: "los Trolls deben estar organizados
+ * en unidades del mismo tipo"). Without an entry here a group's raw id would
+ * reach the user.
  */
-const EXCLUSIVE_GROUP_LABEL: Record<string, { scope: 'model' | 'unit'; en: string; es: string }> = {
+const EXCLUSIVE_GROUP_LABEL: Record<string, { scope: 'model' | 'crewman' | 'unit'; en: string; es: string }> = {
   mark: { scope: 'model', en: 'one Mark of Chaos', es: 'una Marca del Caos' },
   'troll-type': { scope: 'unit', en: 'one troll type', es: 'de un solo tipo de troll' },
   // A model wears one body armour: light or heavy (Reglamento p.30), or Chaos
@@ -148,9 +149,11 @@ const EXCLUSIVE_GROUP_LABEL: Record<string, { scope: 'model' | 'unit'; en: strin
   // OLD-76: the Chaos Hounds keeper takes a two-handed weapon, a halberd "o" an
   // additional hand weapon (Reino del Caos p.103).
   'officer-weapon': { scope: 'model', en: "one of the officer's extra weapons", es: 'una de las armas extra del oficial' },
-  // OLD-83: a Dragon Ogre takes a two-handed weapon "o" an additional hand weapon
-  // (Reino del Caos p.119).
+  // OLD-82, OLD-83: Chaos and Beastman characters and units take one weapon from a list
+  // joined by "o" (Reino del Caos pp.100-110, 119), and so does each crewman of their
+  // chariots (pp.104, 109).
   weapon: { scope: 'model', en: 'one extra weapon', es: 'un arma extra' },
+  'crew-weapon': { scope: 'crewman', en: 'one extra weapon', es: 'un arma extra' },
   // A daemon buys one level of Master of Sorcery (Reino del Caos p.68).
   'master-of-sorcery': { scope: 'model', en: 'one level of Master of Sorcery', es: 'un nivel de Maestro de la Hechicería' },
 }
@@ -342,9 +345,10 @@ const MESSAGES: { [K in RuleId]: MessageBuilder<K> } = {
   },
   'options-exclusive-group': (p, lang) => {
     // Each exclusive option group needs a label AND a scope: a Mark of Chaos is
-    // borne by one model, whereas a Troll unit's type (OLD-28) is a property of
-    // the whole unit, so the two need different sentences. A group that is not
-    // listed falls back to its raw id and the per-model wording.
+    // borne by one model, a chariot has several crewmen with a weapon each, and a
+    // Troll unit's type (OLD-28) is a property of the whole unit, so they need
+    // different sentences. A group that is not listed falls back to its raw id and
+    // the per-model wording.
     const g = EXCLUSIVE_GROUP_LABEL[p.group]
     const what = g ? g[lang === 'es' ? 'es' : 'en'] : p.group
     if (g?.scope === 'unit') {
@@ -352,9 +356,10 @@ const MESSAGES: { [K in RuleId]: MessageBuilder<K> } = {
         ? `${un(p, lang)}: toda la unidad debe ser ${what} (hay ${p.count} seleccionados).`
         : `${un(p, lang)}: the whole unit must be ${what} (${p.count} selected).`
     }
+    const crewman = g?.scope === 'crewman'
     return lang === 'es'
-      ? `${un(p, lang)}: una miniatura sólo puede portar ${what} (lleva ${p.count}).`
-      : `${un(p, lang)}: a model may carry only ${what} (carries ${p.count}).`
+      ? `${un(p, lang)}: ${crewman ? 'cada tripulante' : 'una miniatura'} sólo puede portar ${what} (lleva ${p.count}).`
+      : `${un(p, lang)}: ${crewman ? 'each crewman' : 'a model'} may carry only ${what} (carries ${p.count}).`
   },
   'mount-options-stale': (p, lang) => {
     const optNames = p.options.map((o) => optionText(o.name, lang)).join(', ')
