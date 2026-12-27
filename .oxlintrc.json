@@ -10,24 +10,6 @@
     {
       "files": ["**/*.test.ts", "**/*.test.tsx"],
       "rules": { "eslint/max-lines-per-function": "off" }
-    },
-    // Already over the limits when the linter arrived (2026-12-22). Each maximum is
-    // that day's size: lower it as the function is split, never raise it, and
-    // delete the entry once the function fits the limits above.
-    {
-      "files": ["src/components/Editor.tsx"],
-      "rules": { "eslint/max-lines-per-function": ["error", { "max": 157 }] }
-    },
-    {
-      "files": ["src/data/armies/integrity.ts"],
-      "rules": {
-        "eslint/complexity": ["error", { "max": 159 }],
-        "eslint/max-lines-per-function": ["error", { "max": 273 }]
-      }
-    },
-    {
-      "files": ["src/rules/exportText.ts"],
-      "rules": { "eslint/complexity": ["error", { "max": 34 }] }
     }
   ]
 }

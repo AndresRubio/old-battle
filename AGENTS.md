@@ -33,8 +33,7 @@ npm run android      # build + cap sync android + cap open android
 ```
 
 The linter is **Oxlint** (`.oxlintrc.json`), not ESLint. A function may have at most 100 lines and
-complexity 20. Three files that were already over have their own maximum there: lower it when you
-split the function, never raise it. This IS a git repo
+complexity 20, with no exceptions outside the tests: split a function that goes over. This IS a git repo
 (GitHub remote `old-battle`; work in feature branches, merge to `main`). Vitest skips
 `.claude/**`, so the suite at the root ignores agent worktrees.
 
@@ -114,7 +113,7 @@ the heart of the app and is fully unit-tested; keep it pure (no React, no DOM, n
 - **`src/components/`**: `App.tsx` switches between home / new / editor; `state/useView.ts` keeps the
   view in the browser history (Back works, a reload stays put; no router library). Every popup is a
   `Modal` and every whole-number field a `NumberInput`. `EntryRow.tsx` holds one entry's state; the
-  parts of its card (profiles, options, magic-item pickers, popup) live in `entry/`. `Editor.tsx` is the main screen; `SummaryPanel.tsx` shows the live
+  parts of its card (profiles, options, magic-item pickers, popup) live in `entry/`. `Editor.tsx` is the main screen and `EntryList.tsx` its rows by section; `SummaryPanel.tsx` shows the live
   Muster Check.
 
 ## Domain rules (5th edition) you must preserve
@@ -136,7 +135,7 @@ the heart of the app and is fully unit-tested; keep it pure (no React, no DOM, n
 
 - **Bilingual everywhere.** Any new user-facing string needs both `en` and `es` (add to `STRINGS`
   in `lang.ts`). Data objects carry `nameEs`/`descEs`/`nameEs` that fall back to English. Validation
-  messages take a `lang` arg and branch inline.
+  messages are keyed by rule in `rules/messages.ts`.
 - **Movement is stored in inches and shown in cm in Spanish.** The Spanish army books print M in
   centimetres; the data files hold it converted to inches, and `statCell` converts it back for the
   Spanish UI. Both directions use `MOVEMENT_CM` (`src/data/movement.ts`), the books' own table —
@@ -152,6 +151,7 @@ the heart of the app and is fully unit-tested; keep it pure (no React, no DOM, n
 - `armies/integrity.ts` enforces the mechanical data-format invariants (unique ids, mount-option
   namespace collisions, dangling selection-rule references, leaked army-restricted items) at
   **module load** — a malformed new army throws the moment `ARMIES` is imported, anywhere.
+  A new invariant is a small named check there, listed in `checkUnit` or `assertArmyIntegrity`.
   `armies.test.ts` keeps the domain-semantic checks (a possible General, book-accurate statlines…).
 - Vitest runs in **jsdom** (`localStorage` always exists — stub it `undefined` to test absence).
   There is **no @testing-library**; hook tests use a `react-dom` `act` harness — don't add the
@@ -166,4 +166,4 @@ story belongs in the commit body and the Linear issue, don't restate it here),
 `CITATIONS.md` (sources + data-accuracy note — every corrected game value gets an entry with
 its book page; this is the provenance index, keep it thorough),
 `research/` (sourced rules/army notes), and `docs/superpowers/{plans,specs}/` (design docs for
-recent rules-fidelity work).
+recent rules-fidelity work; git ignores them, so a fresh clone doesn't have them).

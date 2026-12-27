@@ -1,4 +1,4 @@
-import type { MountOption, ProfileBlock, RosterEntry, StatLine, StatNotes, UnitProfile } from '../../data/types'
+import { STAT_KEYS, type MountOption, type ProfileBlock, type RosterEntry, type StatLine, type StatNotes, type UnitProfile } from '../../data/types'
 import { findRule } from '../../data/rules'
 import { companionMountProfile, resolveStatNotes, shownProfiles, statCell } from '../../rules/entryView'
 import { effectiveStatLine } from '../../rules/points'
@@ -15,7 +15,7 @@ function StatLineRow({ statLine, label, notes }: { statLine: Partial<StatLine>; 
     <div className="statline-wrap">
       {label && <span className="stat-profile-label">{label}</span>}
       <div className="statline">
-        {(['M', 'WS', 'BS', 'S', 'T', 'W', 'I', 'A', 'Ld'] as const).map((k) => (
+        {STAT_KEYS.map((k) => (
           <span key={k} className="stat">
             <span className="stat-k">{STAT_LABEL[lang][k]}</span>
             <span className="stat-v">{statCell(k, statLine, lang, notes)}</span>

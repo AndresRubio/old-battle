@@ -708,3 +708,57 @@ describe('required standard and magic-standard price factor', () => {
     )
   })
 })
+
+describe('checks on prices, mounts, warbands and champion kit', () => {
+  const character = (over: Partial<UnitProfile> = {}) => unit({ id: 'c', role: 'character', isCharacter: true, ...over })
+  const mount = { id: 'm', name: 'M', points: 10 }
+  const message = (over: Partial<Army>) => {
+    try {
+      assertArmyIntegrity(army(over))
+    } catch (e) {
+      return (e as Error).message
+    }
+    return 'no error'
+  }
+
+  it.each<[string, Partial<Army>]>([
+    ['c: negative pointsPerModel', { units: [character({ pointsPerModel: -1 })] }],
+    ['c: bsbPoints needs canBeBSB and no isBSB', { units: [character({ bsbPoints: 50 })] }],
+    ['c: bsbPoints needs canBeBSB and no isBSB', { units: [character({ bsbPoints: 50, canBeBSB: true, isBSB: true })] }],
+    ['c: negative bsbPoints', { units: [character({ bsbPoints: -50, canBeBSB: true })] }],
+    ['c: duplicate mount ids: m', { units: [character({ mounts: [mount, mount] })] }],
+    ['c/m: negative mount points', { units: [character({ mounts: [{ ...mount, points: -1 }] })] }],
+    ['c/m: withRegiments names nothing', { units: [character({ mounts: [{ ...mount, withRegiments: { ids: [] } }] })] }],
+    [
+      'c/m: goes with a, which he does not lead',
+      { units: [unit({ id: 'a' }), character({ mounts: [{ ...mount, withRegiments: { ids: ['a'] } }] })] },
+    ],
+    ['c: warband names unknown unit ghost', { units: [character({ warband: { units: ['ghost'] } })] }],
+    ['c: warband mark mark-x is no option of his', { units: [character({ warband: { units: [], unitsByMark: { 'mark-x': [] } } })] }],
+    [
+      'a: a champion leads it, so it needs championKit (it may be empty)',
+      { units: [unit({ id: 'a' }), character({ leads: ['a'], takesRegimentKit: true })] },
+    ],
+    [
+      'a/odd: not in KIT_OF_OPTION, so its champion would not pay for it',
+      {
+        units: [
+          unit({ id: 'a', championKit: [], options: [{ id: 'odd', name: 'Odd', pointsPerModel: 1 }] }),
+          character({ leads: ['a'], takesRegimentKit: true }),
+        ],
+      },
+    ],
+    ['dependency references unknown unit ghost', { selectionRules: { dependencies: [{ unitId: 'ghost', requiresAnyOf: ['a'], labelEn: 'A', labelEs: 'A' }] } }],
+    ['dependency for a requires nothing', { selectionRules: { dependencies: [{ unitId: 'a', requiresAnyOf: [], labelEn: 'A', labelEs: 'A' }] } }],
+  ])('throws "%s"', (expected, over) => {
+    expect(message(over)).toBe(`army data integrity [test-army]: ${expected}`)
+  })
+
+  it('reports the first fault: unit by unit, then the rules that span the army', () => {
+    const dependencies = [{ unitId: 'a', requiresAnyOf: [], labelEn: 'A', labelEs: 'A' }]
+    const first = unit({ id: 'a', options: [{ id: 'o', name: 'O', pointsPerModel: 1, maxCount: 1 }] })
+    const second = unit({ id: 'b', pointsPerModel: -1 })
+    expect(message({ units: [first, second], selectionRules: { dependencies } })).toMatch(/a\/o: maxCount without counted/)
+    expect(message({ units: [unit({ id: 'a' }), second], selectionRules: { dependencies } })).toMatch(/b: negative pointsPerModel/)
+  })
+})
