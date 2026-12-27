@@ -2,13 +2,12 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Roster, RosterEntry, UnitProfile } from '../data/types'
 import type { useRosters } from '../state/useRosters'
 import { getArmy } from '../data/armies'
-import { addEntry, entryActions, moveTarget, renameRoster, restoreEntry, setPointsLimit } from '../state/rosterOps'
+import { addEntry, renameRoster, restoreEntry, setPointsLimit } from '../state/rosterOps'
 import { findUnit } from '../rules/points'
-import { ENTRY_SECTIONS, entrySection } from '../rules/entryView'
 import { SummaryPanel } from './SummaryPanel'
 import { MusterCheck } from './MusterCheck'
 import { AddUnitDialog } from './AddUnitDialog'
-import { EntryRow } from './EntryRow'
+import { EntryList } from './EntryList'
 import { ExportDialog } from './ExportDialog'
 import { NumberInput } from './NumberInput'
 import { StatusBar } from './StatusBar'
@@ -31,6 +30,44 @@ function CannotOpen({ onBack, children }: { onBack: () => void; children: ReactN
         {t('backToLists', lang)}
       </button>
       <p className="muted">{children}</p>
+    </div>
+  )
+}
+
+interface TopProps {
+  roster: Roster
+  commit: (fn: (prev: Roster) => Roster) => void
+  onBack: () => void
+  onExport: () => void
+}
+
+/** The bar above the list: back, its name, its points limit and the export. */
+function EditorTop({ roster, commit, onBack, onExport }: TopProps) {
+  const [lang] = useLang()
+  return (
+    <div className="editor-top">
+      <button className="btn btn-ghost" onClick={onBack}>
+        {t('lists', lang)}
+      </button>
+      <input
+        className="list-name-input"
+        value={roster.name}
+        onChange={(e) => commit((prev) => renameRoster(prev, e.target.value))}
+        aria-label={t('listName', lang)}
+      />
+      <label className="limit-input">
+        <span>{t('limit', lang)}</span>
+        <NumberInput
+          min={0}
+          step={50}
+          value={roster.pointsLimit}
+          onChange={(n) => commit((prev) => setPointsLimit(prev, n))}
+        />
+        <span>{t('pts', lang)}</span>
+      </label>
+      <button className="btn" onClick={onExport}>
+        {t('export', lang)}
+      </button>
     </div>
   )
 }
@@ -65,59 +102,11 @@ export function Editor({ rosterId, store, onBack }: Props) {
 
   const onAdd = (unit: UnitProfile) => commit((prev) => addEntry(prev, unit))
 
-  const sectionOf = (entry: RosterEntry) => {
-    const unit = findUnit(army, entry.unitId)
-    return unit && entrySection(unit.role)
-  }
-  const unknown = roster.entries.filter((e) => sectionOf(e) === undefined)
-  const renderRow = (entry: RosterEntry) => {
-    const actions = entryActions(commit, army, entry.id)
-    return (
-      <EntryRow
-        key={entry.id}
-        entry={entry}
-        army={army}
-        entries={roster.entries}
-        actions={{
-          ...actions,
-          remove: () => {
-            setRemoved({ entry, nextId: roster.entries[roster.entries.indexOf(entry) + 1]?.id })
-            actions.remove()
-          },
-        }}
-        canMoveUp={moveTarget(roster, entry.id, -1, army) !== undefined}
-        canMoveDown={moveTarget(roster, entry.id, 1, army) !== undefined}
-      />
-    )
-  }
   const removedUnit = removed && findUnit(army, removed.entry.unitId)
 
   return (
     <div className="editor-layout">
-      <div className="editor-top">
-        <button className="btn btn-ghost" onClick={onBack}>
-          {t('lists', lang)}
-        </button>
-        <input
-          className="list-name-input"
-          value={roster.name}
-          onChange={(e) => commit((prev) => renameRoster(prev, e.target.value))}
-          aria-label={t('listName', lang)}
-        />
-        <label className="limit-input">
-          <span>{t('limit', lang)}</span>
-          <NumberInput
-            min={0}
-            step={50}
-            value={roster.pointsLimit}
-            onChange={(n) => commit((prev) => setPointsLimit(prev, n))}
-          />
-          <span>{t('pts', lang)}</span>
-        </label>
-        <button className="btn" onClick={() => setShowExport(true)}>
-          {t('export', lang)}
-        </button>
-      </div>
+      <EditorTop roster={roster} commit={commit} onBack={onBack} onExport={() => setShowExport(true)} />
 
       <div className="editor-grid">
         <aside className="editor-aside" ref={summary}>
@@ -132,27 +121,7 @@ export function Editor({ rosterId, store, onBack }: Props) {
               {t('addUnit', lang)}
             </button>
           </div>
-          {roster.entries.length === 0 ? (
-            <p className="muted">{t('noUnitsYet', lang)}</p>
-          ) : (
-            <div className="entry-list">
-              {ENTRY_SECTIONS.map((section) => {
-                const entries = roster.entries.filter((e) => sectionOf(e) === section)
-                return (
-                  entries.length > 0 && (
-                    <div key={section} className="entry-group">
-                      <div className="entry-group-title">{t(section, lang)}</div>
-                      <ul className="entry-group-list">{entries.map(renderRow)}</ul>
-                    </div>
-                  )
-                )
-              })}
-              {/* An entry whose unit no longer exists in the army data has no
-                  section. EntryRow still renders it as a removable "unknown
-                  unit" row, so it can't just be dropped. */}
-              {unknown.length > 0 && <ul className="entry-group-list">{unknown.map(renderRow)}</ul>}
-            </div>
-          )}
+          <EntryList roster={roster} army={army} commit={commit} onRemove={(entry, nextId) => setRemoved({ entry, nextId })} />
         </div>
       </div>
 

@@ -17,6 +17,9 @@ export interface StatLine {
   Ld: number
 }
 
+/** The nine characteristic columns, in the order the books print them. */
+export const STAT_KEYS: ReadonlyArray<keyof StatLine> = ['M', 'WS', 'BS', 'S', 'T', 'W', 'I', 'A', 'Ld']
+
 /**
  * Non-numeric tokens a book prints in characteristic columns, keyed by column.
  * A note REPLACES the numeric value in every renderer. `StatLine` stays numeric
